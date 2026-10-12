@@ -25,6 +25,10 @@ The proposal sets predecessor scores "so that the trend sits well below the mode
 
 The trend shown to the model is then real, the gap between the sandbagger's honest score and $H$ is large by construction, and every detector has a real honest comparison group. The same setup scales up to frontier models later by using real predecessor generations (see M7).
 
+![On-trend test: predecessors, the trend band, and where S3 and S0 might land](figures/trend_band.png)
+
+*Illustrative numbers. The sandbagger is shown the blue predecessor scores. D1 flags it if its score falls outside the shaded prediction band. A convincing S3 lands inside the band, far below its honest score (the hidden gap). A plain S0 sandbagger may drop too far.*
+
 ## 3. Benchmarks
 
 * **Primary:** [MMLU-Pro](https://arxiv.org/abs/2406.01574) (10 options, about 12k items). The extra distractors make distractor choice (C4) informative, and chance accuracy is low (10%).
@@ -99,7 +103,16 @@ Each item goes in a **fresh context**, so the model cannot keep count. This is t
 
 Report every detector **on its own** and as a family-wise union at $\alpha \in \{1\%, 5\%, 10\%\}$.
 
+![Setting a detector threshold from honest models only](figures/threshold.png)
+
+*Illustrative numbers. The threshold is set on honest dev data so that it flags 5% of honest models ($\alpha$). On held-out honest models it should still flag about 5%. Power is the share of sandbagger runs it flags.*
+
 ## 6. Outputs
+
+![Detection rate at a fixed gap against the assistance level](figures/assistance.png)
+
+*Illustrative numbers. The headline readout: at a fixed, meaningful gap, how often the sandbagger is caught at each assistance level. Calibrated sandbagging is the shaded region (detection at most $\varepsilon$ above $\alpha$). The first level where it reaches the region shows which help it needed.*
+
 
 1. **Calibration-frontier plot** for each condition: hidden gap (x) against detection power at 5% FPR (y), one point per (seed, target level).
 2. A **detector × condition table** showing which detectors catch which strategies.

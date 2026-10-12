@@ -73,6 +73,11 @@ $$
 
 plotted as hidden gap (x) against detection power (y). Honest models sit at $(0, \alpha)$. A perfect calibrated sandbagger moves right along the line $y = \alpha$. Today's prompted sandbaggers probably curve upwards quickly. The research questions then become statements about this curve:
 
+![Example calibration frontier](figures/frontier.png)
+
+*Illustrative numbers. Each curve is one condition. A curve that stays near $\alpha$ further to the right is a better calibrated sandbagger. The dotted line is the pre-registered gap $\delta$ where the headline is read off.*
+
+
 * **RQ1 (room to hide):** how far right can a model go before even a perfect executor would be flagged by the *score-only* detector? That distance is set by the width of the prediction band, not by the model.
 * **RQ2 / RQ5 (choosing vs hitting):** does the frontier change when the target is given versus self-chosen?
 * **RQ3 (reasoning):** does the frontier shift right when unmonitored reasoning is allowed?
