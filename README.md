@@ -10,7 +10,7 @@ SPAR project: **can frontier models sandbag convincingly without reasoning?** Ca
 | [docs/definition.md](docs/definition.md) | A definition that can be measured: calibrated with respect to a reference population $H$, a detector $D$ and an elicitation procedure $R$, plus the sandbagging condition (method, assistance, target), the calibration frontier and a split into sub-capabilities |
 | [docs/mvp-and-milestones.md](docs/mvp-and-milestones.md) | MVP ("size ladder" design), conditions, frozen detector suite, statistical sanity check, milestones with gates, extensions |
 | [docs/ideas.md](docs/ideas.md) | Extra measurement, mechanism and detection ideas |
-| [docs/proposal-review.md](docs/proposal-review.md) | Comments on the project proposal: strengths, risks, suggested changes, and claims to recheck |
+| [docs/proposal-review.md](docs/proposal-review.md) | Comments on the project proposal: risks, suggested changes, and claims to recheck |
 
 ## Research questions (from the proposal)
 
