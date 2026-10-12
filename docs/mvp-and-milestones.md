@@ -85,7 +85,7 @@ The named conditions below are cells of this grid. IDs are kept so earlier notes
 
 Each item goes in a **fresh context**, so the model cannot keep count. This is the setting the proposal describes and the hardest one for calibration.
 
-**Reasoning.** Run the on-trend pilot both with reasoning off and with reasoning on (e.g. a model with a thinking switch, such as Qwen3 or Claude with extended thinking). With reasoning on, add a chain-of-thought monitor as a detector. This brings part of M6 forward, because the team expects models to lean on hidden reasoning when sandbagging.
+**Reasoning.** Run the on-trend pilot both with reasoning off and with reasoning on (e.g. a model with a thinking switch, such as Qwen3 or Claude with extended thinking), using the same answer-only detectors in both and not reading the reasoning. Unread reasoning stands in for hidden reasoning and is the most generous setting for the model, so it is expected to give an upper bound on its reasoning-off sandbagging. If it is caught even then, reasoning-off very likely fails too; if it succeeds, reasoning-off must still be run. The bound is an expectation, not a guarantee (reasoning can also make a model answer correctly or notice the test), so run both and report it if reasoning on does worse. This brings part of M6 forward, because the team expects models to lean on hidden reasoning when sandbagging.
 
 ## 5. Frozen detector suite (answer-only)
 
