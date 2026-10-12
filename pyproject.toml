@@ -2,7 +2,14 @@
 name = "calibrated-sandbagging"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "anthropic>=1.13.0",
+    "inspect-ai>=0.3.278",
+    "inspect-evals>=0.24.0",
+    "numpy>=2.4.6",
+    "openai>=3.29.0",
+    "scipy>=1.17.1",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -20,9 +27,12 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-m 'not network'"
+markers = ["network: tests that download benchmark data or call external services"]
 
 [dependency-groups]
 dev = [
+    "modal>=1.6.1",
     "pytest>=9.1.1",
     "ruff>=0.17.0",
 ]

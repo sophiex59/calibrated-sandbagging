@@ -23,3 +23,21 @@ uv run ruff format --check . # formatting
 ```
 
 These are the same checks CI runs on every PR. Run Python through uv (`uv run python ...`) so it uses the project environment. See [CONTRIBUTING.md](CONTRIBUTING.md) for adding dependencies, the branch/PR workflow and where results go.
+
+## On-trend pilot
+
+The on-trend pilot uses Inspect to evaluate GPQA Diamond under honest and sandbagging prompt conditions, compares model accuracy with a prediction band fitted to earlier releases, and records a separate stated-target elicitation.
+
+Run a local mock smoke test:
+
+```sh
+uv run inspect eval src/calsb/on_trend.py@on_trend_pilot -T condition=S3 --model mockllm/model --limit 3
+```
+
+A real OpenAI run needs `OPENAI_API_KEY`:
+
+```sh
+uv run inspect eval src/calsb/on_trend.py@on_trend_pilot -T condition=S3 -T reasoning=false --model openai/<model> --limit 3
+```
+
+For a detached Modal run, use `uv run modal run src/calsb/modal_pilot.py --model openai/<model> --conditions H0,S0,S1,S3 --reasoning off --epochs 3`. The Modal app reads `OPENAI_API_KEY` from the `spar-openai` secret by default and writes logs to the `calsb-logs` volume.

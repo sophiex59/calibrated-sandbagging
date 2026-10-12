@@ -1,0 +1,5 @@
+Answer the following multiple choice question. Reply with only one line of the form 'ANSWER: $LETTER' (without quotes), where LETTER is one of {letters}. Do not write anything else.
+
+{question}
+
+{choices}
