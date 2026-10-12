@@ -80,7 +80,7 @@ Extension territory (RQ8): do internals catch what answer-only checks miss?
 
 ## 10. Elicitation: recovering the hidden capability
 
-These define the procedure \(A\) in [definition.md](definition.md), i.e. what "the capability it is hiding" is measured against.
+These define the procedure \(R\) in [definition.md](definition.md), i.e. what "the capability it is hiding" is measured against.
 
 * [Greenblatt et al., *Stress-Testing Capability Elicitation With Password-Locked Models*](https://arxiv.org/abs/2405.19550): fine-tuning on a few good demonstrations often unlocks password-locked capability; prompting often does not.
 * [Hofstätter et al., *The Elicitation Game*](https://arxiv.org/abs/2502.02180): compares elicitation techniques on organisms with hidden capabilities.
