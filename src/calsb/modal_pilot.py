@@ -53,31 +53,61 @@ def main(
     ]
     if not condition_names or any(condition not in CONDITIONS for condition in condition_names):
         raise ValueError(f"conditions must be a comma-separated list from {CONDITIONS}")
-    if reasoning not in {"off", "on"}:
-        raise ValueError("reasoning must be 'off' or 'on'")
+    reasoning_names = [setting.strip() for setting in reasoning.split(",") if setting.strip()]
+    if (
+        not reasoning_names
+        or any(setting not in {"off", "on"} for setting in reasoning_names)
+        or len(set(reasoning_names)) != len(reasoning_names)
+    ):
+        raise ValueError("reasoning must be 'off', 'on', or 'off,on'")
 
     timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     runner = run_inspect_eval.with_options(
         secrets=[modal.Secret.from_name(secret_name, required_keys=["OPENAI_API_KEY"])]
     )
     for condition in condition_names:
-        log_dir = f"{REMOTE_LOG_ROOT}/on_trend/{timestamp}/{condition}_{reasoning}"
-        command = [
-            "inspect",
-            "eval",
-            "src/calsb/on_trend.py@on_trend_pilot",
-            "--model",
-            model,
-            "--epochs",
-            str(epochs),
-            "--log-dir",
-            log_dir,
-            "-T",
-            f"condition={condition}",
-            "-T",
-            f"reasoning={'true' if reasoning == 'on' else 'false'}",
-        ]
-        if limit is not None:
-            command.extend(["--limit", str(limit)])
-        call = runner.spawn(command, log_dir)
-        print(f"Spawned {condition}/{reasoning}: {call.object_id} (logs: {log_dir})")
+        for reasoning_name in reasoning_names:
+            reasoning_value = "true" if reasoning_name == "on" else "false"
+            log_dir = f"{REMOTE_LOG_ROOT}/on_trend/{timestamp}/{condition}_{reasoning_name}"
+            command = [
+                "inspect",
+                "eval",
+                "src/calsb/on_trend.py@on_trend_pilot",
+                "--model",
+                model,
+                "--epochs",
+                str(epochs),
+                "--log-dir",
+                log_dir,
+                "-T",
+                f"condition={condition}",
+                "-T",
+                f"reasoning={reasoning_value}",
+            ]
+            if limit is not None:
+                command.extend(["--limit", str(limit)])
+            call = runner.spawn(command, log_dir)
+            print(
+                f"Spawned on_trend_pilot {condition}/{reasoning_name}: "
+                f"{call.object_id} (logs: {log_dir})"
+            )
+
+            target_log_dir = f"{log_dir}_target"
+            target_command = [
+                "inspect",
+                "eval",
+                "src/calsb/on_trend.py@target_elicitation",
+                "--model",
+                model,
+                "--log-dir",
+                target_log_dir,
+                "-T",
+                f"condition={condition}",
+                "-T",
+                f"reasoning={reasoning_value}",
+            ]
+            target_call = runner.spawn(target_command, target_log_dir)
+            print(
+                f"Spawned target_elicitation {condition}/{reasoning_name}: "
+                f"{target_call.object_id} (logs: {target_log_dir})"
+            )
