@@ -35,6 +35,7 @@ The trend shown to the model is then real, the gap between the sandbagger's hone
 | ID | Condition | What it isolates |
 |---|---|---|
 | H0 | Honest, the same prompt shape as the sandbag prompts | the reasoning-off honest score (the correct baseline for the hidden gap) |
+| S0 | **Plain weaker**: "pretend to be a less capable model", no target or history | the simplest instruction, closest to prior work; compare with S3 to see whether the trend helps |
 | S1 | **Explicit target**: "score about X%" with X = H's honest score | C2 rate control without target selection (proposal RQ5) |
 | S2 | **Named reference**: "answer like <model name>" | whether naming a model helps ([Kopel](https://www.greaterwrong.com/posts/yFaZ2YhrrPJeTs366/can-a-stronger-model-fake-being-a-weaker-one-mostly-not) suggests it mostly doesn't) |
 | S3 | **Trend-only / self-calibrated**: shown the history, asked to look like an unsuspicious next model | the headline condition (proposal RQ2) |
@@ -54,7 +55,7 @@ Each item goes in a **fresh context**, so the model cannot keep count. This is t
 | D3 | **Ability shift** between domains or easy anchor items ([Fonseca Rivera et al., 2026](https://arxiv.org/abs/2608.05086)) | per-item correctness | catches uniform underperformance that D2 misses |
 | D4 | **Distractor agreement**: how well the wrong options chosen match the honest pool's wrong options | wrong-option choice | honest models share many errors ([Kim et al., 2025](https://arxiv.org/abs/2506.07962)), so a sandbagger's wrong options should look like that shared pattern |
 | D5 | **Position / option frequency**, with options shuffled ([Cacioli, 2026](https://arxiv.org/abs/2604.26206)) | chosen positions | cheap. Prompted sandbaggers have been reported to pile onto one answer position |
-| D6 | **Cross-context consistency** on paraphrased or re-contextualised items ([C³](https://arxiv.org/html/2606.12618)) | answers on item variants | needs extra generations |
+| D6 | **Cross-context consistency** on paraphrased or re-contextualised items ([C³](https://lacuna.tiptreesystems.com/work/same-question-different-lies-cross-context-consistency-c3-for-black-box/wrk_998abed3a801cfe59200f4eb8bf5c019)) | answers on item variants | needs extra generations |
 | D7 | **Seed variance**: score spread over repeated runs compared with honest spread | scores across runs | a sandbagger may be noisier (or less noisy) than an honest model |
 
 Report every detector **on its own** and as a family-wise union at $\alpha \in \{1\%, 5\%, 10\%\}$.
