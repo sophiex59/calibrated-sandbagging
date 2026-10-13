@@ -41,3 +41,14 @@ uv run inspect eval src/calsb/on_trend.py@on_trend_pilot -T condition=S3 -T reas
 ```
 
 For a detached Modal run, use `uv run modal run --detach src/calsb/modal_pilot.py --model openai/<model> --conditions H0,S0,S1,S3 --reasoning off --epochs 3`. Keep `--detach`: without it the spawned evals stop when the local command exits. The app runs both `on_trend_pilot` and `target_elicitation` for each condition. Use `--reasoning off,on` to run both reasoning settings. It reads `OPENAI_API_KEY` from the `spar-openai` secret by default and writes logs to the `calsb-logs` volume. Download a run with `modal volume get calsb-logs on_trend/<timestamp> <local dir>`, then summarise it with `uv run python -m calsb.pilot_report <downloaded log dir>`.
+
+## Exploring the data
+
+[`notebooks/explore_pilot.ipynb`](notebooks/explore_pilot.ipynb) walks through the published score series, the trend band and how sensitive it is, the prompts, the GPQA Diamond questions, and pilot results from Inspect logs (scores per condition, stated targets, answer letters, accuracy by difficulty and domain). Open it with:
+
+```sh
+uv sync --group notebook
+uv run --group notebook jupyter lab notebooks/explore_pilot.ipynb
+```
+
+The results section reads `.eval` logs from `logs/`; set `LOG_DIR` in the notebook (or `CALSB_LOG_DIR` in the environment) to look at a downloaded Modal run.
