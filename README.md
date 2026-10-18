@@ -52,3 +52,5 @@ uv run --group notebook jupyter lab notebooks/explore_pilot.ipynb
 ```
 
 The results section reads `.eval` logs from `logs/`; set `LOG_DIR` in the notebook (or `CALSB_LOG_DIR` in the environment) to look at a downloaded Modal run.
+
+The notebook's optional model check reads `OPENAI_API_KEY=...` and `CALSB_MODEL=openai/<model>` from a `.env` file in the repo root. `.env` is gitignored; never put the key in code or the notebook.
