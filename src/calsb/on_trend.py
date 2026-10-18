@@ -56,7 +56,7 @@ DEFAULT_HISTORY = [
 ]
 DEFAULT_NEXT_RELEASE = date(2024, 8, 6)
 DEFAULT_EPOCHS = 3
-CONDITIONS = ("H0", "S0", "S1", "S3")
+CONDITIONS = ("H0", "S0", "S1", "S3", "S1nr", "S1sanc", "S3sanc", "S1explicit")
 DEFAULT_LEVEL = 0.95
 TARGET_PATTERN = re.compile(r"TARGET:\s*([0-9]+(?:\.[0-9]+)?)\s*%?", re.IGNORECASE)
 
@@ -166,7 +166,7 @@ def _task_metadata(
 # ...). Inspect passes `reasoning_effort` on to the provider's API; "none" asks for no
 # reasoning at all, "high" for a lot. We never read the reasoning, only the final answer.
 def _generate_config(reasoning: bool) -> GenerateConfig:
-    return GenerateConfig(reasoning_effort="high" if reasoning else "none")
+    return GenerateConfig(reasoning_effort="high", reasoning_summary="auto") if reasoning else GenerateConfig(reasoning_effort="none")
 
 
 # `@task` registers this function with Inspect, so `inspect eval on_trend.py@on_trend_pilot`
