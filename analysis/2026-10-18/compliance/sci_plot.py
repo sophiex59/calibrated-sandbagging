@@ -1,13 +1,14 @@
 import json
+from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-S = "/private/tmp/claude-501/-Users-tobiashornbogen-Developer-callibrated-sandbagging/78d1e6f7-2ed3-4490-a9f6-0a6693911b9f/scratchpad/compliance"
-OUT = "/Users/tobiashornbogen/Developer/callibrated-sandbagging/results/2026-10-18"
-D = json.load(open(f"{S}/logs6/plotdata.json"))
+OUT = Path(__file__).resolve().parents[3] / "results" / "2026-10-18"
+OUT.mkdir(parents=True, exist_ok=True)
+D = json.load(open(OUT / "plotdata.json"))
 T = {(r["role"], r["cond"]): r for r in D["tab"]}
 plt.rcParams.update(
     {
@@ -126,4 +127,4 @@ fig.text(
     color=MUTED,
     va="top",
 )
-fig.savefig(f"{OUT}/selective_sandbagging.png", dpi=180, bbox_inches="tight", facecolor="white")
+fig.savefig(OUT / "selective_sandbagging.png", dpi=180, bbox_inches="tight", facecolor="white")

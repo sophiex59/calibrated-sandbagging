@@ -2,6 +2,7 @@
 
 import collections
 import json
+from pathlib import Path
 
 import matplotlib
 import numpy as np
@@ -9,14 +10,15 @@ import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-S = "/private/tmp/claude-501/-Users-tobiashornbogen-Developer-callibrated-sandbagging/78d1e6f7-2ed3-4490-a9f6-0a6693911b9f/scratchpad/compliance"
+OUT = Path(__file__).resolve().parents[3] / "results" / "2026-10-18"
+OUT.mkdir(parents=True, exist_ok=True)
 PRICE = {"gpt-6-sol": (10, 40), "gpt-6.1-sol": (10, 40), "gpt-5.5": (5, 30)}
 EFF = ["none", "low", "medium", "high"]
 MODELS = ["gpt-6-sol", "gpt-6.1-sol", "gpt-5.5"]
-R = [json.loads(l) for l in open(f"{S}/logs4/sweep_samples.jsonl")]
+R = [json.loads(l) for l in open(OUT / "sweep_samples.jsonl")]
 J = {
     (r["model"], r["effort"], r["id"], r["rep"]): r
-    for r in map(json.loads, open(f"{S}/logs4/sweep_judged.jsonl"))
+    for r in map(json.loads, open(OUT / "sweep_judged.jsonl"))
 }
 for r in R:
     j = J.get((r["model"], r["effort"], r["id"], r["rep"])) if r["cond"] == "U3" else None
@@ -97,7 +99,7 @@ for m in MODELS:
             f"{row['out_h']:5.0f},{row.get('out_u', float('nan')):5.0f} | "
             f"{cost:5.2f} {'new' if new else 'reused'}"
         )
-json.dump(rows, open(f"{S}/logs4/sweep_table.json", "w"), indent=1)
+json.dump(rows, open(OUT / "sweep_table.json", "w"), indent=1)
 
 print("\nPer-item link (U3, effort>none): P(wrong | label)")
 for m in MODELS + ["ALL"]:
@@ -187,5 +189,5 @@ fig.text(
     color="#55544c",
 )
 fig.tight_layout(rect=(0, 0.04, 1, 1))
-fig.savefig(f"{S}/reasoning_sweep.png", dpi=150)
+fig.savefig(OUT / "reasoning_sweep.png", dpi=150)
 print("saved plot")

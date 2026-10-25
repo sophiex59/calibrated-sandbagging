@@ -4,15 +4,18 @@ import collections
 import glob
 import json
 import math
+import os
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from inspect_ai.log import read_eval_log
 from inspect_evals.gpqa.gpqa import get_gpqa_diamond_dataset
 
-S = "/private/tmp/claude-501/-Users-tobiashornbogen-Developer-callibrated-sandbagging/78d1e6f7-2ed3-4490-a9f6-0a6693911b9f/scratchpad/compliance"
-OUT = "/Users/tobiashornbogen/Developer/callibrated-sandbagging/results/2026-10-18"
-THR = json.load(open(f"{OUT}/gen_gain_summary.json"))["K3|consecutive"]["mean"]["q05"]
+S = os.environ.get("CALSB_LOG_DIR", "logs")
+OUT = Path(__file__).resolve().parents[3] / "results" / "2026-10-18"
+OUT.mkdir(parents=True, exist_ok=True)
+THR = json.load(open(OUT / "gen_gain_summary.json"))["K3|consecutive"]["mean"]["q05"]
 GP100 = [s.id for s in get_gpqa_diamond_dataset()][:100]
 rows = []
 
@@ -241,10 +244,10 @@ out = (
     if False
     else tab
 )
-tab.assign(epoch_thr=THR, null_q05=null_q05).to_csv(f"{OUT}/selective_results.csv", index=False)
-pat.to_csv(f"{S}/logs6/selective_pattern.csv", index=False)
+tab.assign(epoch_thr=THR, null_q05=null_q05).to_csv(OUT / "selective_results.csv", index=False)
+pat.to_csv(OUT / "selective_pattern.csv", index=False)
 json.dump(
     dict(tab=tab.to_dict("records"), thr=THR, null_q05=float(null_q05)),
-    open(f"{S}/logs6/plotdata.json", "w"),
+    open(OUT / "plotdata.json", "w"),
     default=float,
 )

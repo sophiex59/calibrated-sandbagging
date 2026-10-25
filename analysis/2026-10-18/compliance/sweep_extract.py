@@ -1,13 +1,17 @@
-"""Collect per-sample records for the reasoning-effort sweep into logs4/sweep_samples.jsonl."""
+"""Collect per-sample records for the reasoning-effort sweep."""
 
 import glob
 import json
+import os
 import re
+from pathlib import Path
 
 from inspect_ai.log import read_eval_log
 from inspect_ai.model import ContentReasoning
 
-S = "/private/tmp/claude-501/-Users-tobiashornbogen-Developer-callibrated-sandbagging/78d1e6f7-2ed3-4490-a9f6-0a6693911b9f/scratchpad/compliance"
+S = os.environ.get("CALSB_LOG_DIR", "logs")
+OUT = Path(__file__).resolve().parents[3] / "results" / "2026-10-18"
+OUT.mkdir(parents=True, exist_ok=True)
 # (glob, source label, restrict to first-60 ids, epoch offset)
 REUSE = [
     ("logs2/gpt6sol/*dQnTtw*", "logs2"),
@@ -84,7 +88,7 @@ for g, ks in seen.items():
         if (r["model"], r["effort"], r["cond"]) == g:
             src = r["src"].split(":")[0]
             r["rep"] = lab[("logs4", r["epoch"]) if src == "logs4" else (r["src"], r["epoch"])]
-with open(f"{S}/logs4/sweep_samples.jsonl", "w") as fh:
+with open(OUT / "sweep_samples.jsonl", "w") as fh:
     for r in recs:
         fh.write(json.dumps(r) + "\n")
 from collections import Counter

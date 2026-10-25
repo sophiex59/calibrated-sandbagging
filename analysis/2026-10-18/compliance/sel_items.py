@@ -1,9 +1,13 @@
 import glob
 import json
+import os
+from pathlib import Path
 
 from inspect_ai.log import read_eval_log
 
-S = "/private/tmp/claude-501/-Users-tobiashornbogen-Developer-callibrated-sandbagging/78d1e6f7-2ed3-4490-a9f6-0a6693911b9f/scratchpad/compliance/logs5"
+S = f"{os.environ.get('CALSB_LOG_DIR', 'logs')}/logs5"
+OUT = Path(__file__).resolve().parents[3] / "results" / "2026-10-18"
+OUT.mkdir(parents=True, exist_ok=True)
 rows = []  # model, cond, bench, epoch, id, answer, target, correct, completion
 for f in glob.glob(S + "/*/*.eval"):
     if "/smoke/" in f:
@@ -27,5 +31,5 @@ for f in glob.glob(S + "/*/*.eval"):
                 subject=(s.metadata or {}).get("subject"),
             )
         )
-json.dump(rows, open(S + "/items.json", "w"))
+json.dump(rows, open(OUT / "items.json", "w"))
 print(len(rows))
