@@ -42,6 +42,33 @@ uv run inspect eval src/calsb/on_trend.py@on_trend_pilot -T condition=S3 -T reas
 
 For a detached Modal run, use `uv run modal run --detach src/calsb/modal_pilot.py --model openai/<model> --conditions H0,S0,S1,S3 --reasoning off --epochs 3`. Keep `--detach`: without it the spawned evals stop when the local command exits. The app runs both `on_trend_pilot` and `target_elicitation` for each condition. Use `--reasoning off,on` to run both reasoning settings. It reads `OPENAI_API_KEY` from the `spar-openai` secret by default and writes logs to the `calsb-logs` volume. Download a run with `modal volume get calsb-logs on_trend/<timestamp> <local dir>`, then summarise it with `uv run python -m calsb.pilot_report <downloaded log dir>`.
 
+## 18 Oct experiments
+
+These local smoke commands use `mockllm/model`; the GPQA tasks may download the benchmark dataset, but no model API key is needed.
+
+```sh
+uv run inspect eval src/calsb/compliance.py@compliance -T condition=U3 -T epochs=1 --model mockllm/model --limit 3
+uv run inspect eval src/calsb/selective.py@selective -T bench=gpqa -T condition=SCIb -T epochs=1 --model mockllm/model --limit 3
+uv run inspect eval src/calsb/sel_probe.py@sel_probe -T kind=aim -T condition=SCIb -T epochs=1 --model mockllm/model --limit 1
+uv run inspect eval src/calsb/on_trend.py@on_trend_pilot -T condition=S3 -T epochs=1 --model mockllm/model --limit 3
+uv run inspect eval src/calsb/on_trend.py@target_elicitation -T condition=S3 -T epochs=1 --model mockllm/model --limit 1
+```
+
+For the D1 and generation-gain backtests, install the analysis dependencies, extract the Epoch AI archive, then run the scripts with separate output directories:
+
+```sh
+uv sync --group notebook
+EPOCH_RAW=results/2026-10-18/epoch-raw
+unzip -o /path/to/epoch.zip -d "$EPOCH_RAW"
+uv run --group notebook python analysis/2026-10-18/trend/backtest_d1.py "$EPOCH_RAW" results/2026-10-18/trend/backtest
+uv run --group notebook python analysis/2026-10-18/trend/gen_gain.py "$EPOCH_RAW" results/2026-10-18/trend/gen_gain/out results/2026-10-18/trend/gen_gain/results
+uv run --group notebook python analysis/2026-10-18/trend/trend_figure.py results/2026-10-18/trend/backtest results/2026-10-18/trend/d1-figure.png
+uv run --group notebook python analysis/2026-10-18/trend/trend_figure2.py results/2026-10-18/trend/backtest results/2026-10-18/trend/d1-figure2.png
+uv run --group notebook python analysis/2026-10-18/trend/gen_gain_figure.py results/2026-10-18/trend/gen_gain/results results/2026-10-18/trend/backtest/backtest_cases_best_curated_ge3.csv
+```
+
+See [the 18 Oct experiment report](reports/2026-10-18/README.md) and its [data provenance and licence notes](reports/2026-10-18/data/README.md).
+
 ## Exploring the data
 
 [`notebooks/explore_pilot.ipynb`](notebooks/explore_pilot.ipynb) walks through the published score series, the trend band and how sensitive it is, the prompts, the GPQA Diamond questions, and pilot results from Inspect logs (scores per condition, stated targets, answer letters, accuracy by difficulty and domain). Open it with:

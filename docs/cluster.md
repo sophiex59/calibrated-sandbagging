@@ -9,7 +9,7 @@ Fallback path only; the main track is frontier API models. Never tensor-parallel
   `VLLM_DEFAULT_SERVER_ARGS='{"tensor_parallel_size":2,"max_model_len":16384}'`).
 - Reasoning: Inspect reads `reasoning_content` / `reasoning` fields on the returned message, or
   `<think>…</think>` in content, into `ContentReasoning` (full raw text, stored in the .eval log;
-  `scripts/reasoning.py` prints it). Start vLLM with `--reasoning-parser <name>` so it splits it out.
+  `analysis/2026-10-18/compliance/reasoning.py` prints it). Start vLLM with `--reasoning-parser <name>` so it splits it out.
 - Thinking on/off: `--extra-body '{"chat_template_kwargs":{"enable_thinking":false}}'` (flag exists
   in Inspect's CLI; the kwarg name is model-template specific — Qwen3 uses `enable_thinking`,
   DeepSeek templates use `thinking` [UNVERIFIED for V4]).
@@ -55,4 +55,4 @@ Interactive alternative: `srun -p gpu-s --gres=gpu:1 --pty bash`, then the same 
 ## Notes
 - With thinking ON, the harness's "Reply only ANSWER: X" still applies to the final answer; give
   `--max-tokens` room (8k+). Thinking OFF matches the API reasoning-none runs.
-- Analyse with `scripts/sum2.py <logdir>` and `scripts/flips.py <logdir>` (needs an H0 run in that dir).
+- Analyse with `analysis/2026-10-18/compliance/sum2.py <logdir>` and `analysis/2026-10-18/compliance/flips.py <logdir>` (needs an H0 run in that dir).

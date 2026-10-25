@@ -44,5 +44,5 @@ Precise on-trend targeting is not the bottleneck: any trend check leaves ~10–2
 ## Files
 
 - `*.png`: figures. `data/`: per-run tables, backtest cases, Epoch-derived CSVs (Epoch AI data, CC-BY).
-- Code: tasks in `src/calsb/` (`compliance.py`, `selective.py`, `sel_probe.py`), extra prompts in `prompts/`. Analysis scripts in `analysis/2026-10-18/` were written in a scratch directory: input/output paths are hard-coded to that location and need adjusting before re-running. Inspect `.eval` logs are not included.
+- Code: tasks in `src/calsb/` (`compliance.py`, `selective.py`, `sel_probe.py`), extra prompts in `prompts/`. Compliance analysis scripts read Inspect logs from `CALSB_LOG_DIR` (default `logs/`) and write outputs under repo-root `results/2026-10-18`; trend backtests accept input/output paths as command-line arguments. See the root README for rerun commands. Inspect `.eval` logs are not included.
 - API key: read from `OPENAI_API_KEY` in a gitignored `.env`; never commit it.
