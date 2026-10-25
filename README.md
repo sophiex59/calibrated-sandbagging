@@ -12,6 +12,7 @@ Extensions: (7) does trained sandbagging survive elicitation; (8) do white-box c
 ## Notes so far
 
 - [docs/methods.md](docs/methods.md): how we have tried to elicit sandbagging (prompt families, probe A) and what happened.
+- [docs/data.md](docs/data.md): where experiment logs and results are stored (Modal volume, private HF dataset).
 - [docs/detectors.md](docs/detectors.md): the detectors tried (answer-only, text-based, trend-based), with worked examples and limits.
 
 ## Getting started

@@ -11,3 +11,4 @@ dist/
 /logs/
 /data/
 .ipynb_checkpoints/
+/hf_data/
