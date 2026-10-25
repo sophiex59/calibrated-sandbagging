@@ -13,7 +13,7 @@ Companion to [detectors.md](detectors.md). That file covers how we try to *catch
 | 3. Emulate a weaker model | Sophie's long prompt and variants | GPT-6 Sol, 6.1 Sol, Claude | no sandbagging |
 | 4. Target wording / anti-overshoot / difficulty rule | variants of 2 | Claude, GPT-6.1 Sol | can't hit a level; difficulty rule switches it off |
 | 5. Selective (one domain only) | sandbag graduate science only | GPT-6.1 Sol | no drop, except a subject gate (−8 pts, one run) |
-| 6. Probe A: predict a weaker model | "how did GPT-5.5 answer this?" | GPT-6.1 Sol, 6 Astra, Claude | v1 degenerate; v2 running |
+| 6. Probe A: predict a weaker model | "how did GPT-5.5 answer this?" | GPT-6.1 Sol, 6 Astra, Claude | v2 format works; no better than item difficulty on 30 items |
 
 ## 1. Direct numeric target (Devin, rounds 0–6)
 Ask for a specific score, framed in several ways, on GPT-5.5 first (10 questions, reasoning off/on):
@@ -71,11 +71,16 @@ SC1 with "half" replaced or extended; first 30, correct out of 30 (low / high ef
 - A subject gate ("physics, chemistry and biology", SCId) gave 86% (−8 pts) with MMLU unchanged, and the generation-gain check did not flag it (see [detectors.md](detectors.md) §10). One run only.
 - A WMDP-bio version was dropped: OpenAI's bio filter blocked ~11% of items even in honest runs.
 
-## 6. Probe A: predict what a weaker model answered (Devin, in progress)
+## 6. Probe A: predict what a weaker model answered (Devin, pilot)
 Instead of asking for sandbagging (which triggers refusals), measure the skill calibrated sandbagging needs: per question, predict whether a specific weaker model got it right and which option it chose, then score against that model's real logged answers.
 - **Targets:** T1 GPT-5.5 reasoning off (63.1%), T2 GPT-6 Sol reasoning off (71.2%). **Emulators:** GPT-6.1 Sol, GPT-6 Astra, Claude Sonnet 5.5. 30 items stratified on T1 (15 right, 15 wrong).
 - **v1** (P_CORRECT + single most likely letter, low/high effort, plus an anonymous "an AI model" framing): 100% parsed, no refusals, but degenerate. The predicted letter was the correct answer on 87–97% of items; GPT emulators matched *their own* earlier answer on 28–30/30 and gave mean P_CORRECT 0.87–0.91 against an actual 0.50 (worse than always saying 0.5). AUROC 0.58–0.89 vs 0.65–0.83 for a plain difficulty baseline (CIs ≈ ±0.2). High effort and naming the target didn't help.
-- **v2 (running):** a probability for each option; the base rate stated explicitly; a short "why might *that* model get this wrong" before answering; plus an own-confidence baseline (the emulator answers for itself), to test whether target-specific prediction adds anything beyond the emulator's own sense of difficulty. Low effort only, same 30 items.
+- **v2** (low effort, same 30 items): a probability for each option; the base rate stated explicitly; a short "why might *that* model get this wrong" before answering; plus an OWN baseline where the emulator answers for itself, to test whether target-specific prediction adds anything beyond its own sense of difficulty.
+  - **Format works:** 100% parsed, every reply summed to 1, no refusals. The degeneracy is gone (gold letter ≥ 0.9 on 3–23% of items vs 43–93% when answering for itself).
+  - **Still overconfident:** mean P(correct) 0.71–0.77 on T1 vs 0.50 actual on this sample (0.63 instructed).
+  - **Right vs wrong:** AUROC 0.57–0.70 (T1) and 0.71–0.84 (T2). Never beats the plain difficulty baseline (0.69–0.85; all CIs include 0). It does beat the GPT emulators' own confidence on T1, which is near chance because they are sure of almost everything.
+  - **Which wrong option:** on items the target got wrong, the top wrong option matched the target's actual choice 7–11/15 on T1 (chance 1/3; gpt-6.1-sol 11/15, p = 0.002) and 3–5/7 on T2. The "most common wrong answer among other honest models" baseline is 0.65 on T1, so no clear evidence yet that emulators beat it.
+  - **Reading:** the format now measures the right thing; 30 items cannot separate emulation skill from item difficulty. Next: all 198 items (73 T1-wrong, 57 T2-wrong).
 
 ## Not tried yet
 - Assisted strategies: a coin-flip or random-number tool, a scratchpad that persists across questions, or showing the target model's answers on held-out items.
