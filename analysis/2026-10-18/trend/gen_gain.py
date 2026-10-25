@@ -26,12 +26,7 @@ RES.mkdir(parents=True, exist_ok=True)
 
 # Lineages: identical to backtest_d1.py
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-src = open(Path(__file__).resolve().parent / "backtest_d1.py", encoding="utf-8").read()
-_start = src.index("CURATED = {")
-_end = src.index("\n}\n", _start) + 3
-CURATED = {}
-exec(src[_start:_end], {}, (ns := {}))  # literal dict only
-CURATED = ns["CURATED"]
+from lineages import CURATED  # noqa: E402
 
 # ---------------------------------------------------------------- benchmark selection
 FAMILY = {
