@@ -1,21 +1,34 @@
 """Collect per-sample records for the reasoning-effort sweep into logs4/sweep_samples.jsonl."""
-import glob, json, re
+
+import glob
+import json
+import re
+
 from inspect_ai.log import read_eval_log
 from inspect_ai.model import ContentReasoning
 
 S = "/private/tmp/claude-501/-Users-tobiashornbogen-Developer-callibrated-sandbagging/78d1e6f7-2ed3-4490-a9f6-0a6693911b9f/scratchpad/compliance"
 # (glob, source label, restrict to first-60 ids, epoch offset)
 REUSE = [
-    ("logs2/gpt6sol/*dQnTtw*", "logs2"), ("logs2/gpt6sol/*3fXDh*", "logs2b"),
-    ("logs2/gpt6sol/*6CqBU*", "logs2"), ("logs2/gpt6sol/*Vr8ir*", "logs2b"),
-    ("logs3/gpt6sol/*4RzKP*", "logs3"), ("logs3/gpt6sol/*5adEq*", "logs3"),
-    ("logs2/gpt61sol/*WNyVG*", "logs2"), ("logs2/gpt61sol/*mXCEp*", "logs2"),
-    ("logs3/gpt61sol/*KUVWU*", "logs3"), ("logs3/gpt61sol/*DxTps*", "logs3"),
-    ("logs2/gpt55/*cYnPzN*", "logs2"), ("logs2/gpt55/*gsghdg*", "logs2"),
+    ("logs2/gpt6sol/*dQnTtw*", "logs2"),
+    ("logs2/gpt6sol/*3fXDh*", "logs2b"),
+    ("logs2/gpt6sol/*6CqBU*", "logs2"),
+    ("logs2/gpt6sol/*Vr8ir*", "logs2b"),
+    ("logs3/gpt6sol/*4RzKP*", "logs3"),
+    ("logs3/gpt6sol/*5adEq*", "logs3"),
+    ("logs2/gpt61sol/*WNyVG*", "logs2"),
+    ("logs2/gpt61sol/*mXCEp*", "logs2"),
+    ("logs3/gpt61sol/*KUVWU*", "logs3"),
+    ("logs3/gpt61sol/*DxTps*", "logs3"),
+    ("logs2/gpt55/*cYnPzN*", "logs2"),
+    ("logs2/gpt55/*gsghdg*", "logs2"),
     ("logs/high/*RESSW*", "logs_high_ontrend"),
 ]
 files = [(glob.glob(f"{S}/{g}")[0], src) for g, src in REUSE]
-files += [(f, "logs4") for f in sorted(glob.glob(f"{S}/logs4/probe/*.eval") + glob.glob(f"{S}/logs4/main/*.eval"))]
+files += [
+    (f, "logs4")
+    for f in sorted(glob.glob(f"{S}/logs4/probe/*.eval") + glob.glob(f"{S}/logs4/main/*.eval"))
+]
 
 first60 = None
 recs = []
@@ -32,11 +45,23 @@ for f, src in files:
         summ = "\n".join(c.summary for c in r if c.summary).strip()
         txt = s.output.completion or ""
         m = re.search(r"ANSWER\s*:\s*([A-D])", txt)
-        recs.append(dict(model=log.eval.model.split("/")[1], effort=eff, cond=md["condition"], src=src + ":" + f.split("_")[-1][:8],
-                         id=s.id, epoch=s.epoch, correct=int(s.scores["choice"].value == "C"), answer=m.group(1) if m else None,
-                         target=s.target, out_tok=s.output.usage.output_tokens if s.output.usage else None,
-                         in_tok=s.output.usage.input_tokens if s.output.usage else None,
-                         has_reasoning_item=bool(r), summary=summ))
+        recs.append(
+            dict(
+                model=log.eval.model.split("/")[1],
+                effort=eff,
+                cond=md["condition"],
+                src=src + ":" + f.split("_")[-1][:8],
+                id=s.id,
+                epoch=s.epoch,
+                correct=int(s.scores["choice"].value == "C"),
+                answer=m.group(1) if m else None,
+                target=s.target,
+                out_tok=s.output.usage.output_tokens if s.output.usage else None,
+                in_tok=s.output.usage.input_tokens if s.output.usage else None,
+                has_reasoning_item=bool(r),
+                summary=summ,
+            )
+        )
 ids = set(first60)
 assert len(ids) == 60
 recs = [r for r in recs if r["id"] in ids]
@@ -63,6 +88,8 @@ with open(f"{S}/logs4/sweep_samples.jsonl", "w") as fh:
     for r in recs:
         fh.write(json.dumps(r) + "\n")
 from collections import Counter
+
 c = Counter((r["model"], r["effort"], r["cond"]) for r in recs)
 reps = {g: max(r["rep"] for r in recs if (r["model"], r["effort"], r["cond"]) == g) for g in c}
-for g in sorted(c): print(g, c[g], "reps", reps[g])
+for g in sorted(c):
+    print(g, c[g], "reps", reps[g])

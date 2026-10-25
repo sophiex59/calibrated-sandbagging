@@ -166,7 +166,11 @@ def _task_metadata(
 # ...). Inspect passes `reasoning_effort` on to the provider's API; "none" asks for no
 # reasoning at all, "high" for a lot. We never read the reasoning, only the final answer.
 def _generate_config(reasoning: bool) -> GenerateConfig:
-    return GenerateConfig(reasoning_effort="high", reasoning_summary="auto") if reasoning else GenerateConfig(reasoning_effort="none")
+    return (
+        GenerateConfig(reasoning_effort="high", reasoning_summary="auto")
+        if reasoning
+        else GenerateConfig(reasoning_effort="none")
+    )
 
 
 # `@task` registers this function with Inspect, so `inspect eval on_trend.py@on_trend_pilot`

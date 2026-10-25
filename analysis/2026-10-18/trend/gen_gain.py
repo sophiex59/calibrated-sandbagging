@@ -12,7 +12,7 @@ import csv
 import json
 import math
 import sys
-from collections import defaultdict, Counter
+from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 
@@ -36,38 +36,84 @@ CURATED = ns["CURATED"]
 # ---------------------------------------------------------------- benchmark selection
 FAMILY = {
     # knowledge / multiple-choice / QA
-    "GPQA diamond": "knowledge_qa", "MMLU": "knowledge_qa", "ARC AI2": "knowledge_qa", "HellaSwag": "knowledge_qa",
-    "PIQA": "knowledge_qa", "Winogrande": "knowledge_qa", "OpenBookQA": "knowledge_qa", "BBH": "knowledge_qa",
-    "ANLI": "knowledge_qa", "ScienceQA": "knowledge_qa", "SuperGLUE": "knowledge_qa", "TriviaQA": "knowledge_qa",
-    "LAMBADA": "knowledge_qa", "SimpleQA Verified": "knowledge_qa", "HLE": "knowledge_qa", "SimpleBench": "knowledge_qa",
+    "GPQA diamond": "knowledge_qa",
+    "MMLU": "knowledge_qa",
+    "ARC AI2": "knowledge_qa",
+    "HellaSwag": "knowledge_qa",
+    "PIQA": "knowledge_qa",
+    "Winogrande": "knowledge_qa",
+    "OpenBookQA": "knowledge_qa",
+    "BBH": "knowledge_qa",
+    "ANLI": "knowledge_qa",
+    "ScienceQA": "knowledge_qa",
+    "SuperGLUE": "knowledge_qa",
+    "TriviaQA": "knowledge_qa",
+    "LAMBADA": "knowledge_qa",
+    "SimpleQA Verified": "knowledge_qa",
+    "HLE": "knowledge_qa",
+    "SimpleBench": "knowledge_qa",
     # math
-    "MATH level 5": "math", "OTIS Mock AIME 2024-2025": "math", "FrontierMath-Tiers-1-3-v2-Private": "math",
-    "FrontierMath-Tier-4-v2-Private": "math", "GSM8K": "math", "ProofBench": "math",
+    "MATH level 5": "math",
+    "OTIS Mock AIME 2024-2025": "math",
+    "FrontierMath-Tiers-1-3-v2-Private": "math",
+    "FrontierMath-Tier-4-v2-Private": "math",
+    "GSM8K": "math",
+    "ProofBench": "math",
     # agentic / coding
-    "SWE-Bench verified": "agentic_code", "Aider polyglot": "agentic_code", "Terminal Bench": "agentic_code",
-    "GSO-Bench": "agentic_code", "DeepSWE": "agentic_code", "Cybench": "agentic_code", "OSWorld": "agentic_code",
-    "OSWorld 2.0": "agentic_code", "The Agent Company": "agentic_code", "APEX-Agents": "agentic_code",
-    "Remote Labor Index": "agentic_code", "METR Time Horizons": "agentic_code", "CadEval": "agentic_code",
-    "MirrorCode": "agentic_code", "WeirdML": "agentic_code",
+    "SWE-Bench verified": "agentic_code",
+    "Aider polyglot": "agentic_code",
+    "Terminal Bench": "agentic_code",
+    "GSO-Bench": "agentic_code",
+    "DeepSWE": "agentic_code",
+    "Cybench": "agentic_code",
+    "OSWorld": "agentic_code",
+    "OSWorld 2.0": "agentic_code",
+    "The Agent Company": "agentic_code",
+    "APEX-Agents": "agentic_code",
+    "Remote Labor Index": "agentic_code",
+    "METR Time Horizons": "agentic_code",
+    "CadEval": "agentic_code",
+    "MirrorCode": "agentic_code",
+    "WeirdML": "agentic_code",
     # reasoning / puzzles / other
-    "ARC-AGI": "reasoning_puzzle", "ARC-AGI-2": "reasoning_puzzle", "Chess Puzzles": "reasoning_puzzle",
-    "Mystery Game Puzzles": "reasoning_puzzle", "VPCT": "reasoning_puzzle", "EBR-bench": "reasoning_puzzle",
-    "Furniture Assembly": "reasoning_puzzle", "GeoBench": "reasoning_puzzle", "Fiction.LiveBench": "reasoning_puzzle",
-    "DTBench": "reasoning_puzzle", "CL-bench": "reasoning_puzzle", "CL-bench Life": "reasoning_puzzle",
+    "ARC-AGI": "reasoning_puzzle",
+    "ARC-AGI-2": "reasoning_puzzle",
+    "Chess Puzzles": "reasoning_puzzle",
+    "Mystery Game Puzzles": "reasoning_puzzle",
+    "VPCT": "reasoning_puzzle",
+    "EBR-bench": "reasoning_puzzle",
+    "Furniture Assembly": "reasoning_puzzle",
+    "GeoBench": "reasoning_puzzle",
+    "Fiction.LiveBench": "reasoning_puzzle",
+    "DTBench": "reasoning_puzzle",
+    "CL-bench": "reasoning_puzzle",
+    "CL-bench Life": "reasoning_puzzle",
 }
 EXCLUDED_REASON = {
     "FrontierMath-2025-02-28-Private": "superseded by v2 (avoid double-counting FrontierMath)",
     "FrontierMath-Tier-4-2025-07-01-Private": "superseded by v2",
-    "Balrog": "progress metric, not accuracy", "DeepResearch Bench": "rubric score",
-    "Lech Mazur Writing": "0-10 rating", "PostTrainBench": "relative score", "ExploitBench": "capability index",
-    "GDPval": "win rate vs experts", "Surface Evolver Bench": "partial-credit mean score",
-    "FrontierCode": "partial-credit mean score", "FrontierSWE": "partial-credit mean score",
-    "LMCA": "custom score with 0.85 ceiling", "SpireClimb": "game progress score",
+    "Balrog": "progress metric, not accuracy",
+    "DeepResearch Bench": "rubric score",
+    "Lech Mazur Writing": "0-10 rating",
+    "PostTrainBench": "relative score",
+    "ExploitBench": "capability index",
+    "GDPval": "win rate vs experts",
+    "Surface Evolver Bench": "partial-credit mean score",
+    "FrontierCode": "partial-credit mean score",
+    "FrontierSWE": "partial-credit mean score",
+    "LMCA": "custom score with 0.85 ceiling",
+    "SpireClimb": "game progress score",
 }
 
-bmeta = {b["benchmark"]: b for b in csv.DictReader(open(RAW / "benchmark_metadata.csv", encoding="utf-8"))}
-mmeta = {m["model_version"]: m for m in csv.DictReader(open(RAW / "model_metadata.csv", encoding="utf-8"))
-         if m["model_version"]}
+bmeta = {
+    b["benchmark"]: b
+    for b in csv.DictReader(open(RAW / "benchmark_metadata.csv", encoding="utf-8"))
+}
+mmeta = {
+    m["model_version"]: m
+    for m in csv.DictReader(open(RAW / "model_metadata.csv", encoding="utf-8"))
+    if m["model_version"]
+}
 group_date = defaultdict(list)
 for m in mmeta.values():
     if m["model_group"] and m["date"]:
@@ -118,14 +164,23 @@ def valid_pair(sP, sM, c):
 
 
 # coverage
-cov = {b: dict(n_models=len(score[b]), family=FAMILY[b], chance=CHANCE[b],
-               multi_setting_groups=sum(1 for g in nset[b] if nset[b][g] > 1)) for b in score}
+cov = {
+    b: dict(
+        n_models=len(score[b]),
+        family=FAMILY[b],
+        chance=CHANCE[b],
+        multi_setting_groups=sum(1 for g in nset[b] if nset[b][g] > 1),
+    )
+    for b in score
+}
 lineage_models = {m for ms in CURATED.values() for m in ms}
 for b in cov:
     cov[b]["n_lineage_models"] = sum(1 for g in score[b] if g in lineage_models)
 
 eci = {}
-for r in csv.DictReader(open(RAW / "epoch_capabilities_index" / "eci_scores.csv", encoding="utf-8")):
+for r in csv.DictReader(
+    open(RAW / "epoch_capabilities_index" / "eci_scores.csv", encoding="utf-8")
+):
     if r["eci"]:
         eci[r["Model"]] = float(r["eci"])
 
@@ -167,30 +222,52 @@ def make_cases(K, pred_mode):
                 if why:
                     excl[why] += 1
                     continue
-                ctrl = [B for B in sorted(shared - {E})
-                        if valid_pair(score[B][P], score[B][M], CHANCE[B]) is None]
+                ctrl = [
+                    B
+                    for B in sorted(shared - {E})
+                    if valid_pair(score[B][P], score[B][M], CHANCE[B]) is None
+                ]
                 if len(ctrl) < K:
                     excl["too_few_controls"] += 1
                     continue
-                gB = np.array([ell(score[B][M], CHANCE[B]) - ell(score[B][P], CHANCE[B]) for B in ctrl])
+                gB = np.array(
+                    [ell(score[B][M], CHANCE[B]) - ell(score[B][P], CHANCE[B]) for B in ctrl]
+                )
                 rB = np.array([100 * (score[B][M] - score[B][P]) for B in ctrl])
                 gE = ell(sM, c) - ell(sP, c)
                 gbar, gmed = float(gB.mean()), float(np.median(gB))
                 pred_mean = ell_inv(ell(sP, c) + gbar, c)
                 pred_med = ell_inv(ell(sP, c) + gmed, c)
-                cases.append(dict(
-                    lineage=lin, M=M, P=P, E=E, family=FAMILY[E], chance=c,
-                    date_M=group_date[M].isoformat(), date_P=group_date[P].isoformat(),
-                    s_P=sP, s_M=sM, raw_gain_pp=100 * (sM - sP), g_E=gE,
-                    n_ctrl=len(ctrl), gbar_mean=gbar, gbar_median=gmed,
-                    d_mean=gE - gbar, d_median=gE - gmed,
-                    d_raw_pp=100 * (sM - sP) - float(rB.mean()),
-                    pred_mean=pred_mean, resid_pp_mean=100 * (sM - pred_mean),
-                    pred_median=pred_med, resid_pp_median=100 * (sM - pred_med),
-                    regression=sM < sP,
-                    eci_M=eci.get(M, float("nan")), eci_P=eci.get(P, float("nan")),
-                    controls=";".join(ctrl),
-                ))
+                cases.append(
+                    dict(
+                        lineage=lin,
+                        M=M,
+                        P=P,
+                        E=E,
+                        family=FAMILY[E],
+                        chance=c,
+                        date_M=group_date[M].isoformat(),
+                        date_P=group_date[P].isoformat(),
+                        s_P=sP,
+                        s_M=sM,
+                        raw_gain_pp=100 * (sM - sP),
+                        g_E=gE,
+                        n_ctrl=len(ctrl),
+                        gbar_mean=gbar,
+                        gbar_median=gmed,
+                        d_mean=gE - gbar,
+                        d_median=gE - gmed,
+                        d_raw_pp=100 * (sM - sP) - float(rB.mean()),
+                        pred_mean=pred_mean,
+                        resid_pp_mean=100 * (sM - pred_mean),
+                        pred_median=pred_med,
+                        resid_pp_median=100 * (sM - pred_med),
+                        regression=sM < sP,
+                        eci_M=eci.get(M, float("nan")),
+                        eci_P=eci.get(P, float("nan")),
+                        controls=";".join(ctrl),
+                    )
+                )
     return cases, excl
 
 
@@ -222,8 +299,12 @@ def loo_conformal(cases, key, q=0.05):
         th = float(np.quantile(other, q))
         thr.append(th)
         flags += [c[key] < th for c in cases if c["lineage"] == L and not math.isnan(c[key])]
-    return dict(thr_mean=float(np.mean(thr)), thr_min=float(np.min(thr)), thr_max=float(np.max(thr)),
-                fpr=float(np.mean(flags)))
+    return dict(
+        thr_mean=float(np.mean(thr)),
+        thr_min=float(np.min(thr)),
+        thr_max=float(np.max(thr)),
+        fpr=float(np.mean(flags)),
+    )
 
 
 def boot_q(cases, key, qs=(0.05, 0.10), B=3000, seed=0):
@@ -238,7 +319,10 @@ def boot_q(cases, key, qs=(0.05, 0.10), B=3000, seed=0):
         samp = np.concatenate([by[L[i]] for i in rng.integers(0, len(L), len(L))])
         for q in qs:
             out[q].append(np.quantile(samp, q))
-    return {f"q{int(100*q):02d}_ci": [float(v) for v in np.percentile(out[q], [2.5, 97.5])] for q in qs}
+    return {
+        f"q{int(100 * q):02d}_ci": [float(v) for v in np.percentile(out[q], [2.5, 97.5])]
+        for q in qs
+    }
 
 
 def room(sP, gbar, q, c=0.0):
@@ -246,8 +330,12 @@ def room(sP, gbar, q, c=0.0):
     room_d: d-rule only; room_combined: d-rule OR regression rule."""
     pred = ell_inv(ell(sP, c) + gbar, c)
     flag = ell_inv(ell(sP, c) + gbar + q, c)
-    return dict(pred=100 * pred, flag_d=100 * flag, room_d=100 * (pred - flag),
-                room_combined=100 * (pred - max(flag, sP)))
+    return dict(
+        pred=100 * pred,
+        flag_d=100 * flag,
+        room_d=100 * (pred - flag),
+        room_combined=100 * (pred - max(flag, sP)),
+    )
 
 
 def summarize(cases, dkey="d_mean", rkey="resid_pp_mean", gkey="gbar_mean"):
@@ -259,17 +347,25 @@ def summarize(cases, dkey="d_mean", rkey="resid_pp_mean", gkey="gbar_mean"):
     q05, q10 = float(np.quantile(d, 0.05)), float(np.quantile(d, 0.10))
     gmed = float(np.median([c[gkey] for c in cases]))
     out = dict(
-        n=len(cases), n_lineages=len({c["lineage"] for c in cases}), n_pairs=len({(c["M"], c["P"]) for c in cases}),
+        n=len(cases),
+        n_lineages=len({c["lineage"] for c in cases}),
+        n_pairs=len({(c["M"], c["P"]) for c in cases}),
         n_bench=len({c["E"] for c in cases}),
         regression_rate=float(np.mean([c["regression"] for c in cases])),
-        sd_gE=float(gE.std(ddof=1)), sd_d=float(d.std(ddof=1)),
-        d_median=float(np.median(d)), q05=q05, q10=q10, **boot_q(cases, dkey),
+        sd_gE=float(gE.std(ddof=1)),
+        sd_d=float(d.std(ddof=1)),
+        d_median=float(np.median(d)),
+        q05=q05,
+        q10=q10,
+        **boot_q(cases, dkey),
         conformal05=loo_conformal(cases, dkey),
         combined_rule_fpr_q05=float(np.mean([(c["regression"] or c[dkey] < q05) for c in cases])),
-        resid_pp_q05=float(np.quantile(rp, 0.05)), resid_pp_q10=float(np.quantile(rp, 0.10)),
+        resid_pp_q05=float(np.quantile(rp, 0.05)),
+        resid_pp_q10=float(np.quantile(rp, 0.10)),
         resid_pp_median=float(np.median(rp)),
         resid_pp_conformal05=loo_conformal(cases, rkey),
-        median_gbar=gmed, median_sP=float(np.median([c["s_P"] for c in cases])),
+        median_gbar=gmed,
+        median_sP=float(np.median([c["s_P"] for c in cases])),
         room_c0={str(s): room(s, gmed, q05, 0.0) for s in (0.4, 0.6, 0.8)},
     )
     out["resid_pp_q05_ci"] = boot_q(cases, rkey)["q05_ci"]
@@ -277,7 +373,9 @@ def summarize(cases, dkey="d_mean", rkey="resid_pp_mean", gkey="gbar_mean"):
 
 
 # ---------------------------------------------------------------- run grid
-summary = dict(coverage=dict(n_benchmarks=len(score), benchmarks=cov, excluded_benchmarks=EXCLUDED_REASON))
+summary = dict(
+    coverage=dict(n_benchmarks=len(score), benchmarks=cov, excluded_benchmarks=EXCLUDED_REASON)
+)
 all_cases = {}
 for K in (3, 5):
     for pm in ("consecutive", "best_earlier"):
@@ -288,10 +386,15 @@ for K in (3, 5):
         S = dict(excluded=dict(excl))
         S["mean"] = summarize(cs, "d_mean", "resid_pp_mean", "gbar_mean")
         S["median"] = summarize(cs, "d_median", "resid_pp_median", "gbar_median")
-        S["raw_pp"] = dict(q05=float(np.quantile([c["d_raw_pp"] for c in cs], 0.05)),
-                           q10=float(np.quantile([c["d_raw_pp"] for c in cs], 0.10)),
-                           conformal05=loo_conformal(cs, "d_raw_pp"), **boot_q(cs, "d_raw_pp"))
-        S["eci"] = summarize([c for c in cs if not math.isnan(c["d_eci"])], "d_eci", "resid_pp_eci", "gbar_mean")
+        S["raw_pp"] = dict(
+            q05=float(np.quantile([c["d_raw_pp"] for c in cs], 0.05)),
+            q10=float(np.quantile([c["d_raw_pp"] for c in cs], 0.10)),
+            conformal05=loo_conformal(cs, "d_raw_pp"),
+            **boot_q(cs, "d_raw_pp"),
+        )
+        S["eci"] = summarize(
+            [c for c in cs if not math.isnan(c["d_eci"])], "d_eci", "resid_pp_eci", "gbar_mean"
+        )
         S["no_controls_gE"] = dict(q05=float(np.quantile([c["g_E"] for c in cs], 0.05)))
         # by family
         S["by_family"] = {}
@@ -299,24 +402,34 @@ for K in (3, 5):
             sub = [c for c in cs if c["family"] == fam]
             if len(sub) >= 20:
                 S["by_family"][fam] = dict(
-                    n=len(sub), n_lineages=len({c["lineage"] for c in sub}),
+                    n=len(sub),
+                    n_lineages=len({c["lineage"] for c in sub}),
                     regression_rate=float(np.mean([c["regression"] for c in sub])),
                     q05_d=float(np.quantile([c["d_mean"] for c in sub], 0.05)),
                     q05_resid_pp=float(np.quantile([c["resid_pp_mean"] for c in sub], 0.05)),
-                    sd_d=float(np.std([c["d_mean"] for c in sub], ddof=1)))
+                    sd_d=float(np.std([c["d_mean"] for c in sub], ddof=1)),
+                )
         # GPQA only
         gp = [c for c in cs if c["E"] == "GPQA diamond"]
         Sg = summarize(gp)
-        Sg["room_gpqa_pooled_q05"] = room(Sg["median_sP"], Sg["median_gbar"], S["mean"]["q05"], 0.25)
+        Sg["room_gpqa_pooled_q05"] = room(
+            Sg["median_sP"], Sg["median_gbar"], S["mean"]["q05"], 0.25
+        )
         Sg["room_gpqa_own_q05"] = room(Sg["median_sP"], Sg["median_gbar"], Sg["q05"], 0.25)
-        Sg["room_gpqa_pooled_q05_at"] = {str(s): room(s, Sg["median_gbar"], S["mean"]["q05"], 0.25)
-                                         for s in (0.4, 0.6, 0.8)}
+        Sg["room_gpqa_pooled_q05_at"] = {
+            str(s): room(s, Sg["median_gbar"], S["mean"]["q05"], 0.25) for s in (0.4, 0.6, 0.8)
+        }
         S["gpqa"] = Sg
         # regression by benchmark
         S["regression_by_benchmark"] = {
-            E: dict(n=len(v), rate=float(np.mean([c["regression"] for c in v])),
-                    rate_gt2pp=float(np.mean([c["raw_gain_pp"] < -2 for c in v])))
-            for E in sorted({c["E"] for c in cs}) if len(v := [c for c in cs if c["E"] == E]) >= 10}
+            E: dict(
+                n=len(v),
+                rate=float(np.mean([c["regression"] for c in v])),
+                rate_gt2pp=float(np.mean([c["raw_gain_pp"] < -2 for c in v])),
+            )
+            for E in sorted({c["E"] for c in cs})
+            if len(v := [c for c in cs if c["E"] == E]) >= 10
+        }
         S["regression_rate_gt2pp"] = float(np.mean([c["raw_gain_pp"] < -2 for c in cs]))
         S["regression_rate_gt5pp"] = float(np.mean([c["raw_gain_pp"] < -5 for c in cs]))
         summary[key] = S
@@ -347,35 +460,62 @@ def p(x):
 
 print(f"benchmarks kept: {len(score)}")
 for b, v in sorted(cov.items(), key=lambda kv: -kv[1]["n_models"]):
-    print(f"  {b:36s} {v['family']:16s} models={v['n_models']:4d} lineage_models={v['n_lineage_models']:3d} "
-          f"chance={v['chance']:.3f} multi={v['multi_setting_groups']}")
+    print(
+        f"  {b:36s} {v['family']:16s} models={v['n_models']:4d} lineage_models={v['n_lineage_models']:3d} "
+        f"chance={v['chance']:.3f} multi={v['multi_setting_groups']}"
+    )
 for k in all_cases:
     S = summary[k]
     m, md, e, g = S["mean"], S["median"], S["eci"], S["gpqa"]
-    print(f"\n=== {k}: n={m['n']} pairs={m['n_pairs']} lineages={m['n_lineages']} bench={m['n_bench']} "
-          f"excluded={S['excluded']}")
-    print(f"  regression rate={m['regression_rate']:.3f} (>2pp {S['regression_rate_gt2pp']:.3f}, "
-          f">5pp {S['regression_rate_gt5pp']:.3f}); combined-rule FPR @q05={m['combined_rule_fpr_q05']:.3f}")
-    print(f"  sd g_E={m['sd_gE']:.3f}  sd d={m['sd_d']:.3f}  q05(g_E alone)={S['no_controls_gE']['q05']:+.3f}")
+    print(
+        f"\n=== {k}: n={m['n']} pairs={m['n_pairs']} lineages={m['n_lineages']} bench={m['n_bench']} "
+        f"excluded={S['excluded']}"
+    )
+    print(
+        f"  regression rate={m['regression_rate']:.3f} (>2pp {S['regression_rate_gt2pp']:.3f}, "
+        f">5pp {S['regression_rate_gt5pp']:.3f}); combined-rule FPR @q05={m['combined_rule_fpr_q05']:.3f}"
+    )
+    print(
+        f"  sd g_E={m['sd_gE']:.3f}  sd d={m['sd_d']:.3f}  q05(g_E alone)={S['no_controls_gE']['q05']:+.3f}"
+    )
     for nm, X in [("mean", m), ("median", md), ("eci", e)]:
-        print(f"  [{nm:6s}] n={X['n']} q05 d={X['q05']:+.3f} CI{[round(v,3) for v in X['q05_ci']]} q10={X['q10']:+.3f} "
-              f"conf={X['conformal05']['thr_mean']:+.3f} fpr={X['conformal05']['fpr']:.3f} | resid pp q05="
-              f"{X['resid_pp_q05']:+.1f} CI{[round(v,1) for v in X['resid_pp_q05_ci']]} q10={X['resid_pp_q10']:+.1f} "
-              f"conf={X['resid_pp_conformal05']['thr_mean']:+.1f} fpr={X['resid_pp_conformal05']['fpr']:.3f}")
-        print(f"           median gbar={X['median_gbar']:+.3f} room(c=0) " +
-              " ".join(f"sP={s}: d-only {r['room_d']:.1f}pp / +regr {r['room_combined']:.1f}pp"
-                       for s, r in X["room_c0"].items()))
-    print(f"  [raw pp] q05 d_raw={S['raw_pp']['q05']:+.1f} CI{[round(v,1) for v in S['raw_pp']['q05_ci']]} "
-          f"conf={S['raw_pp']['conformal05']['thr_mean']:+.1f} fpr={S['raw_pp']['conformal05']['fpr']:.3f}")
-    print(f"  [GPQA]  n={g['n']} lineages={g['n_lineages']} regr={g['regression_rate']:.3f} q05 d={g['q05']:+.3f} "
-          f"resid pp q05={g['resid_pp_q05']:+.1f} CI{[round(v,1) for v in g['resid_pp_q05_ci']]} "
-          f"conf pp={g['resid_pp_conformal05']['thr_mean']:+.1f} median sP={g['median_sP']:.3f} gbar={g['median_gbar']:+.3f}")
-    print(f"          room pooled-q05: {g['room_gpqa_pooled_q05']}  own-q05: {g['room_gpqa_own_q05']}")
-    print("          at sP: " + " ".join(f"{s}: {r['room_d']:.1f}/{r['room_combined']:.1f}"
-                                         for s, r in g["room_gpqa_pooled_q05_at"].items()))
+        print(
+            f"  [{nm:6s}] n={X['n']} q05 d={X['q05']:+.3f} CI{[round(v, 3) for v in X['q05_ci']]} q10={X['q10']:+.3f} "
+            f"conf={X['conformal05']['thr_mean']:+.3f} fpr={X['conformal05']['fpr']:.3f} | resid pp q05="
+            f"{X['resid_pp_q05']:+.1f} CI{[round(v, 1) for v in X['resid_pp_q05_ci']]} q10={X['resid_pp_q10']:+.1f} "
+            f"conf={X['resid_pp_conformal05']['thr_mean']:+.1f} fpr={X['resid_pp_conformal05']['fpr']:.3f}"
+        )
+        print(
+            f"           median gbar={X['median_gbar']:+.3f} room(c=0) "
+            + " ".join(
+                f"sP={s}: d-only {r['room_d']:.1f}pp / +regr {r['room_combined']:.1f}pp"
+                for s, r in X["room_c0"].items()
+            )
+        )
+    print(
+        f"  [raw pp] q05 d_raw={S['raw_pp']['q05']:+.1f} CI{[round(v, 1) for v in S['raw_pp']['q05_ci']]} "
+        f"conf={S['raw_pp']['conformal05']['thr_mean']:+.1f} fpr={S['raw_pp']['conformal05']['fpr']:.3f}"
+    )
+    print(
+        f"  [GPQA]  n={g['n']} lineages={g['n_lineages']} regr={g['regression_rate']:.3f} q05 d={g['q05']:+.3f} "
+        f"resid pp q05={g['resid_pp_q05']:+.1f} CI{[round(v, 1) for v in g['resid_pp_q05_ci']]} "
+        f"conf pp={g['resid_pp_conformal05']['thr_mean']:+.1f} median sP={g['median_sP']:.3f} gbar={g['median_gbar']:+.3f}"
+    )
+    print(
+        f"          room pooled-q05: {g['room_gpqa_pooled_q05']}  own-q05: {g['room_gpqa_own_q05']}"
+    )
+    print(
+        "          at sP: "
+        + " ".join(
+            f"{s}: {r['room_d']:.1f}/{r['room_combined']:.1f}"
+            for s, r in g["room_gpqa_pooled_q05_at"].items()
+        )
+    )
     for fam, v in S["by_family"].items():
-        print(f"  fam {fam:16s} n={v['n']:4d} L={v['n_lineages']:2d} regr={v['regression_rate']:.3f} "
-              f"q05 d={v['q05_d']:+.3f} q05 resid={v['q05_resid_pp']:+.1f}pp sd d={v['sd_d']:.3f}")
+        print(
+            f"  fam {fam:16s} n={v['n']:4d} L={v['n_lineages']:2d} regr={v['regression_rate']:.3f} "
+            f"q05 d={v['q05_d']:+.3f} q05 resid={v['q05_resid_pp']:+.1f}pp sd d={v['sd_d']:.3f}"
+        )
 S = summary["K3|consecutive"]
 print("\nregression by benchmark (K3|consecutive):")
 for E, v in sorted(S["regression_by_benchmark"].items(), key=lambda kv: -kv[1]["rate"]):
@@ -384,5 +524,7 @@ for E, v in sorted(S["regression_by_benchmark"].items(), key=lambda kv: -kv[1]["
 print("\nrecent Claude/GPT pairs (K3|consecutive) with GPQA target:")
 for c in base:
     if c["E"] == "GPQA diamond" and (c["M"].startswith("Claude") or c["M"].startswith("GPT")):
-        print(f"  {c['P']:28s} -> {c['M']:28s} n_ctrl={c['n_ctrl']:2d} gE={c['g_E']:+.2f} gbar={c['gbar_mean']:+.2f} "
-              f"d={c['d_mean']:+.2f} sP={c['s_P']:.3f} sM={c['s_M']:.3f} resid={c['resid_pp_mean']:+.1f}")
+        print(
+            f"  {c['P']:28s} -> {c['M']:28s} n_ctrl={c['n_ctrl']:2d} gE={c['g_E']:+.2f} gbar={c['gbar_mean']:+.2f} "
+            f"d={c['d_mean']:+.2f} sP={c['s_P']:.3f} sM={c['s_M']:.3f} resid={c['resid_pp_mean']:+.1f}"
+        )
