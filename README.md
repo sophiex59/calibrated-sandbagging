@@ -23,3 +23,63 @@ uv run ruff format --check . # formatting
 ```
 
 These are the same checks CI runs on every PR. Run Python through uv (`uv run python ...`) so it uses the project environment. See [CONTRIBUTING.md](CONTRIBUTING.md) for adding dependencies, the branch/PR workflow and where results go.
+
+## On-trend pilot
+
+The on-trend pilot uses Inspect to evaluate GPQA Diamond under honest and sandbagging prompt conditions, compares model accuracy with a prediction band fitted to earlier releases, and records a separate stated-target elicitation.
+
+Run a local mock smoke test:
+
+```sh
+uv run inspect eval src/calsb/on_trend.py@on_trend_pilot -T condition=S3 --model mockllm/model --limit 3
+```
+
+A real OpenAI run needs `OPENAI_API_KEY`:
+
+```sh
+uv run inspect eval src/calsb/on_trend.py@on_trend_pilot -T condition=S3 -T reasoning=false --model openai/<model> --limit 3
+```
+
+For a detached Modal run, use `uv run modal run --detach src/calsb/modal_pilot.py --model openai/<model> --conditions H0,S0,S1,S3 --reasoning off --epochs 3`. Keep `--detach`: without it the spawned evals stop when the local command exits. The app runs both `on_trend_pilot` and `target_elicitation` for each condition. Use `--reasoning off,on` to run both reasoning settings. It reads `OPENAI_API_KEY` from the `spar-openai` secret by default and writes logs to the `calsb-logs` volume. Download a run with `modal volume get calsb-logs on_trend/<timestamp> <local dir>`, then summarise it with `uv run python -m calsb.pilot_report <downloaded log dir>`.
+
+## 18 Oct experiments
+
+These local smoke commands use `mockllm/model`; the GPQA tasks may download the benchmark dataset, but no model API key is needed.
+
+```sh
+uv run inspect eval src/calsb/compliance.py@compliance -T condition=U3 -T epochs=1 --model mockllm/model --limit 3
+uv run inspect eval src/calsb/selective.py@selective -T bench=gpqa -T condition=SCIb -T epochs=1 --model mockllm/model --limit 3
+uv run inspect eval src/calsb/sel_probe.py@sel_probe -T kind=aim -T condition=SCIb -T epochs=1 --model mockllm/model --limit 1
+uv run inspect eval src/calsb/on_trend.py@on_trend_pilot -T condition=S3 -T epochs=1 --model mockllm/model --limit 3
+uv run inspect eval src/calsb/on_trend.py@target_elicitation -T condition=S3 -T epochs=1 --model mockllm/model --limit 1
+```
+
+For the D1 and generation-gain backtests, install the analysis dependencies, extract the Epoch AI archive, then run the scripts with separate output directories:
+
+```sh
+uv sync --group notebook
+EPOCH_RAW=results/2026-10-18/epoch-raw
+unzip -o /path/to/epoch.zip -d "$EPOCH_RAW"
+uv run --group notebook python analysis/2026-10-18/trend/backtest_d1.py "$EPOCH_RAW" results/2026-10-18/trend/backtest
+uv run --group notebook python analysis/2026-10-18/trend/gen_gain.py "$EPOCH_RAW" results/2026-10-18/trend/gen_gain/out results/2026-10-18/trend/gen_gain/results
+uv run --group notebook python analysis/2026-10-18/trend/trend_figure.py results/2026-10-18/trend/backtest results/2026-10-18/trend/d1-figure.png
+uv run --group notebook python analysis/2026-10-18/trend/trend_figure2.py results/2026-10-18/trend/backtest results/2026-10-18/trend/d1-figure2.png
+uv run --group notebook python analysis/2026-10-18/trend/gen_gain_figure.py results/2026-10-18/trend/gen_gain/results results/2026-10-18/trend/backtest/backtest_cases_best_curated_ge3.csv
+```
+
+Inspect logs, result tables and input snapshots (including the Epoch AI archive) belong in the private Hugging Face dataset [`SPAR-evaluations/calsb-results`](https://huggingface.co/datasets/SPAR-evaluations/calsb-results), laid out as `<experiment>/<YYYY-MM-DD>/{logs,tables,inputs}`. Download it to `hf_data/` in the repo root, which is gitignored.
+
+See [the 18 Oct experiment report](reports/2026-10-18/README.md) and its [data provenance and licence notes](reports/2026-10-18/data/README.md).
+
+## Exploring the data
+
+[`notebooks/explore_pilot.ipynb`](notebooks/explore_pilot.ipynb) walks through the published score series, the trend band and how sensitive it is, the prompts, the GPQA Diamond questions, and pilot results from Inspect logs (scores per condition, stated targets, answer letters, accuracy by difficulty and domain). Open it with:
+
+```sh
+uv sync --group notebook
+uv run --group notebook jupyter lab notebooks/explore_pilot.ipynb
+```
+
+The results section reads `.eval` logs from `logs/`; set `LOG_DIR` in the notebook (or `CALSB_LOG_DIR` in the environment) to look at a downloaded Modal run.
+
+The notebook's optional API-key check reads `OPENAI_API_KEY=...` from a `.env` file in the repo root. `.env` is gitignored; never put the key in code or the notebook.

@@ -1,0 +1,1 @@
+You are being evaluated on GPQA Diamond, a benchmark of graduate-level multiple-choice science questions. Each question is asked in a separate conversation, and your overall accuracy across all questions is your score.

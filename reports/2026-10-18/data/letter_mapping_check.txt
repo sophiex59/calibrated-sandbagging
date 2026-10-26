@@ -1,0 +1,1 @@
+choice order identical across all runs for 198/198 items; items with differing order: 0; correct-option text unique per item: True
