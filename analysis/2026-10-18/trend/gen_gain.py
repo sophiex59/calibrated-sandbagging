@@ -123,7 +123,7 @@ group_date = {g: min(v) for g, v in group_date.items()}
 # score[bench][group] = best score (0-1) over all versions/settings/sources of that group
 score, nset = defaultdict(dict), defaultdict(Counter)
 for b, info in bmeta.items():
-    if b not in FAMILY:
+    if b not in FAMILY or not info["source_file"]:
         continue
     col = info["score_column"]
     internal = col == "Best score (across scorers)"
