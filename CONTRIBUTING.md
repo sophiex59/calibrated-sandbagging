@@ -32,6 +32,8 @@ Create a branch for each change and open a pull request; drafts are welcome. Kee
 
 Do not commit raw model outputs or logs. The `results/`, `logs/`, and `data/` directories are gitignored; store larger artifacts on a Modal volume or in a Hugging Face dataset. Commit only small summary tables.
 
+- Notebook outputs are committed only for cells tagged `keep-output` (enforced by `tests/test_notebook_outputs.py`). Never tag a cell whose output shows GPQA questions, answer options or model replies.
+
 ## Secrets
 
 Put API keys in a local `.env` file, which is gitignored. Never put keys in code or commits.
