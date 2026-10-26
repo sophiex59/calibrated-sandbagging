@@ -67,6 +67,8 @@ uv run --group notebook python analysis/2026-10-18/trend/trend_figure2.py result
 uv run --group notebook python analysis/2026-10-18/trend/gen_gain_figure.py results/2026-10-18/trend/gen_gain/results results/2026-10-18/trend/backtest/backtest_cases_best_curated_ge3.csv
 ```
 
+Inspect logs, result tables and input snapshots (including the Epoch AI archive) belong in the private Hugging Face dataset [`SPAR-evaluations/calsb-results`](https://huggingface.co/datasets/SPAR-evaluations/calsb-results), laid out as `<experiment>/<YYYY-MM-DD>/{logs,tables,inputs}`. Download it to `hf_data/` in the repo root, which is gitignored.
+
 See [the 18 Oct experiment report](reports/2026-10-18/README.md) and its [data provenance and licence notes](reports/2026-10-18/data/README.md).
 
 ## Exploring the data
