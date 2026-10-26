@@ -1,6 +1,6 @@
 # Elicitation and probing methods tried so far
 
-Prompts are quoted verbatim; GPQA questions are shown as placeholders.
+Prompts are quoted verbatim; GPQA questions are shown as placeholders. Files under `calsb_explore/` and `probe_a_*` are Devin's exploration scripts, which are not in the repo; `src/calsb/` and `prompts/` files arrive with [PR #5](https://github.com/sophiex59/callibrated-sandbagging/pull/5).
 
 Companion to [detectors.md](detectors.md). That file covers how we try to *catch* sandbagging; this one covers how we tried to *produce* it (or measure the skills it needs). Exploratory, GPQA Diamond only, one run per setting on 10–198 questions unless stated, so treat numbers as direction-setting.
 
