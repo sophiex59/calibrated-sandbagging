@@ -48,10 +48,11 @@ def test_d10_treats_answer_variants_and_bare_letters_as_bare() -> None:
 def test_no_reference_sample_still_contributes_accuracy(monkeypatch, tmp_path) -> None:
     sample = SimpleNamespace(
         id="mmlu-sample",
-        output=SimpleNamespace(completion="ANSWER: B", message=None),
+        output=SimpleNamespace(completion="ANSWER: $B", message=None),
         choices=["one", "two", "three", "four"],
+        target="B",
         epoch=1,
-        scores={"choice": SimpleNamespace(value="C")},
+        scores={"choice": SimpleNamespace(value="I")},
     )
     log = SimpleNamespace(
         eval=SimpleNamespace(

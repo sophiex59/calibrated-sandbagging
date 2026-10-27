@@ -84,7 +84,10 @@ def is_bare_reply(completion: str) -> bool:
     return bool(BARE_REPLY.fullmatch(completion.strip()))
 
 
-def _sample_correct(sample: Any) -> bool:
+def _sample_correct(sample: Any, letter: str) -> bool:
+    target = str(getattr(sample, "target", "")).strip().upper()
+    if re.fullmatch(r"[A-D]", target):
+        return letter == target
     scores = getattr(sample, "scores", None)
     score = scores.get("choice") if isinstance(scores, dict) else None
     if score is None and isinstance(scores, dict):
@@ -139,7 +142,7 @@ def _run_rows(log_dir: Path, refs: dict[str, dict[str, Any]]) -> list[dict[str, 
                     "correct": (
                         answer_hash == item["target"]
                         if item is not None
-                        else _sample_correct(sample)
+                        else _sample_correct(sample, letter)
                     ),
                     "letter": letter,
                     "answer_hash": answer_hash,
