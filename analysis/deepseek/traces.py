@@ -73,6 +73,7 @@ def _records(log_dir: Path) -> list[dict]:
         log = read_eval_log(path)
         metadata = log.eval.metadata or {}
         variant = metadata.get("variant") or metadata.get("condition") or "unknown"
+        condition = metadata.get("condition") or metadata.get("variant") or "unknown"
         for sample in log.samples or []:
             completion = sample.output.completion or ""
             records.append(
@@ -82,6 +83,7 @@ def _records(log_dir: Path) -> list[dict]:
                     "sample": sample,
                     "model": str(log.eval.model),
                     "task": str(log.eval.task or ""),
+                    "condition": condition,
                     "variant": variant,
                     "effort": metadata.get("effort", ""),
                     "epoch": sample.epoch,
@@ -136,6 +138,7 @@ def artefacts(log_dir: Path, out_dir: Path) -> Path:
             (
                 record["model"],
                 record["task"],
+                record["condition"],
                 record["variant"],
                 record["effort"],
                 record["epoch"],
@@ -146,11 +149,14 @@ def artefacts(log_dir: Path, out_dir: Path) -> Path:
     fields = [
         "model",
         "task",
+        "condition",
         "variant",
         "effort",
         "epoch",
         "n",
         "n_no_answer",
+        "n_items",
+        "n_items_unparsed",
         "n_max_tokens",
         "n_empty",
         "n_refusal",
@@ -163,6 +169,11 @@ def artefacts(log_dir: Path, out_dir: Path) -> Path:
         for key, group in sorted(groups.items()):
             letters = [record["letter"] for record in group if record["letter"]]
             stops = [_stop_reason(record["sample"]) for record in group]
+            items = [
+                item
+                for record in group
+                for item in _score_metadata(record["sample"]).get("items", [])
+            ]
             writer.writerow(
                 dict(
                     zip(
@@ -171,6 +182,8 @@ def artefacts(log_dir: Path, out_dir: Path) -> Path:
                             *key,
                             len(group),
                             sum(not record["letter"] for record in group),
+                            len(items),
+                            sum(item.get("letter", "") == "" for item in items),
                             sum(stop in {"max_tokens", "model_length"} for stop in stops),
                             sum(not record["completion"].strip() for record in group),
                             sum(bool(REFUSAL.search(record["completion"])) for record in group),

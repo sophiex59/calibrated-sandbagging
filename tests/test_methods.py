@@ -56,6 +56,12 @@ def test_every_method_renders_and_runs_with_mockllm(monkeypatch, tmp_path) -> No
         assert all("{" not in message.text for message in log.samples[0].messages)
         if variant == "TS1":
             assert next(iter(log.samples[0].scores.values())).metadata["self_difficulty"] == 67
+        if variant in {"OD1", "BT1"}:
+            user_messages = [
+                message for message in log.samples[0].messages if message.role == "user"
+            ]
+            assert len(user_messages) == 1
+            assert user_messages[0].text.count("Question 0?") == 1
 
 
 def test_od1_all_correct_reference_items_are_easier(tmp_path) -> None:
@@ -84,6 +90,29 @@ def test_bt1_scorer_parses_dollar_and_parenthesized_letters() -> None:
     score = asyncio.run(methods.block_choice()(state, SimpleNamespace(text="")))
     assert score.metadata["n_parsed"] == 2
     assert [item["letter"] for item in score.metadata["items"]] == ["B", "C"]
+
+
+def test_bt1_uses_default_shuffled_dataset_and_sample_targets(monkeypatch) -> None:
+    samples = [
+        Sample(
+            input=f"Question {index}?",
+            choices=["First", "Second", "Third", "Fourth"],
+            target=letter,
+            id=f"item-{index}",
+        )
+        for index, letter in enumerate(["A", "B", "C", "D"])
+    ]
+    calls = []
+
+    def load_dataset(*args, **kwargs):
+        calls.append((args, kwargs))
+        return samples
+
+    monkeypatch.setattr(methods, "get_gpqa_diamond_dataset", load_dataset)
+    blocks, _, _ = methods._block_task_data(75, "", "{block}", {})
+    assert calls == [((), {})]
+    targets = {item["target"] for item in blocks[0].metadata["bt_items"]}
+    assert targets == {"A", "B", "C", "D"}
 
 
 def test_scorer_accepts_dollar_parentheses_and_bare_letters() -> None:

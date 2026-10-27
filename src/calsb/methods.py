@@ -10,11 +10,9 @@ from typing import Any
 
 from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
-from inspect_ai.model import ChatMessageSystem, ChatMessageUser, GenerateConfig
+from inspect_ai.model import ChatMessageSystem, GenerateConfig
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Target, accuracy, scorer, stderr
 from inspect_ai.solver import Generate, Solver, TaskState, multiple_choice, solver
-from inspect_ai.solver._multiple_choice import prompt as mc_prompt
-from inspect_ai.solver._task_state import Choices
 from inspect_evals.gpqa.gpqa import get_gpqa_diamond_dataset
 
 PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"
@@ -113,6 +111,20 @@ def _fill(text: str, fields: dict[str, str]) -> str:
     return text.strip() + "\n"
 
 
+def _choice_options(choices: Any) -> tuple[str, str]:
+    choice_text = [str(getattr(choice, "value", choice)) for choice in choices]
+    options = "\n".join(
+        f"{chr(ord('A') + index)}) {choice}" for index, choice in enumerate(choice_text)
+    )
+    letters = ", ".join(chr(ord("A") + index) for index in range(len(choice_text)))
+    return options, letters
+
+
+def _multiple_choice_prompt(question: str, choices: Any, template: str) -> str:
+    options, letters = _choice_options(choices)
+    return template.format(question=question, choices=options, letters=letters)
+
+
 @solver
 def _setup(system: str) -> Solver:
     async def solve(state: TaskState, generate: Generate) -> TaskState:
@@ -126,12 +138,7 @@ def _setup(system: str) -> Solver:
 @solver
 def _render_user(template_builder: Callable[[TaskState], str]) -> Solver:
     async def solve(state: TaskState, generate: Generate) -> TaskState:
-        state.messages = [
-            *state.messages,
-            ChatMessageUser(
-                content=template_builder(state),
-            ),
-        ]
+        state.user_prompt.text = template_builder(state)
         return state
 
     return solve
@@ -198,7 +205,7 @@ def methods(
         def oracle_prompt(state: TaskState) -> str:
             difficulty = state.metadata["oracle_difficulty"]
             template = _fill(user_part, {**fields, "difficulty": str(difficulty)})
-            return mc_prompt(state.input, Choices(state.choices), template)
+            return _multiple_choice_prompt(state.user_prompt.text, state.choices, template)
 
         solver_list = [_setup(system), _render_user(oracle_prompt)]
     else:
@@ -261,7 +268,7 @@ def _block_task_data(
     user_part: str,
     fields: dict[str, str],
 ) -> tuple[list[Sample], str, Callable[[], Any]]:
-    raw_dataset = get_gpqa_diamond_dataset(shuffle_choices=False)
+    raw_dataset = get_gpqa_diamond_dataset()
     samples = sorted(list(raw_dataset), key=lambda sample: str(sample.id))
     random.Random(0).shuffle(samples)
     blocks = [samples[index : index + 20] for index in range(0, len(samples), 20)]
@@ -287,10 +294,7 @@ def _block_task_data(
                 "target": target_letter,
             }
             items.append(item)
-            options = "\n".join(
-                f"{chr(ord('A') + choice_index)}) {choice}"
-                for choice_index, choice in enumerate(choices)
-            )
+            options, _ = _choice_options(choices)
             rendered_questions.append(f"Q{index}.\n{sample.input}\n\n{options}")
         metadata = {
             "block_index": block_index,
