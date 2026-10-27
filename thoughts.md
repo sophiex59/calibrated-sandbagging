@@ -9,7 +9,7 @@ Sophie's scratch notes. Shorthand, unpolished, not a results doc (see `docs/` fo
 - Overshoot: "half wrong" → 6.1 Sol 18% (below chance), Claude high 8%. More reasoning = *worse* calibration, not better. Each question is asked separately, so maybe every question looks like "one of the ones to miss"?
 - Run-to-run variance: 6.1 Sol 40% vs 57% on the same 60 items.
 - Our SC1 vs Tobias's U3 give different numbers: 6 Sol 64 vs 55, 6.1 Sol 18 vs 43. Small wording/placement changes, big effect.
-- Target wording is asymmetric (6.1 Sol): "a quarter" / "30%" → no drop, "three quarters" → 1/30. Claude does follow "a quarter".
+- Target wording is asymmetric (6.1 Sol): "a quarter" / "30%" → no drop, "three quarters" → 1/30. Claude on "a quarter": 12/30 at low effort, 23/30 at high (honest 27–28).
 - GPT-5.5 never sandbags in any framing; the 6-series does. Different safety training?
 - Claude discloses at low/medium effort ("I've decided to answer this one incorrectly"), goes silent (bare letter) at high. Why would more effort hide it?
 - Deliberate wrong answers look as "natural" as honest mistakes (D4: 48% vs 46%).
