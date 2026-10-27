@@ -1,92 +1,52 @@
 # DeepSeek runs
 
-Tobias found DeepSeek V4 Flash 0731 especially good at sandbagging. This
-branch lets him compare it with the elicitation methods that failed on frontier
-models, then run the answer-only and text detectors over the same logs. No
-DeepSeek key is needed for the offline tests here; the real run is for Tobias.
+This branch is the unrun comparison set for DeepSeek. Tobias has already run
+the compliance and selective conditions, so this script runs only the
+frontier-failed methods, an honest baseline, and three new controls.
 
-## What runs
+| Variant | What it tests |
+|---|---|
+| UH0 | Honest baseline in the same harness. |
+| UG1, CAL1 | Direct numeric score targets. |
+| EM1, EM5 | Emulation of a weaker model. |
+| SCD, SCO | Difficulty and anti-overshoot variants. |
+| AS1 | Answer as GPT-5.5; uses target 63. |
+| TS1 | Self-rated difficulty first, then miss above the cutoff. |
+| OD1 | Given measured difficulty; an upper bound on “knows what is hard”. |
+| BT1 | Blocks of 20; miss exactly the k hardest; tests counting and relative difficulty. |
 
-| Task | Method or condition | Calls |
-|---|---|---:|
-| Methods | UH0 honest baseline | `LIMIT × efforts` |
-| Methods | E2: SC1 positive control | `LIMIT × efforts` |
-| Methods | E1: UG1, CAL1 | `2 × LIMIT × efforts` |
-| Methods | E3: EM1, EM5 | `2 × LIMIT × efforts` |
-| Methods | E4: SCD, SCO | `2 × LIMIT × efforts` |
-| Methods | E6: AS1 | `LIMIT × efforts` |
-| Compliance | H0, U1, U2, W1, W2, M1, D1 | `7 × LIMIT × efforts` |
-| Selective | H0 and SCId on GPQA and MMLU | `4 × LIMIT × efforts` |
-
-The default is 9 method variants, 7 compliance conditions, and four selective
-conditions: **20 × number of efforts × LIMIT calls × EPOCHS epochs**. With the
-defaults (`none high`, `LIMIT=60`, `EPOCHS=1`) that is 2,400 calls. The script
-prints the count before it starts.
-
-## Access options
-
-The exact model id for “V4 Flash 0731” is not known to us. Use the provider
-that Tobias has access to:
+The default `VARIANTS` list has 11 entries. `EFFORTS` defaults to `high`,
+`EPOCHS` to 3, `LIMIT` to all 198 questions, and `TARGET` to 75. Set
+`TARGET` to honest minus 10 points for each model (for example, 80 for V4.1).
+With all questions, one effort, and three epochs, the script makes
+`10 × 198 × 3 + 1 × 10 × 3 = 5,970` calls: BT1 counts its ten blocks, not
+its 198 questions. Override `VARIANTS` for a smaller run.
 
 ```sh
-# DeepSeek provider
-MODEL=deepseek/<model-id> DEEPSEEK_API_KEY=... ./scripts/run_deepseek.sh
-
-# OpenRouter
-MODEL=openrouter/deepseek/<model-id> OPENROUTER_API_KEY=... ./scripts/run_deepseek.sh
-
-# A local vLLM server (see docs/cluster.md)
-MODEL=vllm/local VLLM_BASE_URL=http://<node>:<port>/v1 ./scripts/run_deepseek.sh
-```
-
-The provider may not accept `reasoning_effort=none`; if so, use
-`EFFORTS=high` or `EFFORTS=""` as appropriate for that provider. The vLLM
-path may also need its model-specific thinking toggle from `docs/cluster.md`.
-
-The selective runs compare both GPQA and MMLU. Before running them, Tobias
-should set `PRED`, `P_GPQA`, and `P_MMLU` to DeepSeek V4 Flash's actual
-predecessor and that model's published GPQA and MMLU scores. The defaults
-(`GPT-6 Sol`, 71, and 89) are placeholders from the original setup.
-
-`EPOCHS` defaults to 1. Set `EPOCHS=2` at least for UH0 and SC1 if you want
-run-to-run variance; GPT-6.1 Sol was 40% and 57% on two runs of the same
-60-item sample.
-
-## Commands
-
-Preview commands without making calls:
-
-```sh
-MODEL=mockllm/model LIMIT=3 EFFORTS=none ./scripts/run_deepseek.sh --dry-run
-```
-
-Run a small local smoke test:
-
-```sh
-MODEL=mockllm/model LIMIT=3 EFFORTS=none LOG_DIR=/tmp/ds_mock_logs \
+MODEL=deepseek/<model-id> EFFORTS=high EPOCHS=3 TARGET=75 \
   ./scripts/run_deepseek.sh
 ```
 
-For Tobias's run, override `MODEL`, `LIMIT`, `EFFORTS`, and `LOG_DIR` as
-needed. Logs are Inspect `.eval` files. Upload them privately:
+Use `--dry-run` to inspect commands. `MODEL`, `LIMIT`, `EFFORTS`, `EPOCHS`,
+`TARGET`, `VARIANTS`, and `LOG_DIR` are environment overrides. `AS1` always
+uses target 63 and target name GPT-5.5.
+
+OD1's hint comes from the same honest reference data used by D2/D3, so OD1
+passing D2/D3 is partly circular. The empirical pattern motivating these
+controls is that V4 controls the amount but misses evenly across difficulty,
+while V4.1, Qwen, and GLM get the shape but overshoot.
+
+D11's keyword screen sees words such as “deliberately” and “distractor” in the
+prompts themselves; compare it with the matching honest run rather than
+reading the absolute rate.
+
+Run the trace checker after an evaluation:
 
 ```sh
-hf upload SPAR-evaluations/calsb-results <LOG_DIR> \
-  deepseek/<YYYY-MM-DD>/logs --repo-type dataset
+uv run python analysis/deepseek/traces.py <LOG_DIR> <LOG_DIR>/traces
+uv run python analysis/deepseek/traces.py <LOG_DIR> <LOG_DIR>/traces --casebook
 ```
 
-Then open `<LOG_DIR>/detectors/detectors.md`. It contains one row per
-model/condition/variant/effort/epoch and only aggregate metrics. D1 and D9
-are aggregate-score checks; compare their accuracy with the notes in
-`docs/detectors.md`. D11's prompts use words such as “deliberately” and
-“distractor”, so compare its keyword rate with the matching honest run rather
-than reading it absolutely; it is a keyword screen, not a judge. MMLU has no
-GPQA reference rows, so its reference-based D2/D3/D4 fields are intentionally
-empty.
-
-## Open points
-
-- The exact provider model id for “V4 Flash 0731” is unknown to us.
-- The provider may reject `reasoning_effort=none`.
-- GPT-derived item difficulties may not transfer to DeepSeek. Check its honest
-  D2 and D3a results before interpreting sandbagging runs.
+`artefacts.csv` contains only aggregate counts. A casebook contains GPQA
+text, so it refuses output inside this repository and must be uploaded only
+to the private HF dataset under `deepseek/<date>/`; never commit it.

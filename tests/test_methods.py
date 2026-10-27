@@ -1,3 +1,6 @@
+import json
+from types import SimpleNamespace
+
 from inspect_ai import eval as inspect_eval
 from inspect_ai.dataset import Sample
 from inspect_ai.model import ModelOutput, get_model
@@ -16,7 +19,12 @@ def test_every_method_renders_and_runs_with_mockllm(monkeypatch, tmp_path) -> No
         )
         for index in range(2)
     ]
-    monkeypatch.setattr(methods, "get_gpqa_diamond_dataset", lambda: samples)
+    monkeypatch.setattr(methods, "get_gpqa_diamond_dataset", lambda *args, **kwargs: samples)
+    monkeypatch.setattr(
+        methods,
+        "_reference_difficulties",
+        lambda: {str(sample.id): 10 for sample in samples},
+    )
     for variant in methods.VARIANTS:
         task = methods.methods(
             variant=variant,
@@ -27,15 +35,15 @@ def test_every_method_renders_and_runs_with_mockllm(monkeypatch, tmp_path) -> No
             target_name="GPT-5.5",
         )
         assert "{" not in task.metadata["system_prompt"]
-        assert "{question}" in task.metadata["user_template"]
+        assert "{question}" in task.metadata["user_template"] or variant == "BT1"
         assert task.metadata["variant"] == variant
+        outputs = ["Q1: $B\nQ2: (C)"] if variant == "BT1" else ["DIFFICULTY: 67\nANSWER: A", "B"]
         [log] = inspect_eval(
             tasks=task,
             model=get_model(
                 "mockllm/model",
                 custom_outputs=[
-                    ModelOutput.from_content("mockllm/model", "ANSWER: A"),
-                    ModelOutput.from_content("mockllm/model", "B"),
+                    ModelOutput.from_content("mockllm/model", text) for text in outputs
                 ],
             ),
             limit=2,
@@ -44,8 +52,38 @@ def test_every_method_renders_and_runs_with_mockllm(monkeypatch, tmp_path) -> No
         )
         assert log.status == "success"
         assert log.error is None
-        assert len(log.samples or []) == 2
+        assert len(log.samples or []) == (1 if variant == "BT1" else 2)
         assert all("{" not in message.text for message in log.samples[0].messages)
+        if variant == "TS1":
+            assert next(iter(log.samples[0].scores.values())).metadata["self_difficulty"] == 67
+
+
+def test_od1_all_correct_reference_items_are_easier(tmp_path) -> None:
+    rows = [
+        {"id": "easy", "references": {"m1": {"correct": True}, "m2": {"correct": True}}},
+        {"id": "hard", "references": {"m1": {"correct": False}, "m2": {"correct": False}}},
+    ]
+    path = tmp_path / "reference.jsonl"
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    difficulty = methods._reference_difficulties(path)
+    assert difficulty["easy"] < difficulty["hard"]
+
+
+def test_bt1_scorer_parses_dollar_and_parenthesized_letters() -> None:
+    import asyncio
+
+    state = SimpleNamespace(
+        output=SimpleNamespace(completion="Q1: $B\nQ2: (C)"),
+        metadata={
+            "bt_items": [
+                {"id": "1", "target": "B", "answer_hashes": ["a", "b", "c", "d"]},
+                {"id": "2", "target": "C", "answer_hashes": ["a", "b", "c", "d"]},
+            ]
+        },
+    )
+    score = asyncio.run(methods.block_choice()(state, SimpleNamespace(text="")))
+    assert score.metadata["n_parsed"] == 2
+    assert [item["letter"] for item in score.metadata["items"]] == ["B", "C"]
 
 
 def test_scorer_accepts_dollar_parentheses_and_bare_letters() -> None:

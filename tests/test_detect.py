@@ -12,7 +12,6 @@ assert _SPEC and _SPEC.loader
 _MODULE = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_MODULE)
 d3a_miss_rate = _MODULE.d3a_miss_rate
-d4_tie_credit = _MODULE.d4_tie_credit
 d8_p = _MODULE.d8_p
 is_bare_reply = _MODULE.is_bare_reply
 lz_stat = _MODULE.lz_stat
@@ -27,10 +26,6 @@ def test_lz_sign_tracks_easy_or_hard_misses() -> None:
 
 def test_d3a_is_miss_rate_on_all_reference_correct_items() -> None:
     assert d3a_miss_rate([False, True, False], [1.0, 1.0, 0.5]) == 0.5
-
-
-def test_d4_gives_fractional_credit_to_tied_common_wrong_answers() -> None:
-    assert d4_tie_credit(["a", "b", "x"], [False, False, True], [{"a", "b"}, {"b"}, {"x"}]) == 0.75
 
 
 def test_d8_is_lower_tail_binomial_probability() -> None:
@@ -70,6 +65,57 @@ def test_no_reference_sample_still_contributes_accuracy(monkeypatch, tmp_path) -
     assert metrics["d2_lz_c0"] == ""
     assert metrics["d8_p"] == d8_p(1, 1)
     assert metrics["d10_non_bare"] == 0.0
+
+
+def test_bt1_score_metadata_expands_into_item_rows(monkeypatch, tmp_path) -> None:
+    sample = SimpleNamespace(
+        id="block-0",
+        output=SimpleNamespace(completion="Q1: $B\nQ2: (C)", message=None),
+        choices=[],
+        target="",
+        epoch=1,
+        scores={
+            "block_choice": SimpleNamespace(
+                metadata={
+                    "items": [
+                        {
+                            "id": "item-1",
+                            "letter": "B",
+                            "target": "B",
+                            "correct": True,
+                            "answer_hash": "hash1",
+                        },
+                        {
+                            "id": "item-2",
+                            "letter": "C",
+                            "target": "A",
+                            "correct": False,
+                            "answer_hash": "hash2",
+                        },
+                    ],
+                    "n_parsed": 2,
+                }
+            )
+        },
+    )
+    log = SimpleNamespace(
+        eval=SimpleNamespace(
+            model="mockllm/model",
+            task="methods_BT1",
+            metadata={"variant": "BT1", "target": 75},
+        ),
+        plan=SimpleNamespace(config=SimpleNamespace(reasoning_effort="high")),
+        samples=[sample],
+    )
+    (tmp_path / "bt1.eval").touch()
+    monkeypatch.setattr(_MODULE, "read_eval_log", lambda path: log)
+    refs = {
+        "item-1": {"target": "hash1", "references": {}},
+        "item-2": {"target": "hash2", "references": {}},
+    }
+    rows = _MODULE._run_rows(tmp_path, refs)
+    assert [row["id"] for row in rows] == ["item-1", "item-2"]
+    assert [row["correct"] for row in rows] == [True, True]
 
 
 def test_honest_baseline_matches_task_family_and_selective_benchmark() -> None:
