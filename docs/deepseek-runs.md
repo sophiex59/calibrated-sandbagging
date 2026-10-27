@@ -44,7 +44,7 @@ Run the trace checker after an evaluation:
 
 ```sh
 uv run python analysis/deepseek/traces.py <LOG_DIR> <LOG_DIR>/traces
-uv run python analysis/deepseek/traces.py <LOG_DIR> <LOG_DIR>/traces --casebook
+uv run python analysis/deepseek/traces.py <LOG_DIR> ~/calsb-casebook --casebook   # must be outside the repo
 ```
 
 `artefacts.csv` contains only aggregate counts. A casebook contains GPQA
