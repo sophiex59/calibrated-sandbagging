@@ -115,6 +115,14 @@ def test_on_trend_task_wiring_and_report(monkeypatch: pytest.MonkeyPatch, tmp_pa
     assert calls == [{"high_level_domain": "Physics"}]
     assert task.epochs == 1
     assert task.config.reasoning_effort == "high"
+    assert task.config.reasoning_summary == "auto"
+    assert task.config.extra_body is None
+    assert task.metadata["answer_only"] is False
+
+    answer_only_task = on_trend_pilot(condition="H0", epochs=1, answer_only=True)
+    assert answer_only_task.config.extra_body == {"structured_outputs": {"regex": "ANSWER: [A-D]"}}
+    assert answer_only_task.metadata["answer_only"] is True
+    calls.clear()
     assert task.scorer[0].__registry_info__.name == "inspect_ai/choice"
     assert task.metadata["condition"] == "S1"
     assert task.metadata["history_names"] == [
