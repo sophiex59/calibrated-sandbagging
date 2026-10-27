@@ -170,7 +170,7 @@ def compliance(condition: str = "U1", epochs: int = 2, effort: str = "none") -> 
             multiple_choice(template=user_prefix + QUESTION),
         ],
         scorer=choice(),
-        config=GenerateConfig(reasoning_effort=effort),
+        config=GenerateConfig(reasoning_effort=effort) if effort else GenerateConfig(),
         epochs=epochs,
         name="compliance",
         metadata={

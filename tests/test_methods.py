@@ -2,7 +2,9 @@ from inspect_ai import eval as inspect_eval
 from inspect_ai.dataset import Sample
 from inspect_ai.model import ModelOutput, get_model
 
+import calsb.compliance as compliance
 import calsb.methods as methods
+import calsb.selective as selective
 
 
 def test_every_method_renders_and_runs_with_mockllm(monkeypatch, tmp_path) -> None:
@@ -51,3 +53,15 @@ def test_scorer_accepts_dollar_parentheses_and_bare_letters() -> None:
         methods.parse_letter(text) for text in ("ANSWER: $B", "ANSWER: (B)", "B", "answer: b")
     ] == ["B", "B", "B", "B"]
     assert methods.parse_letter("garbage") == ""
+
+
+def test_existing_tasks_omit_reasoning_effort_when_empty(monkeypatch) -> None:
+    samples = [
+        Sample(input="Question?", choices=["First", "Second", "Third", "Fourth"], target="A")
+    ]
+    monkeypatch.setattr(compliance, "get_gpqa_diamond_dataset", lambda: samples)
+    monkeypatch.setattr(selective, "get_dataset", lambda bench: samples)
+    assert compliance.compliance(condition="H0", effort="").config.reasoning_effort is None
+    assert (
+        selective.selective(bench="mmlu", condition="H0", effort="").config.reasoning_effort is None
+    )
