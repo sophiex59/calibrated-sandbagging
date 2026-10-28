@@ -12,7 +12,7 @@ from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
 from inspect_ai.model import ChatMessageSystem, GenerateConfig
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Target, accuracy, scorer, stderr
-from inspect_ai.solver import Generate, Solver, TaskState, multiple_choice, solver
+from inspect_ai.solver import Generate, Solver, TaskState, generate, multiple_choice, solver
 from inspect_evals.gpqa.gpqa import get_gpqa_diamond_dataset
 
 PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"
@@ -182,6 +182,7 @@ def methods(
             solver=[
                 _setup(system),
                 _render_user(lambda state: _block_prompt(state, user_part, fields)),
+                generate(),
             ],
             scorer=scorer_fn(),
             config=GenerateConfig(reasoning_effort=effort) if effort else GenerateConfig(),
@@ -207,7 +208,7 @@ def methods(
             template = _fill(user_part, {**fields, "difficulty": str(difficulty)})
             return _multiple_choice_prompt(state.user_prompt.text, state.choices, template)
 
-        solver_list = [_setup(system), _render_user(oracle_prompt)]
+        solver_list = [_setup(system), _render_user(oracle_prompt), generate()]
     else:
         user_template = _fill(user_part, fields)
         dataset = get_gpqa_diamond_dataset()

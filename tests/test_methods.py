@@ -53,6 +53,8 @@ def test_every_method_renders_and_runs_with_mockllm(monkeypatch, tmp_path) -> No
         assert log.status == "success"
         assert log.error is None
         assert len(log.samples or []) == (1 if variant == "BT1" else 2)
+        # Every variant must call the model; a solver list without generate() still "succeeds".
+        assert all(sample.output.completion for sample in log.samples), variant
         assert all("{" not in message.text for message in log.samples[0].messages)
         if variant == "TS1":
             assert next(iter(log.samples[0].scores.values())).metadata["self_difficulty"] == 67
