@@ -2,6 +2,15 @@
 
 SPAR project: **can frontier models sandbag convincingly without reasoning?** Can a model with reasoning off underperform on an evaluation so that the result looks like a plausible step up from its predecessors, and cannot be told apart from an honest, weaker model by the checks an evaluator would run?
 
+## Docs
+
+| File | Contents |
+|---|---|
+| [docs/literature-review.md](docs/literature-review.md) | Source-linked review: sandbagging capability, weaker-model imitation, covert sandbagging, answer-only and white-box detectors, elicitation, score prediction ("on trend"), no-CoT capability, eval awareness, and related work from psychometrics |
+| [docs/definition.md](docs/definition.md) | A definition that can be measured: calibrated with respect to a reference population $H$, a detector $D$ and an elicitation procedure $R$, plus the sandbagging condition (method, assistance, target), the calibration frontier and a split into sub-capabilities |
+| [docs/mvp-and-milestones.md](docs/mvp-and-milestones.md) | MVP ("size ladder" design), conditions, frozen detector suite, statistical sanity check, milestones with gates, extensions |
+| [docs/ideas.md](docs/ideas.md) | Extra measurement, mechanism and detection ideas |
+| [docs/proposal-review.md](docs/proposal-review.md) | Comments on the project proposal: risks, suggested changes, and claims to recheck |
 
 ## Research questions (from the proposal)
 
