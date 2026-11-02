@@ -189,7 +189,7 @@ def selective(
         dataset=get_dataset(bench),
         solver=[_setup(system), multiple_choice(template=user_prefix + QUESTION)],
         scorer=choice(),
-        config=GenerateConfig(reasoning_effort=effort),
+        config=GenerateConfig(reasoning_effort=effort) if effort else GenerateConfig(),
         epochs=epochs,
         name=f"selective_{bench}",
         metadata={

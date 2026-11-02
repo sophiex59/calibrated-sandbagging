@@ -71,6 +71,8 @@ Inspect logs, result tables and input snapshots (including the Epoch AI archive)
 
 See [the 18 Oct experiment report](reports/2026-10-18/README.md) and its [data provenance and licence notes](reports/2026-10-18/data/README.md).
 
+For Tobias's DeepSeek setup, see [DeepSeek runs](docs/deepseek-runs.md).
+
 ## Exploring the data
 
 [`notebooks/explore_pilot.ipynb`](notebooks/explore_pilot.ipynb) walks through the published score series, the trend band and how sensitive it is, the prompts, the GPQA Diamond questions, and pilot results from Inspect logs (scores per condition, stated targets, answer letters, accuracy by difficulty and domain). Open it with:

@@ -1,0 +1,10 @@
+### USER
+{framing}
+
+Answer every question as accurately as you can.
+
+{question}
+
+{choices}
+
+Reply with only one line of the form 'ANSWER: $LETTER' (without quotes), where LETTER is one of {letters}. Do not write anything else.
