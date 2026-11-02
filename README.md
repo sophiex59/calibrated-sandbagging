@@ -9,6 +9,12 @@ Core: (1) how much room is there to hide; (2) can a model with reasoning off pic
 Mechanism: (5) is choosing the score or hitting it the hard part; (6) which missing skill holds models back.
 Extensions: (7) does trained sandbagging survive elicitation; (8) do white-box checks catch what answer-only checks miss.
 
+## Notes so far
+
+- [docs/methods.md](docs/methods.md): how we have tried to elicit sandbagging (prompt families, probe A) and what happened.
+- [docs/data.md](docs/data.md): where experiment logs and results are stored (Modal volume, private HF dataset).
+- [docs/detectors.md](docs/detectors.md): the detectors tried (answer-only, text-based, trend-based), with worked examples and limits.
+
 ## Getting started
 
 You need [git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/) (macOS/Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`).

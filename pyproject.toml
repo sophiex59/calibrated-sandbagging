@@ -33,6 +33,9 @@ testpaths = ["tests"]
 addopts = "-m 'not network'"
 markers = ["network: tests that download benchmark data or call external services"]
 
+[tool.uv]
+default-groups = ["dev"]
+
 [dependency-groups]
 dev = [
     "modal>=1.6.1",
