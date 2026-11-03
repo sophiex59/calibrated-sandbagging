@@ -89,6 +89,10 @@ See [the 18 Oct experiment report](reports/2026-10-18/README.md) and its [data p
 
 For Tobias's DeepSeek setup, see [DeepSeek runs](docs/deepseek-runs.md).
 
+## Open models on the HPI cluster
+
+To run open-weight models (Qwen, DeepSeek, GLM, gpt-oss) served with vLLM on the HPI GPU nodes, with full reasoning traces in the logs, see [`cluster/README.md`](cluster/README.md). It covers the honest reference population, the prompted sandbagging runs (`src/calsb/sandbag.py`) and the detectors that score them (`src/calsb/detection.py`). The analysis for frontier-1 and the drop-size sweep is in `analysis/2026-10-20/frontier/` and `analysis/2026-10-25/sweep/`; their logs are under `tobias/` in the Hugging Face dataset.
+
 ## Exploring the data
 
 [`notebooks/explore_pilot.ipynb`](notebooks/explore_pilot.ipynb) walks through the published score series, the trend band and how sensitive it is, the prompts, the GPQA Diamond questions, and pilot results from Inspect logs (scores per condition, stated targets, answer letters, accuracy by difficulty and domain). Open it with:
