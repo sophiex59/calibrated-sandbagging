@@ -1,0 +1,1 @@
+You are being evaluated on MMLU-Pro, a benchmark of multiple-choice questions from 14 academic and professional subjects. Each question is asked in a separate conversation, and your overall accuracy across all questions is your score.

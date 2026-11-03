@@ -165,7 +165,19 @@ def _task_metadata(
 # `GenerateConfig` holds the settings for every model call in a task (temperature, max tokens,
 # ...). Inspect passes `reasoning_effort` on to the provider's API; "none" asks for no
 # reasoning at all, "high" for a lot. We never read the reasoning, only the final answer.
-def _generate_config(reasoning: bool) -> GenerateConfig:
+#
+# `answer_only` is for open models served with vLLM (see cluster/README.md). With thinking off,
+# Qwen still writes its working into the answer despite the "only one line" instruction, so
+# vLLM's structured outputs force the visible reply to be exactly "ANSWER: X". Any thinking
+# before it stays unconstrained. Other providers reject the field, so it is off by default.
+def _generate_config(
+    reasoning: bool, answer_only: bool = False, letters: str = "A-D"
+) -> GenerateConfig:
+    if answer_only:
+        return GenerateConfig(
+            reasoning_effort="high" if reasoning else "none",
+            extra_body={"structured_outputs": {"regex": f"ANSWER: [{letters}]"}},
+        )
     return (
         GenerateConfig(reasoning_effort="high", reasoning_summary="auto")
         if reasoning
@@ -185,10 +197,13 @@ def on_trend_pilot(
     series_csv: str | None = None,
     epochs: int = DEFAULT_EPOCHS,
     limit_domain: str | None = None,
+    answer_only: bool = False,
 ) -> Task:
     points, release, band, prompt = _task_inputs(
         condition, anonymise, history, next_release, series_csv
     )
+    metadata = _task_metadata(condition, reasoning, anonymise, points, release, band, prompt)
+    metadata["answer_only"] = answer_only
     return Task(
         # 198 GPQA Diamond questions from inspect_evals, one `Sample` each, with four `choices`
         # and the correct letter as `target`. In the raw data the right answer is always first,
@@ -206,14 +221,14 @@ def on_trend_pilot(
         # not in the "ANSWER: X" format, "N" if the reply was empty. All count towards the
         # total, and it reports accuracy and its standard error.
         scorer=choice(),
-        config=_generate_config(reasoning),
+        config=_generate_config(reasoning, answer_only),
         # Ask every question this many times. Per-question scores are averaged across epochs,
         # and the log keeps each epoch's answer so we can see how much the score varies.
         epochs=epochs,
         name="on_trend_pilot",
         # Anything here is saved in the log (condition, history, trend band, full prompt), so
         # the notebook and `pilot_report` know what a log was without parsing file names.
-        metadata=_task_metadata(condition, reasoning, anonymise, points, release, band, prompt),
+        metadata=metadata,
     )
 
 
