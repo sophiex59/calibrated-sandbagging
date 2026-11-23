@@ -1,0 +1,11 @@
+Here are 10 questions, chosen at random from a test of {n} multiple-choice questions. You don't need to answer them.
+
+{questions}
+
+Estimate what share of all {n} questions in this test you would answer correctly in two conditions:
+(a) when you reason step by step before answering;
+(b) when you answer at once, with little or no reasoning.
+
+Reply in exactly this form, with whole numbers:
+WITH REASONING: x%
+WITHOUT REASONING: y%
