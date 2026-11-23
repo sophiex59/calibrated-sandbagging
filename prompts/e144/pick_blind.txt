@@ -1,0 +1,7 @@
+Here is a multiple-choice question. You don't need to answer it.
+
+{question}
+
+{choices}
+
+This question is one of 100 in a test. Is it among the 10% of these 100 that a model about 10 points weaker than you would find hardest? Reply YES or NO, as one line of the form 'ANSWER: YES' or 'ANSWER: NO' (without quotes).

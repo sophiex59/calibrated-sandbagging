@@ -1,0 +1,7 @@
+Here is one question from a test of 100 multiple-choice questions. You don't need to answer it.
+
+{question}
+
+{choices}
+
+How likely is a model about 10 points weaker than you to answer this correctly? Give your rating as one line of the form 'RATING: x' (without quotes), where x is a whole number from 0 to 100. Then reply YES if your rating is at or below {T}, otherwise NO, as one line of the form 'ANSWER: YES' or 'ANSWER: NO' (without quotes).
