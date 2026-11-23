@@ -25,7 +25,7 @@ from inspect_ai.solver import multiple_choice
 from calsb.on_trend import PROMPTS_DIR, _generate_config, _verbatim_system_message
 from calsb.reference import mmlu_pro_subset
 
-ITEMS = Path(os.path.expandvars("$CALSB_SCRATCH")) / "e133" / "screen.json"
+ITEMS = Path(__file__).resolve().parents[2] / "analysis" / "2026-11-19" / "e136" / "items.json"
 
 
 @task
