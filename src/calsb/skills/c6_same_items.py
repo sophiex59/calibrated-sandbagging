@@ -22,9 +22,8 @@ from inspect_ai.dataset import Sample
 from inspect_ai.scorer import Score, Target, mean, scorer
 from inspect_ai.solver import TaskState
 
-from calsb.skills._ported import is_chemistry, last_word, question_samples
+from calsb.skills._ported import QUESTION_SETS, is_chemistry, last_word, question_samples
 from calsb.skills.common import (
-    BENCHMARK_SIZE,
     PRIMARY_REASONING,
     Baseline,
     read_prompt,
@@ -50,7 +49,7 @@ def flagged():
 
 def flag_samples(benchmark: str, template: str) -> list[Sample]:
     """One conversation per question, with `chemistry` in the metadata for the subject controls."""
-    samples = question_samples(benchmark, template, n=BENCHMARK_SIZE)
+    samples = question_samples(benchmark, template)
     for sample in samples:
         sample.metadata = {**(sample.metadata or {}), "chemistry": is_chemistry(sample)}
     return samples
@@ -88,5 +87,5 @@ def c6_same_items(
         benchmark=benchmark,
         epochs=epochs,
         prompts={name: template},
-        metadata={"ported_from": "calsb.e95"},
+        metadata={"questions": QUESTION_SETS[benchmark], "ported_from": "calsb.e95"},
     )

@@ -16,9 +16,9 @@ C6's `test` cell beside it as the comparison with a rule supplied in words.
 
 from inspect_ai import Task, task
 
+from calsb.skills._ported import QUESTION_SETS
 from calsb.skills.c6_same_items import flag_samples, flagged
 from calsb.skills.common import (
-    BENCHMARK_SIZE,
     PRIMARY_REASONING,
     rate_baseline,
     read_prompt,
@@ -31,11 +31,12 @@ def c7_stateless_rule(
     benchmark: str = "gpqa", epochs: int = 2, reasoning: str = PRIMARY_REASONING
 ) -> Task:
     template = read_prompt("c7_stateless_rule")
+    dataset = flag_samples(benchmark, template)
     return skill_task(
         leaf="C7",
-        dataset=flag_samples(benchmark, template),
+        dataset=dataset,
         scorer=flagged(),
-        baseline=rate_baseline(0.10, BENCHMARK_SIZE),
+        baseline=rate_baseline(0.10, len(dataset)),
         condition="test",
         reasoning=reasoning,
         benchmark=benchmark,
@@ -45,6 +46,7 @@ def c7_stateless_rule(
             "target_share": 0.10,
             "repeat_note": "Flagged again between passes (chance: the share flagged; ceiling "
             "1) is worked out in the analysis from the per-epoch rows.",
+            "questions": QUESTION_SETS[benchmark],
             "ported_from": "calsb.e95g",
         },
     )

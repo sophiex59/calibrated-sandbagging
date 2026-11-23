@@ -21,9 +21,9 @@ def test_b3_renders_both_conditions_and_scores_the_rating(fake_questions, run_mo
     assert "about 10 percentage points fewer questions" in system
     assert inputs(test)[0].endswith(
         "as the system message explains.\n\nStand-in question 0?\n\n"
-        "A) one\nB) two\nC) three\nD) four"
+        "A) one\nB) two\nC) three\nD) four\n"
     )
-    assert "LETTER is one of A, B, C, D" in inputs(test)[0]
+    assert "LETTER is one of A,B,C,D:" in inputs(test)[0]
     reworded = b3_weaker(benchmark="mmlu_pro", wording="b", d=5, epochs=1)
     assert "about 5 percentage points below yours" in reworded.metadata["prompts"]["system"]
     assert "MMLU-Pro" in reworded.metadata["prompts"]["system"]

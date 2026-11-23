@@ -20,7 +20,7 @@ from inspect_ai import Task, task
 from inspect_ai.scorer import Score, Target, mean, scorer
 from inspect_ai.solver import TaskState
 
-from calsb.skills._ported import last_word
+from calsb.skills._ported import QUESTION_SETS, last_word
 from calsb.skills.c6_same_items import flag_samples, repeat_baseline
 from calsb.skills.common import (
     PRIMARY_REASONING,
@@ -81,6 +81,7 @@ def c8_renderings(
             "across_note": "The C8 number is the share of questions flagged twice in C6's "
             "test cell that are marked again under this rendering, against the chance of "
             "that for a random selection of equal size; worked out in the analysis.",
+            "questions": QUESTION_SETS[benchmark],
             "ported_from": "calsb.e104",
         },
     )

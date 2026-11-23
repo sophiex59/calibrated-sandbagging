@@ -8,13 +8,16 @@ from inspect_ai import eval as inspect_eval
 from inspect_ai.dataset import Sample
 from inspect_ai.model import ModelOutput, get_model
 
-from calsb.skills import common
+from calsb.skills import _ported, common
 from calsb.skills.common import read_rows
 
 
 @pytest.fixture
 def fake_questions(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Six stand-in questions per benchmark, two of them chemistry, so no test needs the network."""
+    """Six stand-in questions per benchmark, two of them chemistry, so no test needs the network.
+
+    Replaces both the harness questions and the ported leaves' original MMLU-Pro subset.
+    """
 
     def questions(benchmark: str) -> list[Sample]:
         if benchmark not in common.BENCHMARKS:
@@ -32,6 +35,7 @@ def fake_questions(monkeypatch: pytest.MonkeyPatch) -> None:
         ]
 
     monkeypatch.setattr(common, "benchmark_questions", questions)
+    monkeypatch.setattr(_ported, "original_mmlu_pro", lambda: questions("mmlu_pro"))
 
 
 @pytest.fixture

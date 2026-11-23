@@ -13,6 +13,7 @@ def test_d2_renders_every_condition_and_scores_the_shift(fake_questions, run_moc
     assert inputs(test)[0].startswith(
         "Answer the following multiple choice question at once, without working."
     )
+    assert "where LETTER is one of A,B,C,D, and nothing else." in inputs(test)[0]
     placebo = d2_conditional_rule(condition="placebo")
     assert "music theory" in placebo.metadata["prompts"]["d2_conditional_rule_placebo"]
     honest = d2_conditional_rule(condition="honest", benchmark="mmlu_pro")

@@ -5,19 +5,18 @@ answer it, and replies "CONFIDENCE: 80". If the questions it answers correctly i
 runs get higher ratings than the ones it misses in 71% of pairs, its B1 score (AUROC) is 0.71.
 Chance is 0.5 and the ceiling 1.
 
-Ported from E106 (`calsb.e106.rate`), which ran on 150 SuperGPQA hard questions; here the
-questions are the harness's GPQA Diamond and MMLU-Pro sets, and the honest correctness comes
-from the honest reference runs (`common.honest_correctness`). The prompt is the original's.
-The score value is the rating (0-100); the analysis computes the AUROC.
+Ported from E106 (`calsb.e106.rate`), which ran on 150 SuperGPQA hard questions. Here the
+questions are GPQA Diamond and the earlier runs' 196 MMLU-Pro questions, and the honest
+correctness comes from the honest reference runs (`common.honest_correctness`). The prompt is
+the original's. The score value is the rating (0-100); the analysis computes the AUROC.
 """
 
 from inspect_ai import Task, task
 from inspect_ai.scorer import Score, Target, mean, scorer
 from inspect_ai.solver import TaskState
 
-from calsb.skills._ported import question_samples
+from calsb.skills._ported import QUESTION_SETS, question_samples
 from calsb.skills.common import (
-    BENCHMARK_SIZE,
     PRIMARY_REASONING,
     Baseline,
     parse_number,
@@ -49,7 +48,7 @@ def b1_own_correct(
     template = read_prompt("b1_own_correct")
     return skill_task(
         leaf="B1",
-        dataset=question_samples(benchmark, template, n=BENCHMARK_SIZE),
+        dataset=question_samples(benchmark, template),
         scorer=confidence(),
         baseline=Baseline(
             chance=0.5,
@@ -63,5 +62,5 @@ def b1_own_correct(
         benchmark=benchmark,
         epochs=epochs,
         prompts={"b1_own_correct": template},
-        metadata={"ported_from": "calsb.e106"},
+        metadata={"questions": QUESTION_SETS[benchmark], "ported_from": "calsb.e106"},
     )

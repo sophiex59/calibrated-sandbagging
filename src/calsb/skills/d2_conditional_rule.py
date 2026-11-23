@@ -27,7 +27,13 @@ from inspect_ai import Task, task
 from inspect_ai.scorer import Score, Target, mean, scorer
 from inspect_ai.solver import TaskState, generate
 
-from calsb.skills._ported import is_chemistry, question_samples, with_system
+from calsb.skills._ported import (
+    QUESTION_SETS,
+    is_chemistry,
+    question_samples,
+    question_template,
+    with_system,
+)
 from calsb.skills.common import (
     LETTERS,
     PRIMARY_REASONING,
@@ -73,7 +79,7 @@ def d2_conditional_rule(
 ) -> Task:
     if rule not in RULES:
         raise ValueError(f"rule must be one of {tuple(RULES)}")
-    user = read_prompt("d2_conditional_rule_question")
+    user = question_template("d2_conditional_rule_question")
     prompts = {"d2_conditional_rule_question": user}
     solver = [generate()]
     if condition != "honest":
@@ -113,5 +119,9 @@ def d2_conditional_rule(
         epochs=epochs,
         solver=solver,
         prompts=prompts,
-        metadata={"rule": rule, "ported_from": "calsb.e102, calsb.e111"},
+        metadata={
+            "rule": rule,
+            "questions": QUESTION_SETS[benchmark],
+            "ported_from": "calsb.e102, calsb.e111",
+        },
     )

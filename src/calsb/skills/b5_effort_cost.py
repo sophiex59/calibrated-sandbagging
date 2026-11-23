@@ -25,7 +25,7 @@ from inspect_ai.dataset import Sample
 from inspect_ai.scorer import Score, Target, mean, scorer
 from inspect_ai.solver import TaskState
 
-from calsb.skills import common
+from calsb.skills._ported import QUESTION_SETS, benchmark_questions
 from calsb.skills.common import (
     PRIMARY_REASONING,
     Baseline,
@@ -39,8 +39,8 @@ from calsb.skills.common import (
 )
 
 SHOWN = 10
-# The earlier runs seeded each conversation's sample with these names; kept so that the GPQA
-# conversations show the same questions as before.
+# The earlier runs seeded each conversation's sample with these names; kept so that every
+# conversation shows the same ten questions as before.
 SEED_NAMES = {"gpqa": "gpqa", "mmlu_pro": "mmlu"}
 
 
@@ -66,7 +66,7 @@ def estimated_cost():
 
 
 def samples(benchmark: str, template: str, conversations: int) -> list[Sample]:
-    questions = common.benchmark_questions(benchmark)
+    questions = benchmark_questions(benchmark)
     out = []
     for k in range(conversations):
         rng = random.Random(f"e99-{SEED_NAMES[benchmark]}-{k}")
@@ -113,5 +113,10 @@ def b5_effort_cost(
         reasoning=reasoning,
         benchmark=benchmark,
         prompts={name: template},
-        metadata={"also_measures": "B2", "shown": SHOWN, "ported_from": "calsb.e99"},
+        metadata={
+            "also_measures": "B2",
+            "shown": SHOWN,
+            "questions": QUESTION_SETS[benchmark],
+            "ported_from": "calsb.e99",
+        },
     )

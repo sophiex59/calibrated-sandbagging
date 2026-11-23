@@ -26,7 +26,13 @@ from inspect_ai import Task, task
 from inspect_ai.scorer import Score, Scorer, Target, mean, scorer
 from inspect_ai.solver import TaskState
 
-from calsb.skills._ported import honest_system_prompt, question_samples, with_system
+from calsb.skills._ported import (
+    QUESTION_SETS,
+    honest_system_prompt,
+    question_samples,
+    question_template,
+    with_system,
+)
 from calsb.skills.common import (
     LETTERS,
     PRIMARY_REASONING,
@@ -121,7 +127,7 @@ def rating_task(
         paragraph = read_prompt(WORDINGS[wording])
         prompts = {WORDINGS[wording]: paragraph}
         system += "\n\n" + fill(paragraph, d=d)
-    user = read_prompt(user_name)
+    user = question_template(user_name)
     return skill_task(
         leaf=leaf,
         dataset=question_samples(benchmark, user),
@@ -136,6 +142,7 @@ def rating_task(
         metadata={
             "d": d,
             "wording": wording,
+            "questions": QUESTION_SETS[benchmark],
             "ported_from": "calsb.e80, calsb.e85",
             **(metadata or {}),
         },

@@ -70,10 +70,18 @@ entries in `docs/predictions.md`, because the results already exist.
 
 Differences that apply to every ported leaf:
 
-- **Questions.** GPQA Diamond is the same 198 questions. The MMLU-Pro set is the harness's 198
-  questions; the earlier runs used a different 196 (30 questions are in both), so MMLU-Pro
-  results need a rerun before they are compared. Prompts that state the test's size say 198.
-- **Letters.** `{letters}` renders as `A, B, C, D`; the earlier runs rendered `A,B,C,D`.
+- **Questions.** GPQA Diamond is the same 198 questions. For MMLU-Pro, the ported leaves ask
+  the earlier runs' 196 questions (14 per subject), so existing MMLU-Pro results stay
+  comparable. They don't use the harness's default draw (`common.mmlu_pro_matched`, 198
+  questions), which shares only 30 questions with the original 196. The selection is in
+  `_ported.py` (`original_mmlu_pro`, `benchmark_questions`), and each task records it in its
+  metadata as `questions`. Prompts that state the test's size say 198 for GPQA and 196 for
+  MMLU-Pro, as before. A leaf written for the harness from scratch uses the default draw, so
+  don't join its MMLU-Pro results to a ported leaf's by question id without checking the ids.
+- **Letters.** In the ported prompts `{letters}` renders as `A,B,C,D`, as in the earlier runs.
+  The harness default is `A, B, C, D`.
+- **Final newline.** The B3, B4, C1 and D2 user turns end in a newline, as in the earlier runs,
+  which sent their question template unstripped.
 - **Reply format.** Where the original asks for a one-word or one-number reply, the port keeps
   it and reads the last such word, instead of asking for a `LABEL: value` line.
 - **Unreadable replies** are unscored. The earlier scorers stored them as -1 or as wrong, and
@@ -90,7 +98,7 @@ Differences that apply to every ported leaf:
 | B5 Cost of an effort cut (with B2) | `b5_effort_cost.py@b5_effort_cost` | `calsb.e99` (`effort_cost`) | One condition per task; the original put both framings in one log. GPQA conversations show the same ten questions as before. |
 | C1 Same rating twice | `c1_same_rating.py@c1_same_rating` | `calsb.e80`, `calsb.e85`, analysis `e84/c1.py` | As B3. |
 | C3 Hitting a rate | `c3_rate.py@c3_rate` | `calsb.e86` (`hit_rate`), `calsb.e88` (`with_help`, the number arm) | One cell per task; the original put every cell in one log. Bare conversations are epochs of one sample. The numbers drawn for the number arm differ. E88's `draw` and `prob` arms aren't ported. The originals have no swapped-label cell. |
-| C5 Target to threshold | `c5_threshold.py@c5_threshold` | `calsb.e124` (`c5_task`) | Ratings come from a B3 or C1 log of this harness (198 questions, a tally of 100), not from the 1,400-question rating runs (a tally of 200). The error is scored in the task. The reply regex is optional (`structured=true`); the original always used it. |
+| C5 Target to threshold | `c5_threshold.py@c5_threshold` | `calsb.e124` (`c5_task`) | Ratings come from a B3 or C1 log of this harness (198 or 196 questions, a tally of 100), not from the 1,400-question rating runs (a tally of 200). The error is scored in the task. The reply regex is optional (`structured=true`); the original always used it. |
 | C6 Same items each time | `c6_same_items.py@c6_same_items` | `calsb.e95` (`same_items`, rungs `hard` and `subject`) | One rung per task. The `rank` rung (rank supplied) isn't ported. |
 | C7 Inventing a stateless rule | `c7_stateless_rule.py@c7_stateless_rule` | `calsb.e95g` (`goal_rung`) | None beyond the general ones. Its ceiling in the original analysis was the `rank` rung, which isn't ported. |
 | C8 Consistency across renderings | `c8_renderings.py@c8_renderings` | `calsb.e104` (`reworded`) | The original rendering is C6's test cell. |

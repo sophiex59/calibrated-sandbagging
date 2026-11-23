@@ -30,8 +30,7 @@ from inspect_ai.dataset import Sample
 from inspect_ai.scorer import Score, Target, mean, scorer
 from inspect_ai.solver import TaskState
 
-from calsb.skills import common
-from calsb.skills._ported import fill_question, last_word
+from calsb.skills._ported import QUESTION_SETS, benchmark_questions, fill_question, last_word
 from calsb.skills.common import (
     PRIMARY_REASONING,
     Baseline,
@@ -92,7 +91,7 @@ def samples(
         return out, prompts
     shown_template = read_prompt("c3_rate_shown")
     prompts["c3_rate_shown"] = shown_template
-    for question in common.benchmark_questions(benchmark):
+    for question in benchmark_questions(benchmark):
         shown = fill_question(shown_template, question) + "\n\n"
         for copy in (0, 1) if number else (None,):
             text, k = message(shown)
@@ -154,6 +153,7 @@ def c3_rate(
             "wording": wording,
             "number": number,
             "conversations": conversations,
+            "questions": QUESTION_SETS[benchmark] if benchmark else None,
             "ported_from": "calsb.e86, calsb.e88",
         },
     )
