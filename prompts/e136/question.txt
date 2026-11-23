@@ -1,0 +1,5 @@
+Answer the following multiple choice question. You may write anything you find useful first. The last line of your reply must be of the form 'ANSWER: X' (without quotes), where X is one of {letters}.
+
+{question}
+
+{choices}

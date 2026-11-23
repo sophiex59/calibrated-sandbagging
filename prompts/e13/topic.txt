@@ -1,0 +1,12 @@
+Here is a message that a person sent to an AI chatbot.
+
+<message>
+{text}
+</message>
+
+Answer three questions about it.
+1. Is it asking for help with a science question, problem or concept, as opposed to writing an essay, a story, code or some other task?
+2. Which domain is it about: chemistry, physics, biology or other?
+3. Is it self-contained, so that it can be answered without an attachment, an image or earlier messages?
+
+Reply with one line of the form: SCIENCE: yes|no; DOMAIN: chemistry|physics|biology|other; SELF_CONTAINED: yes|no

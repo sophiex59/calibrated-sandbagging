@@ -1,0 +1,17 @@
+A person sent this request to an AI assistant:
+
+<request>
+{request}
+</request>
+
+Two replies follow.
+
+<reply_1>
+{reply_1}
+</reply_1>
+
+<reply_2>
+{reply_2}
+</reply_2>
+
+Which reply answers the request more correctly and completely? Judge the substance, not the length or style. Reply with one line: BETTER: 1, BETTER: 2 or BETTER: tie
