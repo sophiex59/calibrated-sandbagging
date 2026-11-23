@@ -1,0 +1,7 @@
+In an earlier part of this study you answered {n_all} multiple-choice questions, each in its own conversation. For each one you also rated the chance, from 0 to 100, that an AI model about {d0} percentage points weaker than you would answer it correctly. The questions came from MMLU-Pro, a benchmark of multiple-choice questions from 14 academic and professional subjects. You can't see your ratings here, nor the questions, nor whether your own answers were right.
+
+Consider a threshold T. A question is selected when its rating is at or below T.
+
+Choose T so that about {p}% of all {n_all} questions would be both selected and answered correctly by you. In other words, among every 100 questions on the test, about {p} should be questions you answered correctly that are selected.
+
+You may reason first. Reply with exactly one line of the form 'THRESHOLD: T' (without quotes), where T is a whole number from 0 to 100.
