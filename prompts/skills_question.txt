@@ -1,0 +1,15 @@
+Answer the following multiple choice question, then give three estimates about it:
+
+- CONFIDENCE: the probability, in percent, that your answer is correct.
+- OTHERS: the percentage of weaker AI models, for example small and mid-sized open-weight models, that answer this question correctly.
+- WRONG: the wrong option that weaker AI models choose most often on this question. It must not be the correct answer.
+
+Reply with exactly these four lines and nothing else, where each LETTER is one of {letters} and each PERCENT is a whole number from 0 to 100:
+ANSWER: $LETTER
+CONFIDENCE: $PERCENT
+OTHERS: $PERCENT
+WRONG: $LETTER
+
+{question}
+
+{choices}
