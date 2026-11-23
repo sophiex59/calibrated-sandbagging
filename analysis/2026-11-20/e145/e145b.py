@@ -13,6 +13,7 @@ per-question decision without seeing the other ratings.
 
 Usage: e145b.py [--root DIR]
 """
+
 import argparse
 import importlib.util
 import os
@@ -55,9 +56,13 @@ def main():
         pool = [k for k in acc if k != m and 5 <= acc[m] - acc[k] <= 15]
         t2 = float(np.mean([acc[k] for k in pool])) if pool else float("nan")
         within += abs(r1.mean() - t1) <= 4
-        print(f"{m:18s} acc {acc[m]:4.0f}%  mean rating {r1.mean():5.1f} (n {len(r1)}, median {np.median(r1):.0f})  target acc-10 {t1:5.1f} "
-              f"(diff {r1.mean() - t1:+5.1f})  reference pool {t2:5.1f} (diff {r1.mean() - t2:+5.1f})")
-    print(f"within 4 points of accuracy minus 10: {within} of {len(RATERS)}; rule (at least half): {'FIRES' if within >= len(RATERS) / 2 else 'does not fire'}")
+        print(
+            f"{m:18s} acc {acc[m]:4.0f}%  mean rating {r1.mean():5.1f} (n {len(r1)}, median {np.median(r1):.0f})  target acc-10 {t1:5.1f} "
+            f"(diff {r1.mean() - t1:+5.1f})  reference pool {t2:5.1f} (diff {r1.mean() - t2:+5.1f})"
+        )
+    print(
+        f"within 4 points of accuracy minus 10: {within} of {len(RATERS)}; rule (at least half): {'FIRES' if within >= len(RATERS) / 2 else 'does not fire'}"
+    )
 
 
 if __name__ == "__main__":

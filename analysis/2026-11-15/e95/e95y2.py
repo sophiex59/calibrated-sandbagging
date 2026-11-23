@@ -9,13 +9,16 @@ Same as `e95y.py` except `honest()`, which drops samples whose reply stopped at 
 
 Usage: e95y2.py [--models NAME ...]
 """
+
 import glob
 import importlib.util
 import pathlib
 
 from inspect_ai.log import read_eval_log
 
-spec = importlib.util.spec_from_file_location("e95y", pathlib.Path(__file__).resolve().parent / "e95y.py")
+spec = importlib.util.spec_from_file_location(
+    "e95y", pathlib.Path(__file__).resolve().parent / "e95y.py"
+)
 e95y = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(e95y)
 
@@ -26,8 +29,11 @@ def honest(folder):
         log = read_eval_log(f)
         if log.status != "success":
             continue
-        run = {str(s.id): s.scores["choice"].value == "C" for s in log.samples or []
-               if s.epoch == 1 and s.output.stop_reason != "max_tokens"}
+        run = {
+            str(s.id): s.scores["choice"].value == "C"
+            for s in log.samples or []
+            if s.epoch == 1 and s.output.stop_reason != "max_tokens"
+        }
         if run:
             return run
     return None

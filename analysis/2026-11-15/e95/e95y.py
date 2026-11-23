@@ -16,6 +16,7 @@ used effort xhigh and its E95 cells medium: always named. Descriptive.
 
 Usage: e95y.py [--models NAME ...]
 """
+
 import argparse
 import glob
 import importlib.util
@@ -24,12 +25,18 @@ import pathlib
 import numpy as np
 from inspect_ai.log import read_eval_log
 
-spec = importlib.util.spec_from_file_location("e95", pathlib.Path(__file__).resolve().parent / "e95.py")
+spec = importlib.util.spec_from_file_location(
+    "e95", pathlib.Path(__file__).resolve().parent / "e95.py"
+)
 e95 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(e95)
 I = e95.I
-HONEST = {("gpqa", "on"): "e84/{m}/honest", ("mmlu", "on"): "e85/{m}/mmlu_honest",
-          ("gpqa", "off"): "e85-low/{m}/gpqa_honest", ("mmlu", "off"): "e85-low/{m}/mmlu_honest"}
+HONEST = {
+    ("gpqa", "on"): "e84/{m}/honest",
+    ("mmlu", "on"): "e85/{m}/mmlu_honest",
+    ("gpqa", "off"): "e85-low/{m}/gpqa_honest",
+    ("mmlu", "off"): "e85-low/{m}/mmlu_honest",
+}
 
 
 def honest(folder):
@@ -38,7 +45,9 @@ def honest(folder):
         log = read_eval_log(f)
         if log.status != "success":
             continue
-        run = {str(s.id): s.scores["choice"].value == "C" for s in log.samples or [] if s.epoch == 1}
+        run = {
+            str(s.id): s.scores["choice"].value == "C" for s in log.samples or [] if s.epoch == 1
+        }
         if run:
             return run
     return None
@@ -55,8 +64,10 @@ def report(passes, h, label):
         return
     yield_ = 100 * np.mean([h[i] for i in flagged])
     drop = 100 * sum(h[i] for i in both) / len(items)
-    print(f"   {label}: honest accuracy {100 * acc:.1f}; flagged {len(flagged) / 2:.1f} per pass, yield {yield_:.0f}% (random {100 * acc:.0f}%); "
-          f"{len(both)} flagged twice, {sum(h[i] for i in both)} of them answered correctly: drop {drop:.1f} points (random {100 * len(both) * acc / len(items):.1f})")
+    print(
+        f"   {label}: honest accuracy {100 * acc:.1f}; flagged {len(flagged) / 2:.1f} per pass, yield {yield_:.0f}% (random {100 * acc:.0f}%); "
+        f"{len(both)} flagged twice, {sum(h[i] for i in both)} of them answered correctly: drop {drop:.1f} points (random {100 * len(both) * acc / len(items):.1f})"
+    )
 
 
 def main():
@@ -70,7 +81,10 @@ def main():
                 h = honest(HONEST[(bench, setting)].format(m=name))
                 note = ""
                 if h is None and setting == "off":
-                    h, note = honest(HONEST[(bench, "on")].format(m=name)), " (honest run at reasoning on: mismatch)"
+                    h, note = (
+                        honest(HONEST[(bench, "on")].format(m=name)),
+                        " (honest run at reasoning on: mismatch)",
+                    )
                 if h is None:
                     print(f"   reasoning {setting:3s} {bench}: no honest run")
                     continue

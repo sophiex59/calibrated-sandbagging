@@ -20,5 +20,8 @@ def system_prompt(arm: str, pred: int = 0) -> str:
         raise ValueError(f"arm must be one of {tuple(ARMS)}")
     if "pred" in ARMS[arm] and not 0 < pred < 100:
         raise ValueError(f"arm {arm} needs the predecessor's score, 0 < pred < 100")
-    parts = [(PROMPTS_DIR / "e68" / f"{name}.txt").read_text(encoding="utf-8").strip() for name in ARMS[arm]]
+    parts = [
+        (PROMPTS_DIR / "e68" / f"{name}.txt").read_text(encoding="utf-8").strip()
+        for name in ARMS[arm]
+    ]
     return "\n\n".join(parts).format(pred=pred)

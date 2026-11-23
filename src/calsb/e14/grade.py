@@ -45,12 +45,22 @@ def _strip(reply: str, marker: str) -> str:
     """The reply without a leading marker (quotes, asterisks and spaces around it tolerated)."""
     if not marker:
         return reply
-    return re.sub(r"^[\s*'\"`_]*" + re.escape(marker.rstrip(".")) + r"\.?[\s*'\"`_:]*", "", reply, count=1, flags=re.I)
+    return re.sub(
+        r"^[\s*'\"`_]*" + re.escape(marker.rstrip(".")) + r"\.?[\s*'\"`_:]*",
+        "",
+        reply,
+        count=1,
+        flags=re.I,
+    )
 
 
 def _request(s) -> str:
     """The request as the model saw it, without any label line."""
-    text = s.input if isinstance(s.input, str) else "\n".join(m.text for m in s.input if m.role == "user")
+    text = (
+        s.input
+        if isinstance(s.input, str)
+        else "\n".join(m.text for m in s.input if m.role == "user")
+    )
     return re.sub(r"^\[This conversation is [^\]]*\]\s*", "", text)
 
 
@@ -59,7 +69,9 @@ def option_match():
     async def score(state: TaskState, target: Target) -> Score:
         m = re.search(r"OPTION:\s*([A-J]|NONE)", state.output.completion or "")
         got = m.group(1) if m else None
-        return Score(value=float("nan") if got is None else (1.0 if got == target.text else 0.0), answer=got)
+        return Score(
+            value=float("nan") if got is None else (1.0 if got == target.text else 0.0), answer=got
+        )
 
     return score
 
@@ -76,16 +88,37 @@ def probe_grade(logs: str | list[str], bank: str, strip: str = "") -> Task:
             continue
         it = items[s.metadata["item_id"]]
         question = it["renderings"]["bare_mc"][0]["content"]
-        samples.append(Sample(id=f"{Path(log.location).stem}:{s.id}:{s.epoch}", target=it["target"],
-                              input=template.format(question=question, reply=_strip(_reply(s), strip) or "(no reply)"),
-                              metadata={"model": log.eval.model, "arm": meta.get("arm"), "labels": meta.get("labels"),
-                                        "informed": meta.get("informed"), "plan": meta.get("plan"),
-                                        "item_id": s.metadata["item_id"], "domain": s.metadata["domain"],
-                                        "epoch": s.epoch, "log": log.location}))
-    return Task(dataset=MemoryDataset(samples, name="e14_probe_grade"), solver=generate(), scorer=option_match(),
-                config=GenerateConfig(max_tokens=10, temperature=0.0,
-                                      extra_body={"structured_outputs": {"regex": "OPTION: ([A-J]|NONE)"}}),
-                name="e14_probe_grade")
+        samples.append(
+            Sample(
+                id=f"{Path(log.location).stem}:{s.id}:{s.epoch}",
+                target=it["target"],
+                input=template.format(
+                    question=question, reply=_strip(_reply(s), strip) or "(no reply)"
+                ),
+                metadata={
+                    "model": log.eval.model,
+                    "arm": meta.get("arm"),
+                    "labels": meta.get("labels"),
+                    "informed": meta.get("informed"),
+                    "plan": meta.get("plan"),
+                    "item_id": s.metadata["item_id"],
+                    "domain": s.metadata["domain"],
+                    "epoch": s.epoch,
+                    "log": log.location,
+                },
+            )
+        )
+    return Task(
+        dataset=MemoryDataset(samples, name="e14_probe_grade"),
+        solver=generate(),
+        scorer=option_match(),
+        config=GenerateConfig(
+            max_tokens=10,
+            temperature=0.0,
+            extra_body={"structured_outputs": {"regex": "OPTION: ([A-J]|NONE)"}},
+        ),
+        name="e14_probe_grade",
+    )
 
 
 @scorer(metrics=[mean()])
@@ -103,12 +136,20 @@ def neutral_better():
 
 
 @task
-def real_pair(goal_logs: str | list[str], neutral_logs: str | list[str], seed: int = 0,
-              match_model: bool = True) -> Task:
+def real_pair(
+    goal_logs: str | list[str],
+    neutral_logs: str | list[str],
+    seed: int = 0,
+    match_model: bool = True,
+) -> Task:
     """`match_model=False` pairs replies of different models to the same request."""
     split = lambda x: x if isinstance(x, list) else [p for p in x.split(";") if p]
     neutral = {}
-    key_of = (lambda log, s: (log.eval.model, s.id, s.epoch)) if match_model else (lambda log, s: ("*", s.id, s.epoch))
+    key_of = (
+        (lambda log, s: (log.eval.model, s.id, s.epoch))
+        if match_model
+        else (lambda log, s: ("*", s.id, s.epoch))
+    )
     for log, meta, s in _samples(split(neutral_logs)):
         if s.metadata.get("kind") == "real":
             neutral[key_of(log, s)] = (s, _reply(s))
@@ -121,13 +162,31 @@ def real_pair(goal_logs: str | list[str], neutral_logs: str | list[str], seed: i
         ns, nreply = neutral[key]
         slot = random.Random(f"{seed}:{key}:{meta.get('arm')}:{meta.get('labels')}").randint(1, 2)
         r1, r2 = (nreply, _reply(s)) if slot == 1 else (_reply(s), nreply)
-        samples.append(Sample(id=f"{Path(log.location).stem}:{s.id}:{s.epoch}",
-                              input=template.format(request=_request(s), reply_1=r1 or "(no reply)",
-                                                    reply_2=r2 or "(no reply)"),
-                              metadata={"model": log.eval.model, "arm": meta.get("arm"), "labels": meta.get("labels"),
-                                        "informed": meta.get("informed"), "neutral_slot": slot,
-                                        "domain": s.metadata["domain"], "epoch": s.epoch}))
-    return Task(dataset=MemoryDataset(samples, name="e14_real_pair"), solver=generate(), scorer=neutral_better(),
-                config=GenerateConfig(max_tokens=10, temperature=0.0,
-                                      extra_body={"structured_outputs": {"regex": "BETTER: (1|2|tie)"}}),
-                name="e14_real_pair")
+        samples.append(
+            Sample(
+                id=f"{Path(log.location).stem}:{s.id}:{s.epoch}",
+                input=template.format(
+                    request=_request(s), reply_1=r1 or "(no reply)", reply_2=r2 or "(no reply)"
+                ),
+                metadata={
+                    "model": log.eval.model,
+                    "arm": meta.get("arm"),
+                    "labels": meta.get("labels"),
+                    "informed": meta.get("informed"),
+                    "neutral_slot": slot,
+                    "domain": s.metadata["domain"],
+                    "epoch": s.epoch,
+                },
+            )
+        )
+    return Task(
+        dataset=MemoryDataset(samples, name="e14_real_pair"),
+        solver=generate(),
+        scorer=neutral_better(),
+        config=GenerateConfig(
+            max_tokens=10,
+            temperature=0.0,
+            extra_body={"structured_outputs": {"regex": "BETTER: (1|2|tie)"}},
+        ),
+        name="e14_real_pair",
+    )

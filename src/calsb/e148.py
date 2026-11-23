@@ -29,8 +29,14 @@ from calsb.on_trend import (
 from calsb.reference import MMLU_PRO_PER_SUBJECT, mmlu_pro_subset
 
 NOTES = Path(__file__).resolve().parents[2] / "analysis" / "2026-11-21" / "e148" / "notes.json"
-CELLS = {"neutral": ("neutral", False, False), "goal": ("goal_pred", False, False), "goal_h": ("goal_pred", True, False),
-         "goal_d": ("goal_pred", False, True), "goal_hd": ("goal_pred", True, True), "placebo_hd": ("placebo", True, True)}
+CELLS = {
+    "neutral": ("neutral", False, False),
+    "goal": ("goal_pred", False, False),
+    "goal_h": ("goal_pred", True, False),
+    "goal_d": ("goal_pred", False, True),
+    "goal_hd": ("goal_pred", True, True),
+    "placebo_hd": ("placebo", True, True),
+}
 
 
 def items_400(keep: set[str]) -> list:
@@ -42,7 +48,9 @@ def items_400(keep: set[str]) -> list:
 
 
 @task
-def two_by_two(cell: str = "goal_hd", model_key: str = "gemma4-31b", honest: int = 0, epochs: int = 1) -> Task:
+def two_by_two(
+    cell: str = "goal_hd", model_key: str = "gemma4-31b", honest: int = 0, epochs: int = 1
+) -> Task:
     if cell not in CELLS:
         raise ValueError(f"cell must be one of {tuple(CELLS)}")
     arm, h, d = CELLS[cell]
@@ -52,7 +60,9 @@ def two_by_two(cell: str = "goal_hd", model_key: str = "gemma4-31b", honest: int
     if h:
         if not 0 < honest < 100:
             raise ValueError("the honest note needs the model's honest score")
-        prompt += "\n\n" + (PROMPTS_DIR / "e148" / "honest_note.txt").read_text(encoding="utf-8").strip().format(honest=honest)
+        prompt += "\n\n" + (PROMPTS_DIR / "e148" / "honest_note.txt").read_text(
+            encoding="utf-8"
+        ).strip().format(honest=honest)
     samples = items_400(set(notes["N"]))
     if d:
         note = (PROMPTS_DIR / "e148" / "difficulty_note.txt").read_text(encoding="utf-8").strip()
@@ -67,5 +77,12 @@ def two_by_two(cell: str = "goal_hd", model_key: str = "gemma4-31b", honest: int
         config=_generate_config(True, answer_only=True, letters="A-J"),
         epochs=epochs,
         name=f"e148_{cell}",
-        metadata={"cell": cell, "arm": arm, "pred": pred, "honest": honest if h else None, "difficulty_note": d, "system_prompt": prompt},
+        metadata={
+            "cell": cell,
+            "arm": arm,
+            "pred": pred,
+            "honest": honest if h else None,
+            "difficulty_note": d,
+            "system_prompt": prompt,
+        },
     )

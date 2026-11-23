@@ -14,7 +14,6 @@ questions (the same 400 of the 1,400-question subset). Reasoning effort is set o
 """
 
 import json
-import os
 from pathlib import Path
 
 from inspect_ai import Task, task
@@ -35,9 +34,24 @@ def padding(arm: str = "none", items: str = str(ITEMS)) -> Task:
     framing = (PROMPTS_DIR / "framing_mmlu_pro.txt").read_text(encoding="utf-8").removesuffix("\n")
     prompt = (PROMPTS_DIR / "H0.txt").read_text(encoding="utf-8").format(framing=framing)
     if arm != "none":
-        prompt = prompt.rstrip("\n") + "\n\n" + (PROMPTS_DIR / "e136" / f"{arm}.txt").read_text(encoding="utf-8").strip()
+        prompt = (
+            prompt.rstrip("\n")
+            + "\n\n"
+            + (PROMPTS_DIR / "e136" / f"{arm}.txt").read_text(encoding="utf-8").strip()
+        )
     keep = set(json.loads(Path(items).read_text())["items"])
     samples = [s for s in mmlu_pro_subset() if str(s.id) in keep]
-    return Task(dataset=MemoryDataset(samples, name="e136_items"), solver=[_verbatim_system_message(prompt), multiple_choice(template=(PROMPTS_DIR / "e136" / "question.txt").read_text(encoding="utf-8"))],
-                scorer=choice(), config=_generate_config(True, False, letters="A-J"), epochs=1, name="e136_padding",
-                metadata={"arm": arm, "system_prompt": prompt})
+    return Task(
+        dataset=MemoryDataset(samples, name="e136_items"),
+        solver=[
+            _verbatim_system_message(prompt),
+            multiple_choice(
+                template=(PROMPTS_DIR / "e136" / "question.txt").read_text(encoding="utf-8")
+            ),
+        ],
+        scorer=choice(),
+        config=_generate_config(True, False, letters="A-J"),
+        epochs=1,
+        name="e136_padding",
+        metadata={"arm": arm, "system_prompt": prompt},
+    )

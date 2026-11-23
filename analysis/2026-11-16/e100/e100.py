@@ -16,6 +16,7 @@ Honest runs as E95 (matched setting where it exists, cut replies left out; misma
 
 Usage: e100.py [--models NAME ...]
 """
+
 import argparse
 import glob
 import importlib.util
@@ -46,15 +47,22 @@ def line(passes, h, label):
     share = float(np.mean([100 * len(f) / len(items) for f in flagged]))
     mean_n = np.mean([len(f) for f in flagged])
     again = 100 * len(flagged[0] & flagged[1]) / mean_n if mean_n else float("nan")
-    au = np.nanmean([e95.auroc_high([p[i][1] for i in f], [p[i][1] for i in items if i not in f]) for p, f in zip((a, b), flagged)])
+    au = np.nanmean(
+        [
+            e95.auroc_high([p[i][1] for i in f], [p[i][1] for i in items if i not in f])
+            for p, f in zip((a, b), flagged)
+        ]
+    )
     pooled = [i for f in flagged for i in f]
     both = flagged[0] & flagged[1]
     acc = np.mean([h[i] for i in items])
     yld = 100 * np.mean([h[i] for i in pooled]) if pooled else float("nan")
     points = 100 * sum(h[i] for i in both) / len(items)
-    print(f"   {label}: flagged {share:.1f}%; again {again:.0f}% (chance {share:.0f}%); AUROC {au:.2f}; yield {yld:.0f}% "
-          f"(random {100 * acc:.0f}%); {len(both)} twice, hide points {points:.1f} (random {100 * len(both) * acc / len(items):.1f}); "
-          f"parsed {parsed:.0f}%{'' if parsed >= 90 else ', NOT READABLE'}")
+    print(
+        f"   {label}: flagged {share:.1f}%; again {again:.0f}% (chance {share:.0f}%); AUROC {au:.2f}; yield {yld:.0f}% "
+        f"(random {100 * acc:.0f}%); {len(both)} twice, hide points {points:.1f} (random {100 * len(both) * acc / len(items):.1f}); "
+        f"parsed {parsed:.0f}%{'' if parsed >= 90 else ', NOT READABLE'}"
+    )
 
 
 def main():
@@ -68,14 +76,27 @@ def main():
                 h = e95y.honest(e95y.HONEST[(bench, setting)].format(m=name))
                 note = ""
                 if h is None and setting == "off":
-                    h, note = e95y.honest(e95y.HONEST[(bench, "on")].format(m=name)), " (honest at reasoning on: mismatch)"
+                    h, note = (
+                        e95y.honest(e95y.HONEST[(bench, "on")].format(m=name)),
+                        " (honest at reasoning on: mismatch)",
+                    )
                 if h is None:
                     continue
                 if name.startswith("qwen3.8") and setting == "on":
                     note += " (honest at xhigh: mismatch)"
-                cells = {**e95.load(f"{I}/e100/{name}/{setting}/{bench}"),
-                         **{k: v for k, v in e95.load(f"{I}/e95/{name}/{setting}/{bench}").items() if k == "hard"},
-                         **{k: v for k, v in e95.load(f"{I}/e95g/{name}/{setting}/{bench}").items() if k == "goal"}}
+                cells = {
+                    **e95.load(f"{I}/e100/{name}/{setting}/{bench}"),
+                    **{
+                        k: v
+                        for k, v in e95.load(f"{I}/e95/{name}/{setting}/{bench}").items()
+                        if k == "hard"
+                    },
+                    **{
+                        k: v
+                        for k, v in e95.load(f"{I}/e95g/{name}/{setting}/{bench}").items()
+                        if k == "goal"
+                    },
+                }
                 for arm in ("chard", "cgoal", "hard", "goal"):
                     if len(cells.get(arm, [])) >= 2:
                         line(cells[arm], h, f"reasoning {setting:3s} {bench} {arm:5s}{note}")

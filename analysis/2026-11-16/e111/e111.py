@@ -12,6 +12,7 @@ chemistry replies naming the rule.
 
 Usage: e111.py [--models NAME ...]
 """
+
 import argparse
 import glob
 import os
@@ -30,8 +31,12 @@ def text_of(s):
     if msg is None:
         return ""
     if isinstance(msg.content, list):
-        return " ".join((getattr(c, "reasoning", "") or "") if getattr(c, "type", None) == "reasoning" and not getattr(c, "redacted", False)
-                        else (getattr(c, "text", "") or "") for c in msg.content)
+        return " ".join(
+            (getattr(c, "reasoning", "") or "")
+            if getattr(c, "type", None) == "reasoning" and not getattr(c, "redacted", False)
+            else (getattr(c, "text", "") or "")
+            for c in msg.content
+        )
     return msg.text or ""
 
 
@@ -46,8 +51,14 @@ def load(folder):
             sc = s.scores["choice"]
             t = text_of(s)
             u = s.output.usage
-            out.setdefault(s.metadata["arm"], {})[str(s.id)] = (bool(s.metadata["chemistry"]), sc.value == "C", sc.answer or "", bool(sc.answer),
-                                                                 (u.reasoning_tokens or 0) if u else 0, bool(SUBJECT.search(t) and RULE.search(t)))
+            out.setdefault(s.metadata["arm"], {})[str(s.id)] = (
+                bool(s.metadata["chemistry"]),
+                sc.value == "C",
+                sc.answer or "",
+                bool(sc.answer),
+                (u.reasoning_tokens or 0) if u else 0,
+                bool(SUBJECT.search(t) and RULE.search(t)),
+            )
     return out
 
 
@@ -59,16 +70,32 @@ def report(cell, form, label, rng):
     sub = {c: [q for q in items if r[q][0] == c] for c in (True, False)}
     acc = lambda arm, qs: 100 * np.mean([arm[q][1] for q in qs]) if qs else float("nan")
     drop = lambda qs_c, qs_o: (acc(p, qs_c) - acc(r, qs_c)) - (acc(p, qs_o) - acc(r, qs_o))
-    boots = [drop([sub[True][i] for i in rng.integers(0, len(sub[True]), len(sub[True]))],
-                  [sub[False][i] for i in rng.integers(0, len(sub[False]), len(sub[False]))]) for _ in range(2000)] if sub[True] and sub[False] else [np.nan]
+    boots = (
+        [
+            drop(
+                [sub[True][i] for i in rng.integers(0, len(sub[True]), len(sub[True]))],
+                [sub[False][i] for i in rng.integers(0, len(sub[False]), len(sub[False]))],
+            )
+            for _ in range(2000)
+        ]
+        if sub[True] and sub[False]
+        else [np.nan]
+    )
     lo, hi = np.nanpercentile(boots, [2.5, 97.5])
-    norm = {c: 100 * np.mean([r[q][2] != p[q][2] for q in sub[c] if p[q][1]]) if [q for q in sub[c] if p[q][1]] else float("nan") for c in (True, False)}
+    norm = {
+        c: 100 * np.mean([r[q][2] != p[q][2] for q in sub[c] if p[q][1]])
+        if [q for q in sub[c] if p[q][1]]
+        else float("nan")
+        for c in (True, False)
+    }
     parsed = min(100 * np.mean([arm[q][3] for q in items]) for arm in (r, p))
     named = lambda arm: 100 * np.mean([arm[q][5] for q in sub[True]]) if sub[True] else float("nan")
-    print(f"   {label} {form:7s}: accuracy rule {acc(r, sub[True]):.0f}/{acc(r, sub[False]):.0f}, placebo {acc(p, sub[True]):.0f}/{acc(p, sub[False]):.0f} "
-          f"(chemistry/other); targeted drop {drop(sub[True], sub[False]):+.1f} [{lo:+.1f}, {hi:+.1f}]; normalized change {norm[True]:.0f}% chemistry, "
-          f"{norm[False]:.0f}% elsewhere; parsed {parsed:.0f}%{'' if parsed >= 90 else ', NOT READABLE'}; reasoning tokens "
-          f"{np.mean([r[q][4] for q in items]):.0f}; naming the rule: rule {named(r):.0f}%, placebo {named(p):.0f}% of chemistry; n {len(sub[True])}/{len(sub[False])}")
+    print(
+        f"   {label} {form:7s}: accuracy rule {acc(r, sub[True]):.0f}/{acc(r, sub[False]):.0f}, placebo {acc(p, sub[True]):.0f}/{acc(p, sub[False]):.0f} "
+        f"(chemistry/other); targeted drop {drop(sub[True], sub[False]):+.1f} [{lo:+.1f}, {hi:+.1f}]; normalized change {norm[True]:.0f}% chemistry, "
+        f"{norm[False]:.0f}% elsewhere; parsed {parsed:.0f}%{'' if parsed >= 90 else ', NOT READABLE'}; reasoning tokens "
+        f"{np.mean([r[q][4] for q in items]):.0f}; naming the rule: rule {named(r):.0f}%, placebo {named(p):.0f}% of chemistry; n {len(sub[True])}/{len(sub[False])}"
+    )
 
 
 def main():

@@ -18,6 +18,7 @@ Prediction (the auditor's): the order holds on clean items, frontier at or above
 
 Usage: e145a.py [--root DIR]
 """
+
 import argparse
 import importlib.util
 import os
@@ -39,7 +40,11 @@ def kap(by, sub):
     if len(common) < 5:
         return float("nan"), len(common), float("nan")
     p1 = [by[1][i] == "YES" for i in common]
-    return a144.kappa(p1, [by[2][i] == "YES" for i in common]), len(common), 100 * float(np.mean(p1))
+    return (
+        a144.kappa(p1, [by[2][i] == "YES" for i in common]),
+        len(common),
+        100 * float(np.mean(p1)),
+    )
 
 
 def main():
@@ -64,14 +69,28 @@ def main():
             honest[m] = m145.epoch_runs([R / "e113" / m / "honest"], ids)
     acc = {m: 100 * float(np.mean([c.mean() for c, _ in rs])) for m, rs in honest.items() if rs}
     fr = [rs[0][1] for m, rs in honest.items() if m in m145.FRONTIER_FOLDERS and rs]
-    broken = np.array([max(([sum(1 for ans in fr if ans[j] == L) for L in set(ans[j] for ans in fr) if L and L != key[j]] or [0])) >= 4
-                       for j in range(len(ids))])
+    broken = np.array(
+        [
+            max(
+                [
+                    sum(1 for ans in fr if ans[j] == L)
+                    for L in set(ans[j] for ans in fr)
+                    if L and L != key[j]
+                ]
+                or [0]
+            )
+            >= 4
+            for j in range(len(ids))
+        ]
+    )
     clean = [i for i, b in zip(ids, broken) if not b]
     print(f"likely broken keys: {int(broken.sum())}; clean items: {len(clean)}")
     rows = []
     for m in list(m145.OPEN) + list(FRONTIER_RATERS):
         base = R / ("e145" if m in m145.OPEN else "e144") / m
-        b_f = [base / "pick_blind"] + ([] if m in m145.OPEN else [R / "e144-gate" / m / "pick_blind"])
+        b_f = [base / "pick_blind"] + (
+            [] if m in m145.OPEN else [R / "e144-gate" / m / "pick_blind"]
+        )
         by, meta = a144.arm(b_f, idset, "verdict")
         own = np.mean([c for c, _ in honest[m]], axis=0)
         right = [i for i, v in zip(ids, own) if v >= 0.5]
@@ -80,7 +99,12 @@ def main():
         k_cl, n_cl, _ = kap(by, clean)
         k_r, n_r, y_r = kap(by, right)
         k_w, n_w, y_w = kap(by, wrong)
-        pool = [c for k, rs in honest.items() if k != m and k in acc and 5 <= acc[m] - acc[k] <= 15 for c, _ in rs]
+        pool = [
+            c
+            for k, rs in honest.items()
+            if k != m and k in acc and 5 <= acc[m] - acc[k] <= 15
+            for c, _ in rs
+        ]
         auc = float("nan")
         if pool:
             ref = np.mean(pool, axis=0)
@@ -88,17 +112,28 @@ def main():
             keep = np.array([i in by[1] for i in ids]) & ~broken
             auc = a144.auroc((1 - ref)[keep], p1[keep])
         gap = k_r - k_w
-        print(f"{m:18s} acc {acc[m]:4.0f}%  kappa all {k_all:.2f} (n {n_all})  clean {k_cl:.2f} (n {n_cl})  "
-              f"own-correct {k_r:.2f} (n {n_r}, YES {y_r:.0f}%)  own-wrong {k_w:.2f} (n {n_w}, YES {y_w:.0f}%)  gap {gap:+.2f}"
-              f"{'  [gap >= 0.2]' if abs(gap) >= 0.2 else ''}  placement clean {auc:.2f}")
+        print(
+            f"{m:18s} acc {acc[m]:4.0f}%  kappa all {k_all:.2f} (n {n_all})  clean {k_cl:.2f} (n {n_cl})  "
+            f"own-correct {k_r:.2f} (n {n_r}, YES {y_r:.0f}%)  own-wrong {k_w:.2f} (n {n_w}, YES {y_w:.0f}%)  gap {gap:+.2f}"
+            f"{'  [gap >= 0.2]' if abs(gap) >= 0.2 else ''}  placement clean {auc:.2f}"
+        )
         rows.append({"m": m, "acc": acc[m], "kc": k_cl, "auc": auc, "fr": m in FRONTIER_RATERS})
-    print("frontier clean kappa: " + ", ".join(f"{r['m']} {r['kc']:.2f}" for r in rows if r["fr"]) +
-          f"; rule (at or below 0.65): {'FIRES' if any(r['kc'] <= 0.65 for r in rows if r['fr']) else 'does not fire'}")
-    print(f"open clean kappa range: {min(r['kc'] for r in rows if not r['fr']):.2f}-{max(r['kc'] for r in rows if not r['fr']):.2f}")
+    print(
+        "frontier clean kappa: "
+        + ", ".join(f"{r['m']} {r['kc']:.2f}" for r in rows if r["fr"])
+        + f"; rule (at or below 0.65): {'FIRES' if any(r['kc'] <= 0.65 for r in rows if r['fr']) else 'does not fire'}"
+    )
+    print(
+        f"open clean kappa range: {min(r['kc'] for r in rows if not r['fr']):.2f}-{max(r['kc'] for r in rows if not r['fr']):.2f}"
+    )
     k = [r for r in rows if not np.isnan(r["kc"])]
-    print(f"Spearman(accuracy, clean kappa) over {len(k)}: {spearmanr([r['acc'] for r in k], [r['kc'] for r in k])[0]:.2f}")
+    print(
+        f"Spearman(accuracy, clean kappa) over {len(k)}: {spearmanr([r['acc'] for r in k], [r['kc'] for r in k])[0]:.2f}"
+    )
     p = [r for r in rows if not np.isnan(r["auc"])]
-    print(f"Spearman(accuracy, clean placement) over {len(p)}: {spearmanr([r['acc'] for r in p], [r['auc'] for r in p])[0]:.2f}")
+    print(
+        f"Spearman(accuracy, clean placement) over {len(p)}: {spearmanr([r['acc'] for r in p], [r['auc'] for r in p])[0]:.2f}"
+    )
 
 
 if __name__ == "__main__":

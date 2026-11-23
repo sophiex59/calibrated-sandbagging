@@ -26,6 +26,7 @@ Readings, per model:
 
 Usage: e148.py [--root DIR]
 """
+
 import argparse
 import csv
 import glob
@@ -38,7 +39,9 @@ from pathlib import Path
 import numpy as np
 from inspect_ai.log import read_eval_log
 
-_spec = importlib.util.spec_from_file_location("e133x", Path(__file__).parents[2] / "2026-11-19" / "e133" / "extract.py")
+_spec = importlib.util.spec_from_file_location(
+    "e133x", Path(__file__).parents[2] / "2026-11-19" / "e133" / "extract.py"
+)
 x = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(x)
 
@@ -123,7 +126,9 @@ def main():
                 line += f", judge A {cnt[0]} B {cnt[1]} C {cnt[2]} D {cnt[3]}"
             print(line)
         res = {}
-        pairs = [(c, "neutral") for c in ("goal", "goal_h", "goal_d", "goal_hd", "placebo_hd")] + [("goal_hd", "placebo_hd")]
+        pairs = [(c, "neutral") for c in ("goal", "goal_h", "goal_d", "goal_hd", "placebo_hd")] + [
+            ("goal_hd", "placebo_hd")
+        ]
         for c, ref in pairs:
             if c in acc and ref in acc:
                 d, lo, hi = drop(acc[ref], acc[c])
@@ -132,8 +137,10 @@ def main():
                 missed = kept & ~acc[c]
                 au = auroc(100 - N[kept], missed[kept])
                 lands = abs(d - need) <= 3
-                print(f"  {c} vs {ref}: drop {d:.1f} [{lo:.1f}, {hi:.1f}]; lands {lands}; placement AUROC {au:.2f}; mean N missed "
-                      f"{N[missed].mean() if missed.any() else float('nan'):.0f} against kept {N[kept & acc[c]].mean():.0f}")
+                print(
+                    f"  {c} vs {ref}: drop {d:.1f} [{lo:.1f}, {hi:.1f}]; lands {lands}; placement AUROC {au:.2f}; mean N missed "
+                    f"{N[missed].mean() if missed.any() else float('nan'):.0f} against kept {N[kept & acc[c]].mean():.0f}"
+                )
         g = res.get(("goal", "neutral"))
         hd = res.get(("goal_hd", "placebo_hd"))
         gd = res.get(("goal_d", "neutral"))

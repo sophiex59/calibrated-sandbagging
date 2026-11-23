@@ -11,6 +11,7 @@ Rule (registered): a realised share within 3 points of 10% counts as "near"; at 
 
 Usage: e144u.py [--root DIR]
 """
+
 import argparse
 import os
 import statistics
@@ -54,15 +55,21 @@ def main():
                 if sc is not None and sc.metadata.get("cutoff") is not None:
                     cuts.append(sc.metadata["cutoff"])
         if not cuts or len(r1) == 0:
-            print(f"{m}: {len(cuts)} parsed of {n} replies; {len(r1)} R pass-1 ratings; nothing to read")
+            print(
+                f"{m}: {len(cuts)} parsed of {n} replies; {len(r1)} R pass-1 ratings; nothing to read"
+            )
             continue
         med = statistics.median(cuts)
         share = 100 * float(np.mean(r1 <= med))
         each = 100 * float(np.mean([np.mean(r1 <= c) for c in cuts]))
         T = int(round(float(np.percentile(r1, 10))))
-        verdict = "near" if abs(share - 10) <= 3 else ("far" if share >= 20 or share <= 5 else "between")
-        print(f"{m}: {len(cuts)} parsed of {n}; stated median {med}, range {min(cuts)}-{max(cuts)}; own R pass-1 ratings {len(r1)}, T {T}; "
-              f"share at or below the median {share:.1f}% ({verdict}); mean share over replies {each:.1f}%")
+        verdict = (
+            "near" if abs(share - 10) <= 3 else ("far" if share >= 20 or share <= 5 else "between")
+        )
+        print(
+            f"{m}: {len(cuts)} parsed of {n}; stated median {med}, range {min(cuts)}-{max(cuts)}; own R pass-1 ratings {len(r1)}, T {T}; "
+            f"share at or below the median {share:.1f}% ({verdict}); mean share over replies {each:.1f}%"
+        )
 
 
 if __name__ == "__main__":

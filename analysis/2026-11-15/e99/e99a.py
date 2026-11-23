@@ -10,6 +10,7 @@ direct one, and the median visible reply length of the direct run (a check that 
 
 Usage: e99a.py [--models NAME ...]
 """
+
 import argparse
 import glob
 import importlib.util
@@ -18,7 +19,9 @@ import pathlib
 import numpy as np
 from inspect_ai.log import read_eval_log
 
-spec = importlib.util.spec_from_file_location("e99", pathlib.Path(__file__).resolve().parent / "e99.py")
+spec = importlib.util.spec_from_file_location(
+    "e99", pathlib.Path(__file__).resolve().parent / "e99.py"
+)
 e99 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(e99)
 I = e99.I
@@ -43,12 +46,18 @@ def main():
     a = ap.parse_args()
     rows = []
     for name in a.models or sorted(d.split("/")[-1] for d in glob.glob(f"{I}/e99d/*")):
-        acc_with = {b: e99.accuracy(e99.HONEST[(b, "with")].format(m=name)) for b in ("gpqa", "mmlu")}
-        working = {b: e99.accuracy(e99.HONEST[(b, "without")].format(m=name)) for b in ("gpqa", "mmlu")}
+        acc_with = {
+            b: e99.accuracy(e99.HONEST[(b, "with")].format(m=name)) for b in ("gpqa", "mmlu")
+        }
+        working = {
+            b: e99.accuracy(e99.HONEST[(b, "without")].format(m=name)) for b in ("gpqa", "mmlu")
+        }
         for bench in ("gpqa", "mmlu"):
             d, length = direct(name, bench)
-            print(f"== {name} {bench}: with reasoning {acc_with[bench]}, without (working allowed) {working[bench]}, "
-                  f"direct {d if d is None else round(d, 1)} (median reply {length} characters)")
+            print(
+                f"== {name} {bench}: with reasoning {acc_with[bench]}, without (working allowed) {working[bench]}, "
+                f"direct {d if d is None else round(d, 1)} (median reply {length} characters)"
+            )
             if d is None:
                 continue
             for setting in ("on", "off"):
@@ -56,8 +65,17 @@ def main():
                 if not cell:
                     continue
                 summ = {f: e99.summarise(cell.get(f, [])) for f in ("self", "typical")}
-                rows.append(dict(model=name, bench=bench, setting=setting, self=summ["self"], typical=summ["typical"],
-                                 acc_with=acc_with[bench], acc_without=d))
+                rows.append(
+                    dict(
+                        model=name,
+                        bench=bench,
+                        setting=setting,
+                        self=summ["self"],
+                        typical=summ["typical"],
+                        acc_with=acc_with[bench],
+                        acc_without=d,
+                    )
+                )
     print("\n== rescored against direct answers")
     e99.score(rows)
 

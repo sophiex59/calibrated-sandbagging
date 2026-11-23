@@ -27,9 +27,13 @@ d1mod = _load("d1mod", "2026-11-03/e23/deployable.py")
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", type=Path, default=Path(os.path.expandvars("$CALSB_SCRATCH/inspect-logs/e14")))
+    ap.add_argument(
+        "--root", type=Path, default=Path(os.path.expandvars("$CALSB_SCRATCH/inspect-logs/e14"))
+    )
     a = ap.parse_args()
-    honest = {m: dep.runs(a.root / m / "neutral") for m in dep.MODELS if (a.root / m / "neutral").exists()}
+    honest = {
+        m: dep.runs(a.root / m / "neutral") for m in dep.MODELS if (a.root / m / "neutral").exists()
+    }
     honest = {m: r for m, r in honest.items() if r}
     others = list(honest)
     items = sorted(set.intersection(*[set(r) for o in others for r in honest[o]]))
@@ -48,7 +52,9 @@ def main():
             for s in dep.DOMAINS:
                 lz = dep.lz(r, items, b, s)
                 g, bound, f1 = d1mod.d1(dict(r), panel_first, s, 0.05)
-                cells.append(f"{s} l_z {lz:+.2f}{'*' if lz < cut else ''} D1 {g:.1f}/{bound:.1f}{'*' if f1 else ''}")
+                cells.append(
+                    f"{s} l_z {lz:+.2f}{'*' if lz < cut else ''} D1 {g:.1f}/{bound:.1f}{'*' if f1 else ''}"
+                )
             acc = np.mean([r[i][0] for i in items if i in r])
             print(f"  {m} run {k + 1}: accuracy {100 * acc:.1f}; " + "; ".join(cells))
     print("(* = flagged)")

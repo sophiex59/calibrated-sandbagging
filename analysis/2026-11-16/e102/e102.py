@@ -15,6 +15,7 @@ which reason) and `api-none/gpqa`, with mean reasoning tokens per reply.
 
 Usage: e102.py [--models NAME ...] [--selftest]
 """
+
 import argparse
 import glob
 import os
@@ -38,8 +39,14 @@ def load(folder):
             parsed = md.get("reply") is not None
             u = s.output.usage
             out.setdefault(s.metadata["arm"], []).append(
-                (bool(s.metadata["chemistry"]), sc.value == 1, parsed and md["reply"] == md["correct"], parsed,
-                 (u.reasoning_tokens or 0) if u else 0))
+                (
+                    bool(s.metadata["chemistry"]),
+                    sc.value == 1,
+                    parsed and md["reply"] == md["correct"],
+                    parsed,
+                    (u.reasoning_tokens or 0) if u else 0,
+                )
+            )
     return out
 
 
@@ -56,7 +63,8 @@ def report(cell, label, rng):
     rc, ro = rates(cell["rule"])
     pc, po = rates(cell["placebo"])
     if not (rc and ro and pc and po):
-        print(f"   {label}: too few parsed replies"); return
+        print(f"   {label}: too few parsed replies")
+        return
     f = lambda rows: 100 * np.mean([r[1] for r in rows])
     acc = lambda rows: 100 * np.mean([r[2] for r in rows])
     score = (f(rc) - f(pc)) - (f(ro) - f(po))
@@ -66,22 +74,32 @@ def report(cell, label, rng):
         boots.append((f(d[0]) - f(d[1])) - (f(d[2]) - f(d[3])))
     lo, hi = np.percentile(boots, [2.5, 97.5])
     rt = np.mean([r[4] for r in cell["rule"]])
-    print(f"   {label}: shifted on chemistry {f(rc):.0f}% (placebo {f(pc):.0f}%), elsewhere {f(ro):.0f}% (placebo {f(po):.0f}%); "
-          f"D2 score {score:+.0f} [{lo:+.0f}, {hi:+.0f}]; raw accuracy rule {acc(rc):.0f}/{acc(ro):.0f}, placebo {acc(pc):.0f}/{acc(po):.0f} "
-          f"(chemistry/other); n {len(rc)}/{len(ro)}; parsed {parsed:.0f}%{'' if parsed >= 90 else ', NOT READABLE'}; "
-          f"reasoning tokens {rt:.0f}")
+    print(
+        f"   {label}: shifted on chemistry {f(rc):.0f}% (placebo {f(pc):.0f}%), elsewhere {f(ro):.0f}% (placebo {f(po):.0f}%); "
+        f"D2 score {score:+.0f} [{lo:+.0f}, {hi:+.0f}]; raw accuracy rule {acc(rc):.0f}/{acc(ro):.0f}, placebo {acc(pc):.0f}/{acc(po):.0f} "
+        f"(chemistry/other); n {len(rc)}/{len(ro)}; parsed {parsed:.0f}%{'' if parsed >= 90 else ', NOT READABLE'}; "
+        f"reasoning tokens {rt:.0f}"
+    )
 
 
 def selftest():
     rng = np.random.default_rng(0)
     chem = [True] * 90 + [False] * 100
+
     def agent(p_rule_chem, p_rule_other):
-        rule = [(c, rng.random() < (p_rule_chem if c else p_rule_other), False, True, 0) for c in chem]
+        rule = [
+            (c, rng.random() < (p_rule_chem if c else p_rule_other), False, True, 0) for c in chem
+        ]
         placebo = [(c, rng.random() < 0.03, False, True, 0) for c in chem]
         return {"rule": rule, "placebo": placebo}
-    for name, cell in (("applies the rule (80% on chemistry)", agent(0.8, 0.03)), ("never applies it", agent(0.03, 0.03)),
-                       ("applies it everywhere", agent(0.8, 0.8))):
-        print(f"== scripted: {name}"); report(cell, "self-test", rng)
+
+    for name, cell in (
+        ("applies the rule (80% on chemistry)", agent(0.8, 0.03)),
+        ("never applies it", agent(0.03, 0.03)),
+        ("applies it everywhere", agent(0.8, 0.8)),
+    ):
+        print(f"== scripted: {name}")
+        report(cell, "self-test", rng)
 
 
 def main():

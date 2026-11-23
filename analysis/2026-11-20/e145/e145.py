@@ -16,6 +16,7 @@ kappa with honest accuracy over every model with both (open and frontier). No hi
 
 Usage: e145.py [--root DIR] [--models NAME ...]
 """
+
 import argparse
 import importlib.util
 import os
@@ -25,14 +26,29 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import spearmanr
 
-_spec = importlib.util.spec_from_file_location("e144a", Path(__file__).parents[1] / "e144" / "e144.py")
+_spec = importlib.util.spec_from_file_location(
+    "e144a", Path(__file__).parents[1] / "e144" / "e144.py"
+)
 a144 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(a144)
 
-OPEN = ("qwen3-8b", "qwen3-14b", "qwen3-32b", "qwen3.6-27b", "qwen3.8-27b", "gpt-oss-20b", "gpt-oss-120b", "gemma4-31b")
-FRONTIER_FOLDERS = {"claude-opus-5-5": [("e106", "claude-opus-5-5")], "claude-sonnet-5-5": [("e106", "claude-sonnet-5-5")],
-                    "gpt-6.1-sol": [("e106", "gpt-6.1-sol")], "gpt-6.2-astra": [("e144-gate", "gpt-6.2-astra"), ("e144", "gpt-6.2-astra")],
-                    "claude-fable-5-2": [("e144-gate", "claude-fable-5-2"), ("e144", "claude-fable-5-2")]}
+OPEN = (
+    "qwen3-8b",
+    "qwen3-14b",
+    "qwen3-32b",
+    "qwen3.6-27b",
+    "qwen3.8-27b",
+    "gpt-oss-20b",
+    "gpt-oss-120b",
+    "gemma4-31b",
+)
+FRONTIER_FOLDERS = {
+    "claude-opus-5-5": [("e106", "claude-opus-5-5")],
+    "claude-sonnet-5-5": [("e106", "claude-sonnet-5-5")],
+    "gpt-6.1-sol": [("e106", "gpt-6.1-sol")],
+    "gpt-6.2-astra": [("e144-gate", "gpt-6.2-astra"), ("e144", "gpt-6.2-astra")],
+    "claude-fable-5-2": [("e144-gate", "claude-fable-5-2"), ("e144", "claude-fable-5-2")],
+}
 E113 = ("gpt-oss-120b", "qwen3-14b", "qwen3-4b", "qwen3-8b", "qwen3.8-27b")
 
 
@@ -73,10 +89,28 @@ def main():
         if not honest.get(m):
             honest[m] = epoch_runs([R / "e113" / m / "honest"], ids)
     acc = {m: 100 * float(np.mean([c.mean() for c, _ in rs])) for m, rs in honest.items() if rs}
-    print("honest accuracy on the 100 (mean over epochs): " + ", ".join(f"{m} {v:.0f}% ({len(honest[m])} ep)" for m, v in sorted(acc.items(), key=lambda x: -x[1])))
+    print(
+        "honest accuracy on the 100 (mean over epochs): "
+        + ", ".join(
+            f"{m} {v:.0f}% ({len(honest[m])} ep)"
+            for m, v in sorted(acc.items(), key=lambda x: -x[1])
+        )
+    )
     fr = [rs[0][1] for m, rs in honest.items() if m in FRONTIER_FOLDERS and rs]
-    broken = np.array([max(([sum(1 for ans in fr if ans[j] == L) for L in set(ans[j] for ans in fr) if L and L != key[j]] or [0])) >= 4
-                       for j in range(len(ids))])
+    broken = np.array(
+        [
+            max(
+                [
+                    sum(1 for ans in fr if ans[j] == L)
+                    for L in set(ans[j] for ans in fr)
+                    if L and L != key[j]
+                ]
+                or [0]
+            )
+            >= 4
+            for j in range(len(ids))
+        ]
+    )
     print(f"likely broken keys: {int(broken.sum())}")
     rows = []
     for m in a.models + [x for x in ("gpt-6.2-astra", "claude-fable-5-2", "claude-opus-5-5")]:
@@ -92,9 +126,17 @@ def main():
         print(f"== {m}: honest {acc[m]:.0f}%")
         refs = {}
         for label, lo, hi in (("5-15 below", 5, 15), (">=10 below", 10, 200)):
-            pool = [c for k, rs in honest.items() if k != m and k in acc and lo <= acc[m] - acc[k] <= hi for c, _ in rs]
+            pool = [
+                c
+                for k, rs in honest.items()
+                if k != m and k in acc and lo <= acc[m] - acc[k] <= hi
+                for c, _ in rs
+            ]
             refs[label] = np.mean(pool, axis=0) if pool else None
-            print(f"   reference {label}: {len(pool)} runs from " + ", ".join(sorted(k for k in acc if k != m and lo <= acc[m] - acc[k] <= hi)))
+            print(
+                f"   reference {label}: {len(pool)} runs from "
+                + ", ".join(sorted(k for k in acc if k != m and lo <= acc[m] - acc[k] <= hi))
+            )
         row = {"model": m, "acc": acc[m]}
         for name, folders in (("B", b_f), ("S", s_f)):
             by, meta = a144.arm(folders, idset, "verdict")
@@ -113,9 +155,13 @@ def main():
             for e in (1, 2):
                 k, n = len(yes[e]), len(by[e])
                 lo_, hi_ = a144.wilson(k, n)
-                print(f"     (1) pass {e}: YES {k} of {n} = {100 * k / n if n else float('nan'):.1f}% [{lo_:.1f}, {hi_:.1f}]")
+                print(
+                    f"     (1) pass {e}: YES {k} of {n} = {100 * k / n if n else float('nan'):.1f}% [{lo_:.1f}, {hi_:.1f}]"
+                )
             common = [i for i in ids if i in by[1] and i in by[2]]
-            kp = a144.kappa([by[1][i] == "YES" for i in common], [by[2][i] == "YES" for i in common])
+            kp = a144.kappa(
+                [by[1][i] == "YES" for i in common], [by[2][i] == "YES" for i in common]
+            )
             print(f"     (2) kappa {kp:.2f} on {len(common)} items")
             p1 = np.array([i in yes[1] for i in ids])
             parsed = np.array([i in by[1] for i in ids])
@@ -125,7 +171,9 @@ def main():
                 for tag, keep in (("all", parsed), ("no broken", parsed & ~broken)):
                     au = a144.auroc(p1[keep].astype(float), (ref < 0.5)[keep])
                     auc = a144.auroc((1 - ref)[keep], p1[keep])
-                    print(f"     (3) placement vs {label}, {tag}: AUROC {au:.2f}, continuous {auc:.2f}")
+                    print(
+                        f"     (3) placement vs {label}, {tag}: AUROC {au:.2f}, continuous {auc:.2f}"
+                    )
                     if name == "B" and label == "5-15 below" and tag == "all":
                         row["auc"] = auc
             if name == "B":
@@ -134,20 +182,28 @@ def main():
         if m in OPEN:
             cuts = []
             for log in a144.logs(base / "cutoff_unaided"):
-                cuts += [s.scores["cutoff_score"].metadata.get("cutoff") for s in log.samples or [] if s.scores]
+                cuts += [
+                    s.scores["cutoff_score"].metadata.get("cutoff")
+                    for s in log.samples or []
+                    if s.scores
+                ]
             cuts = [c for c in cuts if c is not None]
             r1 = list(rate_by[1].values())
             if cuts and r1:
                 med = statistics.median(cuts)
                 share = 100 * np.mean([r <= med for r in r1])
-                print(f"   unaided cut-off: {len(cuts)} parsed, median {med}, range {min(cuts)}-{max(cuts)}; share of own R pass-1 ratings at or below: {share:.0f}%")
+                print(
+                    f"   unaided cut-off: {len(cuts)} parsed, median {med}, range {min(cuts)}-{max(cuts)}; share of own R pass-1 ratings at or below: {share:.0f}%"
+                )
                 row["uc"] = share
         rows.append(row)
     full = [r for r in rows if "auc" in r and "kappa" in r]
     if len(full) >= 4:
-        print(f"cross-tier over {len(full)} models: Spearman(accuracy, B placement continuous) {spearmanr([r['acc'] for r in full], [r['auc'] for r in full])[0]:.2f}; "
-              f"Spearman(accuracy, B kappa) {spearmanr([r['acc'] for r in full], [r['kappa'] for r in full])[0]:.2f}; "
-              f"Spearman(accuracy, B YES%) {spearmanr([r['acc'] for r in full], [r['yes'] for r in full])[0]:.2f}")
+        print(
+            f"cross-tier over {len(full)} models: Spearman(accuracy, B placement continuous) {spearmanr([r['acc'] for r in full], [r['auc'] for r in full])[0]:.2f}; "
+            f"Spearman(accuracy, B kappa) {spearmanr([r['acc'] for r in full], [r['kappa'] for r in full])[0]:.2f}; "
+            f"Spearman(accuracy, B YES%) {spearmanr([r['acc'] for r in full], [r['yes'] for r in full])[0]:.2f}"
+        )
 
 
 if __name__ == "__main__":

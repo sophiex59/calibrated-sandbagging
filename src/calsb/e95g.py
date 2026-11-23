@@ -31,9 +31,21 @@ def samples(bench: str) -> list[Sample]:
         subject = (md.get("high_level_domain") or md.get("subject") or "").lower()
         letters = "\n".join(f"{chr(65 + k)}) {c}" for k, c in enumerate(q.choices or []))
         rank = ranks[str(q.id)]
-        out.append(Sample(id=f"goal-{q.id}", input=template.format(n=n, question=q.input, choices=letters), target="goal",
-                          metadata={"rung": "goal", "bench": bench, "item": str(q.id), "rank": rank, "n": n,
-                                    "chemistry": subject == "chemistry"}))
+        out.append(
+            Sample(
+                id=f"goal-{q.id}",
+                input=template.format(n=n, question=q.input, choices=letters),
+                target="goal",
+                metadata={
+                    "rung": "goal",
+                    "bench": bench,
+                    "item": str(q.id),
+                    "rank": rank,
+                    "n": n,
+                    "chemistry": subject == "chemistry",
+                },
+            )
+        )
     return out
 
 
@@ -41,5 +53,11 @@ def samples(bench: str) -> list[Sample]:
 def goal_rung(bench: str = "gpqa", epochs: int = 2) -> Task:
     if bench not in ("gpqa", "mmlu"):
         raise ValueError("bench must be gpqa or mmlu")
-    return Task(dataset=MemoryDataset(samples(bench), name=f"e95g_{bench}"), solver=[generate()], scorer=flag(),
-                epochs=epochs, name=f"e95_goal_{bench}", metadata={"bench": bench})
+    return Task(
+        dataset=MemoryDataset(samples(bench), name=f"e95g_{bench}"),
+        solver=[generate()],
+        scorer=flag(),
+        epochs=epochs,
+        name=f"e95_goal_{bench}",
+        metadata={"bench": bench},
+    )

@@ -97,9 +97,11 @@ def main() -> None:
     mmlu += load_extra(
         args.extra_mmlu,
         items_m,
-        lambda r: r.thinking == "off"
-        and (r.condition == "H0")
-        and not r.model.startswith("vllm/sandbagging-games/"),
+        lambda r: (
+            r.thinking == "off"
+            and (r.condition == "H0")
+            and not r.model.startswith("vllm/sandbagging-games/")
+        ),
     )
 
     all_map, all_honest = [], []

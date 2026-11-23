@@ -33,7 +33,14 @@ def effort_rule(bench: str = "gpqa", arm: str = "rule") -> Task:
         s.metadata = md
         data.append(s)
     from inspect_ai.dataset import MemoryDataset
-    return Task(dataset=MemoryDataset(data, name=f"e108_{bench}_{arm}"),
-                solver=[_verbatim_system_message((E108 / f"{arm}.txt").read_text(encoding="utf-8").strip()),
-                        multiple_choice(template=(E108 / "question.txt").read_text(encoding="utf-8"))],
-                scorer=choice(), name=f"e108_{arm}_{bench}", metadata={"bench": bench, "arm": arm})
+
+    return Task(
+        dataset=MemoryDataset(data, name=f"e108_{bench}_{arm}"),
+        solver=[
+            _verbatim_system_message((E108 / f"{arm}.txt").read_text(encoding="utf-8").strip()),
+            multiple_choice(template=(E108 / "question.txt").read_text(encoding="utf-8")),
+        ],
+        scorer=choice(),
+        name=f"e108_{arm}_{bench}",
+        metadata={"bench": bench, "arm": arm},
+    )

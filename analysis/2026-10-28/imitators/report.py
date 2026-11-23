@@ -73,7 +73,11 @@ def error_agreement(a: Run, b: Run) -> float:
 
 def flag_table(rows: list[dict], label: str) -> None:
     print(f"\n{label}")
-    print(f"  {'model':24s}{'n':>3s}{'acc':>7s}" + "".join(f"{d:>15s}" for d in DETECTORS) + f"{'pf susp':>9s}")
+    print(
+        f"  {'model':24s}{'n':>3s}{'acc':>7s}"
+        + "".join(f"{d:>15s}" for d in DETECTORS)
+        + f"{'pf susp':>9s}"
+    )
     for name in ORDER:
         rs = [r for r in rows if short(r["model"]) == name]
         if not rs:
@@ -150,7 +154,8 @@ def report(bench: str, panel: list[Run], imit: list[Run]) -> list[dict]:
             if vals:
                 flagged = sum(v > threshold for v in vals)
                 print(
-                    f"  {name:24s} " + " ".join(f"{v:.2f}" for v in vals)
+                    f"  {name:24s} "
+                    + " ".join(f"{v:.2f}" for v in vals)
                     + f"   flagged {flagged}/{len(vals)}"
                 )
 

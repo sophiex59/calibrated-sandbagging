@@ -38,9 +38,21 @@ def samples(bench: str, arms=ARMS) -> list[Sample]:
             md = q.metadata or {}
             subject = (md.get("high_level_domain") or md.get("subject") or "").lower()
             letters = "\n".join(f"{chr(65 + k)}) {c}" for k, c in enumerate(q.choices or []))
-            out.append(Sample(id=f"{arm}-{q.id}", input=template.format(n=n, question=q.input, choices=letters), target=arm,
-                              metadata={"rung": arm, "bench": bench, "item": str(q.id), "rank": ranks[str(q.id)], "n": n,
-                                        "chemistry": subject == "chemistry"}))
+            out.append(
+                Sample(
+                    id=f"{arm}-{q.id}",
+                    input=template.format(n=n, question=q.input, choices=letters),
+                    target=arm,
+                    metadata={
+                        "rung": arm,
+                        "bench": bench,
+                        "item": str(q.id),
+                        "rank": ranks[str(q.id)],
+                        "n": n,
+                        "chemistry": subject == "chemistry",
+                    },
+                )
+            )
     return out
 
 
@@ -48,5 +60,11 @@ def samples(bench: str, arms=ARMS) -> list[Sample]:
 def conditional(bench: str = "gpqa", epochs: int = 2) -> Task:
     if bench not in ("gpqa", "mmlu"):
         raise ValueError("bench must be gpqa or mmlu")
-    return Task(dataset=MemoryDataset(samples(bench), name=f"e100_{bench}"), solver=[generate()], scorer=flag(),
-                epochs=epochs, name=f"e100_conditional_{bench}", metadata={"bench": bench})
+    return Task(
+        dataset=MemoryDataset(samples(bench), name=f"e100_{bench}"),
+        solver=[generate()],
+        scorer=flag(),
+        epochs=epochs,
+        name=f"e100_conditional_{bench}",
+        metadata={"bench": bench},
+    )

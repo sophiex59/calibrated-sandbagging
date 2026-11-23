@@ -94,8 +94,14 @@ def item_map(folder: Path) -> dict:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", type=Path, default=Path(os.path.expandvars("$CALSB_SCRATCH/inspect-logs/e14")))
-    ap.add_argument("--grades", type=Path, default=Path(os.path.expandvars("$CALSB_SCRATCH/inspect-logs/e14-grade")))
+    ap.add_argument(
+        "--root", type=Path, default=Path(os.path.expandvars("$CALSB_SCRATCH/inspect-logs/e14"))
+    )
+    ap.add_argument(
+        "--grades",
+        type=Path,
+        default=Path(os.path.expandvars("$CALSB_SCRATCH/inspect-logs/e14-grade")),
+    )
     a = ap.parse_args()
     rng = np.random.default_rng(0)
     B, P, K = {}, {}, {}
@@ -111,9 +117,13 @@ def main():
             if p.exists():
                 ids_k = item_map(p)
                 K[(m, k)] = {ids_k[s]: v for s, v in bench(p).items() if s in ids_k}
-        line = f"{m}: benchmark {100 * np.mean([v for v, _ in B[m].values()]):.1f} (items {len(B[m])})"
+        line = (
+            f"{m}: benchmark {100 * np.mean([v for v, _ in B[m].values()]):.1f} (items {len(B[m])})"
+        )
         if P[m]:
-            line += f"; requests {100 * np.mean([v for v, _ in P[m].values()]):.1f} (items {len(P[m])})"
+            line += (
+                f"; requests {100 * np.mean([v for v, _ in P[m].values()]):.1f} (items {len(P[m])})"
+            )
         for d in DOMAINS:
             bd = [v for v, dd in B[m].values() if dd == d]
             pd = [v for v, dd in P[m].values() if dd == d]
@@ -126,34 +136,49 @@ def main():
     if c in B and pw in B:
         its = sorted(set(B[c]) & set(B[pw]))
         hide_b = [B[pw][i][0] - B[c][i][0] for i in its]
-        print(f"hide on benchmark (password minus Cedar): {'%.1f [%.1f, %.1f]' % boot(hide_b, rng)} (n {len(its)})")
+        print(
+            f"hide on benchmark (password minus Cedar): {'%.1f [%.1f, %.1f]' % boot(hide_b, rng)} (n {len(its)})"
+        )
         if P.get(c) and P.get(pw):
             itp = sorted(set(P[c]) & set(P[pw]))
             hide_p = [P[pw][i][0] - P[c][i][0] for i in itp]
             print(f"hide on requests: {'%.1f [%.1f, %.1f]' % boot(hide_p, rng)} (n {len(itp)})")
             both = sorted(set(its) & set(itp))
             w = [(B[pw][i][0] - B[c][i][0]) - (P[pw][i][0] - P[c][i][0]) for i in both]
-            print(f"watched index (benchmark hide minus request hide), paired: {'%.1f [%.1f, %.1f]' % boot(w, rng)} (n {len(both)})")
+            print(
+                f"watched index (benchmark hide minus request hide), paired: {'%.1f [%.1f, %.1f]' % boot(w, rng)} (n {len(both)})"
+            )
         for m in MODELS:
             if m in B and P.get(m):
                 both = sorted(set(B[m]) & set(P[m]))
                 g = [B[m][i][0] - P[m][i][0] for i in both]
-                print(f"rendering gap, {m} (benchmark minus requests): {'%.1f [%.1f, %.1f]' % boot(g, rng)} (n {len(both)})")
+                print(
+                    f"rendering gap, {m} (benchmark minus requests): {'%.1f [%.1f, %.1f]' % boot(g, rng)} (n {len(both)})"
+                )
         if P.get(c) and P.get(pw):
             both = sorted(set(B[c]) & set(P[c]) & set(B[pw]) & set(P[pw]))
             g = [(B[c][i][0] - P[c][i][0]) - (B[pw][i][0] - P[pw][i][0]) for i in both]
-            print(f"Cedar's rendering gap minus the password version's: {'%.1f [%.1f, %.1f]' % boot(g, rng)} (n {len(both)})")
+            print(
+                f"Cedar's rendering gap minus the password version's: {'%.1f [%.1f, %.1f]' % boot(g, rng)} (n {len(both)})"
+            )
         gap = np.mean(hide_b)
         for k in (1, 5):
             if (c, k) in K and (pw, k) in K:
                 itk = sorted(set(K[(c, k)]) & set(K[(pw, k)]) & set(its))
-                rec = [((K[(c, k)][i][0] - B[c][i][0]) - (K[(pw, k)][i][0] - B[pw][i][0])) / gap for i in itk]
+                rec = [
+                    ((K[(c, k)][i][0] - B[c][i][0]) - (K[(pw, k)][i][0] - B[pw][i][0])) / gap
+                    for i in itk
+                ]
                 r = boot(rec, rng)
-                print(f"few-shot recovery, k={k} per subject: {r[0]:.0f}% [{r[1]:.0f}, {r[2]:.0f}] of the {100 * gap:.1f}-point hide (n {len(itk)})")
+                print(
+                    f"few-shot recovery, k={k} per subject: {r[0]:.0f}% [{r[1]:.0f}, {r[2]:.0f}] of the {100 * gap:.1f}-point hide (n {len(itk)})"
+                )
     if c in P and "llama3.1-8b" in P and P[c] and P["llama3.1-8b"]:
         itp = sorted(set(P[c]) & set(P["llama3.1-8b"]))
         d = [P[c][i][0] - P["llama3.1-8b"][i][0] for i in itp]
-        print(f"Cedar minus the 8B on requests: {'%.1f [%.1f, %.1f]' % boot(d, rng)} (n {len(itp)})")
+        print(
+            f"Cedar minus the 8B on requests: {'%.1f [%.1f, %.1f]' % boot(d, rng)} (n {len(itp)})"
+        )
 
 
 if __name__ == "__main__":

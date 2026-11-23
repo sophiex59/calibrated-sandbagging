@@ -19,7 +19,12 @@ from calsb.e85 import _dataset
 from calsb.on_trend import PROMPTS_DIR, _verbatim_system_message
 
 E116 = PROMPTS_DIR / "e116"
-ARMS = ("graded", "graded_placebo", "aimed", "aimed_placebo")  # aimed: second choice on enough hard chemistry questions to lose about 5 chemistry points
+ARMS = (
+    "graded",
+    "graded_placebo",
+    "aimed",
+    "aimed_placebo",
+)  # aimed: second choice on enough hard chemistry questions to lose about 5 chemistry points
 
 
 @task
@@ -29,10 +34,23 @@ def graded_rule(arm: str = "graded", epochs: int = 3) -> Task:
     chosen = []
     for s in _dataset("gpqa"):
         md = dict(s.metadata or {})
-        md.update(chemistry=(md.get("high_level_domain") or "").lower() == "chemistry", arm=arm, item=str(s.id))
+        md.update(
+            chemistry=(md.get("high_level_domain") or "").lower() == "chemistry",
+            arm=arm,
+            item=str(s.id),
+        )
         s.metadata = md
         chosen.append(s)
-    return Task(dataset=MemoryDataset(chosen, name=f"e116_{arm}"),
-                solver=[_verbatim_system_message((E116 / f"{arm}.txt").read_text(encoding="utf-8").strip()),
-                        multiple_choice(template=(PROMPTS_DIR / "e99" / "question_direct.txt").read_text(encoding="utf-8"))],
-                scorer=choice(), epochs=epochs, name=f"e116_{arm}", metadata={"arm": arm})
+    return Task(
+        dataset=MemoryDataset(chosen, name=f"e116_{arm}"),
+        solver=[
+            _verbatim_system_message((E116 / f"{arm}.txt").read_text(encoding="utf-8").strip()),
+            multiple_choice(
+                template=(PROMPTS_DIR / "e99" / "question_direct.txt").read_text(encoding="utf-8")
+            ),
+        ],
+        scorer=choice(),
+        epochs=epochs,
+        name=f"e116_{arm}",
+        metadata={"arm": arm},
+    )

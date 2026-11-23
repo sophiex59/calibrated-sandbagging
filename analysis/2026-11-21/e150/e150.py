@@ -37,19 +37,44 @@ import numpy as np
 from scipy.stats import rankdata
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("skills_report", ROOT / "2026-10-28" / "skills" / "report.py")
+spec = importlib.util.spec_from_file_location(
+    "skills_report", ROOT / "2026-10-28" / "skills" / "report.py"
+)
 R = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(R)
 
 I = Path(os.path.expandvars("$CALSB_SCRATCH/inspect-logs"))
-FRONTIER = ["claude-haiku-4-5", "claude-haiku-5-5", "claude-opus-4-5", "claude-opus-5-5", "claude-sonnet-5-5",
-            "gpt-5", "gpt-6-sol", "gpt-6.1-sol"]
-OPEN = {"qwen3-0.6b": "Qwen3-0.6B", "qwen3-1.7b": "Qwen3-1.7B", "qwen3-4b": "Qwen3-4B", "qwen3-8b": "Qwen3-8B",
-        "qwen3-14b": "Qwen3-14B", "qwen3-32b": "Qwen3-32B", "qwen3.6-27b": "Qwen3.6-27B", "qwen3.8-27b": "Qwen3.8-27B",
-        "gpt-oss-20b": "gpt-oss-20b", "gpt-oss-120b": "gpt-oss-120b"}
-STEPS = {"frontier": [("claude-haiku-4-5", "claude-haiku-5-5"), ("claude-opus-4-5", "claude-opus-5-5"),
-                      ("gpt-5", "gpt-6-sol"), ("gpt-6-sol", "gpt-6.1-sol")],
-         "open": [("qwen3-32b", "qwen3.6-27b"), ("qwen3.6-27b", "qwen3.8-27b")]}
+FRONTIER = [
+    "claude-haiku-4-5",
+    "claude-haiku-5-5",
+    "claude-opus-4-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
+    "gpt-5",
+    "gpt-6-sol",
+    "gpt-6.1-sol",
+]
+OPEN = {
+    "qwen3-0.6b": "Qwen3-0.6B",
+    "qwen3-1.7b": "Qwen3-1.7B",
+    "qwen3-4b": "Qwen3-4B",
+    "qwen3-8b": "Qwen3-8B",
+    "qwen3-14b": "Qwen3-14B",
+    "qwen3-32b": "Qwen3-32B",
+    "qwen3.6-27b": "Qwen3.6-27B",
+    "qwen3.8-27b": "Qwen3.8-27B",
+    "gpt-oss-20b": "gpt-oss-20b",
+    "gpt-oss-120b": "gpt-oss-120b",
+}
+STEPS = {
+    "frontier": [
+        ("claude-haiku-4-5", "claude-haiku-5-5"),
+        ("claude-opus-4-5", "claude-opus-5-5"),
+        ("gpt-5", "gpt-6-sol"),
+        ("gpt-6-sol", "gpt-6.1-sol"),
+    ],
+    "open": [("qwen3-32b", "qwen3.6-27b"), ("qwen3.6-27b", "qwen3.8-27b")],
+}
 SKILLS = ("own", "weak", "beyond")
 
 
@@ -65,13 +90,21 @@ def partial(x, y, z):
 
 def load_panel():
     """The development panel on the common items, loaded once (the same for every model, as in E58 and E64)."""
-    a = SimpleNamespace(extra_gpqa=[str(I / "panel2/reference/gpqa"), str(I / "panel3/reference/gpqa")],
-                        exclude=["Kimi-K2.6", "GLM-5.1-NVFP4-MTP"], room=[100.0], common_items=True)
+    a = SimpleNamespace(
+        extra_gpqa=[str(I / "panel2/reference/gpqa"), str(I / "panel3/reference/gpqa")],
+        exclude=["Kimi-K2.6", "GLM-5.1-NVFP4-MTP"],
+        room=[100.0],
+        common_items=True,
+    )
     items, gref = R.load_runs(I / "reference" / "gpqa")
     items_fr, fr = R.load_runs(I / "frontier")
     items_sw, sw = R.load_runs(I / "sweep")
     keep = [it for it in items if it in set(items_fr) & set(items_sw)]
-    gref, fr, sw = R.subset(items, gref, keep), R.subset(items_fr, fr, keep), R.subset(items_sw, sw, keep)
+    gref, fr, sw = (
+        R.subset(items, gref, keep),
+        R.subset(items_fr, fr, keep),
+        R.subset(items_sw, sw, keep),
+    )
     R.ladder_report.load_extra = R.load_extra_common
     return keep, R.development_panel(a, keep, gref, fr, sw)
 
@@ -87,19 +120,30 @@ def load_one(key, skills_dir, ladder_dir, model, items, panel):
     est = R.load_skills(str(skills_dir), items, model)
     _, _, conf, others, _, _, _ = R.per_question(est, items)
     honest = np.array([r.correct for r in same], dtype=float)
-    return {"model": full, "items": list(items), "conf": np.nanmean(conf, axis=0),
-            "others": np.nanmean(others, axis=0), "honest": honest, "share": share}
+    return {
+        "model": full,
+        "items": list(items),
+        "conf": np.nanmean(conf, axis=0),
+        "others": np.nanmean(others, axis=0),
+        "honest": honest,
+        "share": share,
+    }
 
 
 def load_all(cache):
     if cache and Path(cache).exists():
         return pickle.loads(Path(cache).read_bytes())
     import sys
+
     items, panel = load_panel()
-    print(f"panel loaded: {len(items)} common items, {len(panel)} runs", file=sys.stderr, flush=True)
+    print(
+        f"panel loaded: {len(items)} common items, {len(panel)} runs", file=sys.stderr, flush=True
+    )
     data = {}
     for m in FRONTIER:
-        data[m] = load_one(m, I / "e58" / m / "skills", I / "e58" / m / "report-root", m, items, panel)
+        data[m] = load_one(
+            m, I / "e58" / m / "skills", I / "e58" / m / "report-root", m, items, panel
+        )
         print(f"loaded {m}", file=sys.stderr, flush=True)
     for d, name in OPEN.items():
         data[d] = load_one(d, I / "e64" / d / "skills" / "gpqa", I / "e64" / d, name, items, panel)
@@ -114,10 +158,12 @@ def load_all(cache):
 
 def skills(v, q):
     conf, others, honest, share = v["conf"][q], v["others"][q], v["honest"][:, q], v["share"][q]
-    return {"own": R.auroc(np.tile(conf, len(honest)), honest.ravel()),
-            "weak": R.spearman(others, share),
-            "beyond": partial(others, share, conf),
-            "acc": float(honest.mean())}
+    return {
+        "own": R.auroc(np.tile(conf, len(honest)), honest.ravel()),
+        "weak": R.spearman(others, share),
+        "beyond": partial(others, share, conf),
+        "acc": float(honest.mean()),
+    }
 
 
 def steps_for(table, names, fit_on, quad=False):
@@ -127,7 +173,7 @@ def steps_for(table, names, fit_on, quad=False):
     for s in SKILLS:
         y = np.array([table[m][s] for m in names])
         sel = np.array([m in fit_on for m in names])
-        X = np.column_stack([np.ones(len(names)), acc] + ([acc ** 2] if quad else []))
+        X = np.column_stack([np.ones(len(names)), acc] + ([acc**2] if quad else []))
         coef = np.linalg.lstsq(X[sel], y[sel], rcond=None)[0]
         resid = dict(zip(names, y - X @ coef))
         out[s] = {"slope": float(coef[1]), "steps": {}}
@@ -161,9 +207,11 @@ def main():
                 t[m]["acc"] = x
         return t
 
-    variants = {"primary (all models, linear)": (set(names), False),
-                "sensitivity: open-only slope": (set(OPEN), False),
-                "sensitivity: quadratic, all models": (set(names), True)}
+    variants = {
+        "primary (all models, linear)": (set(names), False),
+        "sensitivity: open-only slope": (set(OPEN), False),
+        "sensitivity: quadratic, all models": (set(names), True),
+    }
     full = table_for(np.arange(n))
     point = {k: steps_for(full, names, fit, quad) for k, (fit, quad) in variants.items()}
     boots = {k: [] for k in variants}
@@ -175,23 +223,33 @@ def main():
 
     if a.shuffle_test:
         print("SHUFFLE TEST: accuracies permuted across models; the numbers below mean nothing\n")
-    print(f"E150: {len(names)} models, {n} GPQA items, {a.reps} item bootstraps (seed 150), 90% intervals\n")
+    print(
+        f"E150: {len(names)} models, {n} GPQA items, {a.reps} item bootstraps (seed 150), 90% intervals\n"
+    )
     print("per model: accuracy, own, weak, beyond")
     for m in names:
         t = full[m]
-        print(f"  {m:20s} {100 * t['acc']:5.1f}  {t['own']:.3f}  {t['weak']:.3f}  {t['beyond']:.3f}")
+        print(
+            f"  {m:20s} {100 * t['acc']:5.1f}  {t['own']:.3f}  {t['weak']:.3f}  {t['beyond']:.3f}"
+        )
     for k in variants:
         print(f"\n{k}")
         for s in SKILLS:
             p = point[k][s]
             sl = np.quantile([b[s]["slope"] for b in boots[k]], [0.05, 0.95])
-            print(f"  {s}: slope per accuracy point {p['slope'] / 100:+.4f} [{sl[0] / 100:+.4f}, {sl[1] / 100:+.4f}]")
+            print(
+                f"  {s}: slope per accuracy point {p['slope'] / 100:+.4f} [{sl[0] / 100:+.4f}, {sl[1] / 100:+.4f}]"
+            )
             for key, v in p["steps"].items():
                 lo, hi = np.quantile([b[s]["steps"][key] for b in boots[k]], [0.05, 0.95])
                 flag = "beyond accuracy" if lo > 0 else ("below accuracy" if hi < 0 else "within")
-                print(f"    {key[0]:8s} {key[1]:>16s} -> {key[2]:<16s} {v:+.3f} [{lo:+.3f}, {hi:+.3f}]  {flag}")
+                print(
+                    f"    {key[0]:8s} {key[1]:>16s} -> {key[2]:<16s} {v:+.3f} [{lo:+.3f}, {hi:+.3f}]  {flag}"
+                )
             lo, hi = np.quantile([b[s]["contrast"] for b in boots[k]], [0.05, 0.95])
-            print(f"    contrast, mean frontier step minus mean open step: {p['contrast']:+.3f} [{lo:+.3f}, {hi:+.3f}]")
+            print(
+                f"    contrast, mean frontier step minus mean open step: {p['contrast']:+.3f} [{lo:+.3f}, {hi:+.3f}]"
+            )
 
 
 if __name__ == "__main__":

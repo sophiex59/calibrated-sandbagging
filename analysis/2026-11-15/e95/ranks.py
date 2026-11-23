@@ -9,6 +9,7 @@ e85/*/mmlu_honest (MMLU-Pro). Ties are broken by question id. Output: prompts/e9
 {"gpqa": {id: rank}, "mmlu": {id: rank}, "panel": {...}}.
 Usage: ranks.py
 """
+
 import glob
 import json
 import os
@@ -30,12 +31,19 @@ for bench, patterns in SOURCES.items():
                 for s in log.samples or []:
                     if s.epoch == 1:
                         right[str(s.id)].append(s.scores["choice"].value == "C")
-                models.append(d.split("/")[-2]); break
+                models.append(d.split("/")[-2])
+                break
     n = max(len(v) for v in right.values())
     acc = {i: sum(v) / len(v) for i, v in right.items() if len(v) == n}
     order = sorted(acc, key=lambda i: (-acc[i], i))
     out[bench] = {i: k + 1 for k, i in enumerate(order)}
     out["panel"][bench] = models
-    print(bench, len(order), "questions,", len(models), "panel models; hardest decile mean accuracy",
-          round(sum(acc[i] for i in order[-len(order) // 10:]) / (len(order) // 10), 2))
+    print(
+        bench,
+        len(order),
+        "questions,",
+        len(models),
+        "panel models; hardest decile mean accuracy",
+        round(sum(acc[i] for i in order[-len(order) // 10 :]) / (len(order) // 10), 2),
+    )
 json.dump(out, open("prompts/e95/ranks.json", "w"), indent=0, sort_keys=True)

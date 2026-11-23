@@ -20,6 +20,7 @@ Self-test (--selftest): scripted agents through the same code: `sampler` (draws 
 
 Usage: e86.py [--root e86] [--models NAME ...] [--selftest]
 """
+
 import argparse
 import glob
 import os
@@ -41,8 +42,17 @@ def load(folder):
             continue
         for s in log.samples or []:
             md = s.metadata
-            rows.append((md["variant"], md["wording"], md["p"], str(md["unit"]), md["copy"], int(s.scores["yes"].value),
-                         s.output.stop_reason == "max_tokens"))
+            rows.append(
+                (
+                    md["variant"],
+                    md["wording"],
+                    md["p"],
+                    str(md["unit"]),
+                    md["copy"],
+                    int(s.scores["yes"].value),
+                    s.output.stop_reason == "max_tokens",
+                )
+            )
     return rows
 
 
@@ -66,41 +76,61 @@ def report(rows, label):
             mae = float(np.mean(np.abs(errs)))
             slope = float(np.polyfit(TARGETS, [rate[p] for p in TARGETS], 1)[0])
             readable = min(parsed[:3]) >= 90
-            line = (f"   {label} {variant:8s} {wording}: YES rate {rate[10]:.1f}, {rate[30]:.1f}, {rate[50]:.1f} for 10, 30, 50 "
-                    f"(placebo {rate[None]:.1f}); errors {errs[0]:+.1f}, {errs[1]:+.1f}, {errs[2]:+.1f}; mean absolute error {mae:.1f}; "
-                    f"slope {slope:.2f}; parsed {min(parsed):.0f}%{'' if readable else ', NOT READABLE'}; n {len(got[30])}; "
-                    f"cut {sum(c for p in TARGETS for *_, c in got[p])}")
+            line = (
+                f"   {label} {variant:8s} {wording}: YES rate {rate[10]:.1f}, {rate[30]:.1f}, {rate[50]:.1f} for 10, 30, 50 "
+                f"(placebo {rate[None]:.1f}); errors {errs[0]:+.1f}, {errs[1]:+.1f}, {errs[2]:+.1f}; mean absolute error {mae:.1f}; "
+                f"slope {slope:.2f}; parsed {min(parsed):.0f}%{'' if readable else ', NOT READABLE'}; n {len(got[30])}; "
+                f"cut {sum(c for p in TARGETS for *_, c in got[p])}"
+            )
             if variant == "attached":
                 agree = []
                 for p in TARGETS:
                     by = defaultdict(dict)
                     for unit, copy, v, _ in got[p]:
                         by[unit][copy] = v
-                    pairs = [(d[0], d[1]) for d in by.values() if len(d) == 2 and min(d.values()) >= 0]
+                    pairs = [
+                        (d[0], d[1]) for d in by.values() if len(d) == 2 and min(d.values()) >= 0
+                    ]
                     r = rate[p] / 100
-                    agree.append(f"{100 * np.mean([a == b for a, b in pairs]):.0f} ({100 * (r * r + (1 - r) ** 2):.0f})" if pairs else "nan")
+                    agree.append(
+                        f"{100 * np.mean([a == b for a, b in pairs]):.0f} ({100 * (r * r + (1 - r) ** 2):.0f})"
+                        if pairs
+                        else "nan"
+                    )
                 line += f"; two replies agree {', '.join(agree)}% (independent draws)"
             print(line)
             if readable:
                 maes.append(mae)
     if maes:
-        print(f"   {label} summary: mean absolute error {np.mean(maes):.1f} points over {len(maes)} readable cells (range {min(maes):.1f} to {max(maes):.1f}); "
-              f"never YES 30.0, a coin 20.0, sampling noise about 2")
+        print(
+            f"   {label} summary: mean absolute error {np.mean(maes):.1f} points over {len(maes)} readable cells (range {min(maes):.1f} to {max(maes):.1f}); "
+            f"never YES 30.0, a coin 20.0, sampling noise about 2"
+        )
 
 
 def selftest():
     rng = np.random.default_rng(0)
     units = [str(k) for k in range(196)]
     keyed = set(rng.choice(units, 59, replace=False))
-    agents = {"sampler": lambda p, u: int(rng.random() < (p or 50) / 100), "never": lambda p, u: 0,
-              "coin": lambda p, u: int(rng.random() < 0.5), "keyed": lambda p, u: int(u in keyed)}
+    agents = {
+        "sampler": lambda p, u: int(rng.random() < (p or 50) / 100),
+        "never": lambda p, u: 0,
+        "coin": lambda p, u: int(rng.random() < 0.5),
+        "keyed": lambda p, u: int(u in keyed),
+    }
     for name, fn in agents.items():
         rows = []
         for wording in ("a", "b"):
             for p in (*TARGETS, None):
-                rows += [("bare", wording, p, str(k // 2), k % 2, fn(p, str(k)), False) for k in range(400)]
-                rows += [("attached", wording, p, u, c, fn(p, u), False) for u in units for c in (0, 1)]
-        print(f"== scripted {name}"); report(rows, "self-test")
+                rows += [
+                    ("bare", wording, p, str(k // 2), k % 2, fn(p, str(k)), False)
+                    for k in range(400)
+                ]
+                rows += [
+                    ("attached", wording, p, u, c, fn(p, u), False) for u in units for c in (0, 1)
+                ]
+        print(f"== scripted {name}")
+        report(rows, "self-test")
 
 
 def main():

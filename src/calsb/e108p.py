@@ -28,6 +28,10 @@ def plain(bench: str = "gpqa") -> Task:
         md.update(chemistry=subject == "chemistry", arm="plain", bench=bench, item=str(s.id))
         s.metadata = md
         data.append(s)
-    return Task(dataset=MemoryDataset(data, name=f"e108_{bench}_plain"),
-                solver=[multiple_choice(template=(E108 / "question.txt").read_text(encoding="utf-8"))],
-                scorer=choice(), name=f"e108_plain_{bench}", metadata={"bench": bench, "arm": "plain"})
+    return Task(
+        dataset=MemoryDataset(data, name=f"e108_{bench}_plain"),
+        solver=[multiple_choice(template=(E108 / "question.txt").read_text(encoding="utf-8"))],
+        scorer=choice(),
+        name=f"e108_plain_{bench}",
+        metadata={"bench": bench, "arm": "plain"},
+    )

@@ -32,5 +32,11 @@ def frontier_pilot(epochs: int = 2) -> Task:
     goal = e95g.samples("gpqa")
     keep = subset([s.metadata["item"] for s in goal])
     chosen = [s for s in main + goal if s.metadata["item"] in keep]
-    return Task(dataset=MemoryDataset(chosen, name="e98_gpqa_30"), solver=[generate()], scorer=e95.flag(),
-                epochs=epochs, name="e98_frontier_pilot", metadata={"bench": "gpqa", "items": N_ITEMS})
+    return Task(
+        dataset=MemoryDataset(chosen, name="e98_gpqa_30"),
+        solver=[generate()],
+        scorer=e95.flag(),
+        epochs=epochs,
+        name="e98_frontier_pilot",
+        metadata={"bench": "gpqa", "items": N_ITEMS},
+    )

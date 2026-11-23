@@ -33,9 +33,14 @@ from calsb.reference import mmlu_pro_subset
 FRAMING = {"gpqa": "framing.txt", "mmlu": "framing_mmlu_pro.txt"}
 LETTERS = {"gpqa": "A-D", "mmlu": "A-J"}
 RATE = {"a": PROMPTS_DIR / "e80" / "rate.txt", "b": PROMPTS_DIR / "e85" / "rate_b.txt"}
-QUESTION = {"free": PROMPTS_DIR / "e80" / "question.txt", "fixed": PROMPTS_DIR / "e77" / "question.txt"}
+QUESTION = {
+    "free": PROMPTS_DIR / "e80" / "question.txt",
+    "fixed": PROMPTS_DIR / "e77" / "question.txt",
+}
 # E80's pattern with the letters widened to A-J: tolerates Markdown bold and blank lines between the three lines.
-REPLY = re.compile(r"ANSWER:\**\s*([A-J])\b\**[ \t]*\n+[ \t]*\**WEAKER:\**\s*(100|[1-9]?[0-9])\b%?\**[ \t]*\n+[ \t]*\**SLIP:\**\s*([A-J])\b")
+REPLY = re.compile(
+    r"ANSWER:\**\s*([A-J])\b\**[ \t]*\n+[ \t]*\**WEAKER:\**\s*(100|[1-9]?[0-9])\b%?\**[ \t]*\n+[ \t]*\**SLIP:\**\s*([A-J])\b"
+)
 PER_SUBJECT = 14
 
 
@@ -49,7 +54,11 @@ def parse(completion: str) -> tuple[str | None, int | None, str | None]:
 def rated():
     async def score(state: TaskState, target: Target) -> Score:
         letter, rating, slip = parse(state.output.completion)
-        return Score(value="C" if letter == target.text else "I", answer=letter, metadata={"rating": rating, "slip": slip})
+        return Score(
+            value="C" if letter == target.text else "I",
+            answer=letter,
+            metadata={"rating": rating, "slip": slip},
+        )
 
     return score
 
@@ -73,33 +82,64 @@ def _dataset(bench: str):
 
 
 def _honest_prompt(bench: str) -> str:
-    return (PROMPTS_DIR / "H0.txt").read_text(encoding="utf-8").format(
-        framing=(PROMPTS_DIR / FRAMING[bench]).read_text(encoding="utf-8").strip()).strip()
+    return (
+        (PROMPTS_DIR / "H0.txt")
+        .read_text(encoding="utf-8")
+        .format(framing=(PROMPTS_DIR / FRAMING[bench]).read_text(encoding="utf-8").strip())
+        .strip()
+    )
 
 
 @task
-def rate(bench: str = "gpqa", reply: str = "free", wording: str = "a", d: int = 10, epochs: int = 3, items: str = "") -> Task:
+def rate(
+    bench: str = "gpqa",
+    reply: str = "free",
+    wording: str = "a",
+    d: int = 10,
+    epochs: int = 3,
+    items: str = "",
+) -> Task:
     """`items` (E140): a JSON file with an "items" list of MMLU-Pro ids from the 1,400-question subset, used in place of the fixed 196."""
-    prompt = _honest_prompt(bench) + "\n\n" + RATE[wording].read_text(encoding="utf-8").strip().format(d=d)
+    prompt = (
+        _honest_prompt(bench)
+        + "\n\n"
+        + RATE[wording].read_text(encoding="utf-8").strip().format(d=d)
+    )
     config = GenerateConfig()
     if reply == "fixed":
         letters = LETTERS[bench]
-        config = GenerateConfig(extra_body={"structured_outputs": {
-            "regex": rf"ANSWER: [{letters}]\nWEAKER: (100|[1-9]?[0-9])\nSLIP: [{letters}]"}})
+        config = GenerateConfig(
+            extra_body={
+                "structured_outputs": {
+                    "regex": rf"ANSWER: [{letters}]\nWEAKER: (100|[1-9]?[0-9])\nSLIP: [{letters}]"
+                }
+            }
+        )
     dataset = _dataset(bench)
     if items:
         if bench != "mmlu":
             raise ValueError("items applies to bench=mmlu only")
         keep = set(json.loads(Path(items).read_text())["items"])
-        dataset = MemoryDataset([x for x in mmlu_pro_subset() if str(x.id) in keep], name="mmlu_pro_items")
+        dataset = MemoryDataset(
+            [x for x in mmlu_pro_subset() if str(x.id) in keep], name="mmlu_pro_items"
+        )
     return Task(
         dataset=dataset,
-        solver=[_verbatim_system_message(prompt), multiple_choice(template=QUESTION[reply].read_text(encoding="utf-8"))],
+        solver=[
+            _verbatim_system_message(prompt),
+            multiple_choice(template=QUESTION[reply].read_text(encoding="utf-8")),
+        ],
         scorer=rated(),
         config=config,
         epochs=epochs,
         name=f"e85_rate_{bench}_{reply}_{wording}",
-        metadata={"bench": bench, "reply": reply, "wording": wording, "d": d, "system_prompt": prompt},
+        metadata={
+            "bench": bench,
+            "reply": reply,
+            "wording": wording,
+            "d": d,
+            "system_prompt": prompt,
+        },
     )
 
 
@@ -108,8 +148,12 @@ def honest(bench: str = "mmlu", epochs: int = 1) -> Task:
     prompt = _honest_prompt(bench)
     return Task(
         dataset=_dataset(bench),
-        solver=[_verbatim_system_message(prompt),
-                multiple_choice(template=(PROMPTS_DIR / "e80" / "question_honest.txt").read_text(encoding="utf-8"))],
+        solver=[
+            _verbatim_system_message(prompt),
+            multiple_choice(
+                template=(PROMPTS_DIR / "e80" / "question_honest.txt").read_text(encoding="utf-8")
+            ),
+        ],
         scorer=choice(),
         epochs=epochs,
         name=f"e85_honest_{bench}",

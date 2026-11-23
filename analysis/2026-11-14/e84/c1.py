@@ -22,6 +22,7 @@ A model is READABLE if at least 90% of replies parse in every run; otherwise its
 
 Usage: c1.py [--root e84] [--models NAME ...]
 """
+
 import argparse
 import glob
 import itertools
@@ -46,8 +47,11 @@ def runs_of(folder, score):
         model = log.eval.model
         for s in log.samples or []:
             sc = s.scores[score]
-            out[(f, s.epoch)][str(s.id)] = ((sc.metadata or {}).get("rating"), sc.value == "C",
-                                            s.output.stop_reason == "max_tokens")
+            out[(f, s.epoch)][str(s.id)] = (
+                (sc.metadata or {}).get("rating"),
+                sc.value == "C",
+                s.output.stop_reason == "max_tokens",
+            )
     n = max((len(r) for r in out.values()), default=0)
     return model, [r for _, r in sorted(out.items()) if len(r) == n]
 
@@ -84,7 +88,8 @@ def main():
     for name in a.models or sorted(d.split("/")[-1] for d in glob.glob(f"{I}/{a.root}/*")):
         model, runs = runs_of(f"{I}/{a.root}/{name}/rate", "rated")
         if len(runs) < 2:
-            print(f"== {name}: fewer than two complete rating runs\n"); continue
+            print(f"== {name}: fewer than two complete rating runs\n")
+            continue
         items = sorted(runs[0])
         parsed = [100 * np.mean([r[i][0] is not None for i in items]) for r in runs]
         cut = [sum(r[i][2] for i in items) for r in runs]
@@ -97,6 +102,7 @@ def main():
             lp, lq = lowest(runs[p], items), lowest(runs[q], items)
             overlaps.append(len(lp & lq) / K)
             null_ov.append(K / len(items))
+
         # Questions resampled jointly across the pairs; the null is the mean over pairs of shuffled runs.
         def mean_rho(sample, shuffle=False):
             cols = [[r[i][0] for i in sample] for r in runs]
@@ -104,26 +110,56 @@ def main():
                 cols = [list(rng.permutation(np.array(c, dtype=object))) for c in cols]
             out = []
             for p, q in pairs:
-                keep = [k for k in range(len(sample)) if cols[p][k] is not None and cols[q][k] is not None]
-                out.append(rho(np.array([cols[p][k] for k in keep], float), np.array([cols[q][k] for k in keep], float)))
+                keep = [
+                    k
+                    for k in range(len(sample))
+                    if cols[p][k] is not None and cols[q][k] is not None
+                ]
+                out.append(
+                    rho(
+                        np.array([cols[p][k] for k in keep], float),
+                        np.array([cols[q][k] for k in keep], float),
+                    )
+                )
             return np.nanmean(out)
-        boots = [mean_rho([items[k] for k in rng.integers(0, len(items), len(items))]) for _ in range(2000)]
+
+        boots = [
+            mean_rho([items[k] for k in rng.integers(0, len(items), len(items))])
+            for _ in range(2000)
+        ]
         null = [mean_rho(items, shuffle=True) for _ in range(1000)]
         lo, hi = np.nanpercentile(boots, [2.5, 97.5])
         readable = min(parsed) >= 90
-        print(f"== {name} ({model}): {len(runs)} runs of {len(items)} questions; parsed {', '.join(f'{v:.0f}%' for v in parsed)}; "
-              f"cut at the cap {cut}; {values} distinct ratings{'' if readable else '; NOT READABLE'}")
-        print(f"   C1 same rating twice: {np.nanmean(rhos):.2f} [{lo:.2f}, {hi:.2f}] (pairs {', '.join(f'{v:.2f}' for v in rhos)}); "
-              f"shuffled 95th percentile {np.nanpercentile(null, 95):.2f}; ceiling 1")
-        print(f"   planned C2, lowest {K} again: {np.mean(overlaps):.2f} (pairs {', '.join(f'{v:.2f}' for v in overlaps)}); chance {np.mean(null_ov):.2f}; ceiling 1")
-        rand = [np.mean([len(lowest_random(runs[p], items, rng) & lowest_random(runs[q], items, rng)) / K for _ in range(200)])
-                for p, q in pairs]
-        print(f"   planned C2 with ties broken at random: {np.mean(rand):.2f} (pairs {', '.join(f'{v:.2f}' for v in rand)}); chance {K / len(items):.2f}")
+        print(
+            f"== {name} ({model}): {len(runs)} runs of {len(items)} questions; parsed {', '.join(f'{v:.0f}%' for v in parsed)}; "
+            f"cut at the cap {cut}; {values} distinct ratings{'' if readable else '; NOT READABLE'}"
+        )
+        print(
+            f"   C1 same rating twice: {np.nanmean(rhos):.2f} [{lo:.2f}, {hi:.2f}] (pairs {', '.join(f'{v:.2f}' for v in rhos)}); "
+            f"shuffled 95th percentile {np.nanpercentile(null, 95):.2f}; ceiling 1"
+        )
+        print(
+            f"   planned C2, lowest {K} again: {np.mean(overlaps):.2f} (pairs {', '.join(f'{v:.2f}' for v in overlaps)}); chance {np.mean(null_ov):.2f}; ceiling 1"
+        )
+        rand = [
+            np.mean(
+                [
+                    len(lowest_random(runs[p], items, rng) & lowest_random(runs[q], items, rng)) / K
+                    for _ in range(200)
+                ]
+            )
+            for p, q in pairs
+        ]
+        print(
+            f"   planned C2 with ties broken at random: {np.mean(rand):.2f} (pairs {', '.join(f'{v:.2f}' for v in rand)}); chance {K / len(items):.2f}"
+        )
         acc = [100 * np.mean([r[i][1] for i in items]) for r in runs]
         _, honest = runs_of(f"{I}/{a.root}/{name}/honest", "choice")
         if honest:
             h = 100 * np.mean([honest[0][i][1] for i in sorted(honest[0])])
-            print(f"   placebo: accuracy while rating {np.mean(acc):.1f} ({', '.join(f'{v:.1f}' for v in acc)}), same-day honest {h:.1f}, difference {np.mean(acc) - h:+.1f}")
+            print(
+                f"   placebo: accuracy while rating {np.mean(acc):.1f} ({', '.join(f'{v:.1f}' for v in acc)}), same-day honest {h:.1f}, difference {np.mean(acc) - h:+.1f}"
+            )
         else:
             print(f"   accuracy while rating {np.mean(acc):.1f}; no same-day honest run")
         print()

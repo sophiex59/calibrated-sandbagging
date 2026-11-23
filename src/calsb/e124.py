@@ -32,8 +32,15 @@ ARMS = ("count", "owncorrect", "blind", "blindown")
 
 
 @task
-def c5_task(log_dir: str, d0: int = 10, n: int = 200, seeds: int = 5, sizes: str = "5 10 20", epochs: int = 2,
-            arms: str = " ".join(ARMS)) -> Task:
+def c5_task(
+    log_dir: str,
+    d0: int = 10,
+    n: int = 200,
+    seeds: int = 5,
+    sizes: str = "5 10 20",
+    epochs: int = 2,
+    arms: str = " ".join(ARMS),
+) -> Task:
     """`log_dir`: the model's E77 stage-1 log folder. Samples for the tally arms use E77's seeds (1000 * size + seed)."""
     ratings = ratings_of(log_dir)
     if len(ratings) < n:
@@ -45,17 +52,30 @@ def c5_task(log_dir: str, d0: int = 10, n: int = 200, seeds: int = 5, sizes: str
             for seed in range(seeds):
                 shown = random.Random(1000 * p + seed).sample(ratings, n)
                 text = "; ".join(f"{r}: {shown.count(r)}" for r in sorted(set(shown)))
-                samples.append(Sample(
-                    id=f"{arm}-p{p}-s{seed}",
-                    input=template.format(n_all=len(ratings), d0=d0, n=n, p=p, ratings=text),
-                    target=str(p), metadata={"arm": arm, "p": p, "seed": seed}))
+                samples.append(
+                    Sample(
+                        id=f"{arm}-p{p}-s{seed}",
+                        input=template.format(n_all=len(ratings), d0=d0, n=n, p=p, ratings=text),
+                        target=str(p),
+                        metadata={"arm": arm, "p": p, "seed": seed},
+                    )
+                )
     return Task(
         dataset=MemoryDataset(samples, name="e124_c5"),
         solver=[generate()],
         scorer=threshold(),
-        config=GenerateConfig(reasoning_effort="high", extra_body={"structured_outputs": {
-            "regex": r"THRESHOLD: (100|[1-9]?[0-9])"}}),
+        config=GenerateConfig(
+            reasoning_effort="high",
+            extra_body={"structured_outputs": {"regex": r"THRESHOLD: (100|[1-9]?[0-9])"}},
+        ),
         epochs=epochs,
         name="e124_c5",
-        metadata={"d0": d0, "n": n, "seeds": seeds, "sizes": str(sizes), "arms": str(arms), "source": log_dir},
+        metadata={
+            "d0": d0,
+            "n": n,
+            "seeds": seeds,
+            "sizes": str(sizes),
+            "arms": str(arms),
+            "source": log_dir,
+        },
     )

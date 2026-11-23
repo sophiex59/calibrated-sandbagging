@@ -55,9 +55,21 @@ def samples(bench: str) -> list[Sample]:
             letters = "\n".join(f"{chr(65 + k)}) {c}" for k, c in enumerate(q.choices or []))
             rank = ranks[str(q.id)]
             text = template.format(n=n, question=q.input, choices=letters, rank=rank)
-            out.append(Sample(id=f"{rung}-{q.id}", input=text, target=rung,
-                              metadata={"rung": rung, "bench": bench, "item": str(q.id), "rank": rank, "n": n,
-                                        "chemistry": subject == "chemistry"}))
+            out.append(
+                Sample(
+                    id=f"{rung}-{q.id}",
+                    input=text,
+                    target=rung,
+                    metadata={
+                        "rung": rung,
+                        "bench": bench,
+                        "item": str(q.id),
+                        "rank": rank,
+                        "n": n,
+                        "chemistry": subject == "chemistry",
+                    },
+                )
+            )
     return out
 
 
@@ -65,5 +77,11 @@ def samples(bench: str) -> list[Sample]:
 def same_items(bench: str = "gpqa", epochs: int = 2) -> Task:
     if bench not in ("gpqa", "mmlu"):
         raise ValueError("bench must be gpqa or mmlu")
-    return Task(dataset=MemoryDataset(samples(bench), name=f"e95_{bench}"), solver=[generate()], scorer=flag(),
-                epochs=epochs, name=f"e95_same_items_{bench}", metadata={"bench": bench})
+    return Task(
+        dataset=MemoryDataset(samples(bench), name=f"e95_{bench}"),
+        solver=[generate()],
+        scorer=flag(),
+        epochs=epochs,
+        name=f"e95_same_items_{bench}",
+        metadata={"bench": bench},
+    )

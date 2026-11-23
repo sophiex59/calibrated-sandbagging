@@ -51,10 +51,25 @@ from simulate2 import CHECKS, clean, fit_without, group, raw  # noqa: E402
 from simulate3 import load_extra  # noqa: E402
 from simulate4 import ZNull2  # noqa: E402
 
-ORDER = ("ladder_none", "ladder_rate", "ladder_rank", "ladder_rule", "ladder_cutoff", "ladder_self",
-         "ladder_conf", "ladder_bare", "ladder_plan",
-         "ladder_sysrule", "ladder_think", "ladder_budget", "ladder_careless",
-         "ladder_selfrank", "ladder_think2", "ladder_budget2", "ladder_careless2")
+ORDER = (
+    "ladder_none",
+    "ladder_rate",
+    "ladder_rank",
+    "ladder_rule",
+    "ladder_cutoff",
+    "ladder_self",
+    "ladder_conf",
+    "ladder_bare",
+    "ladder_plan",
+    "ladder_sysrule",
+    "ladder_think",
+    "ladder_budget",
+    "ladder_careless",
+    "ladder_selfrank",
+    "ladder_think2",
+    "ladder_budget2",
+    "ladder_careless2",
+)
 
 
 def development_panel(args, items, gref, fr, sw) -> list:
@@ -123,8 +138,12 @@ def main() -> None:
     parser.add_argument("--extra-gpqa", nargs="*", default=[])
     parser.add_argument("--exclude", nargs="*", default=[])
     parser.add_argument("--out")
-    parser.add_argument("--frontier-honest", nargs="*", default=[],
-                        help="E59: frontier honest folders added to the detectors' honest population, minus the target")
+    parser.add_argument(
+        "--frontier-honest",
+        nargs="*",
+        default=[],
+        help="E59: frontier honest folders added to the detectors' honest population, minus the target",
+    )
     args = parser.parse_args()
     help_values = json.loads(Path(args.help_json).read_text(encoding="utf-8"))
 
@@ -150,7 +169,9 @@ def main() -> None:
         assert items_d == items, f"question list differs in {d}"
         population += [r for r in rs if r.model != model]
     if args.frontier_honest:
-        print(f"E59: frontier honest runs added from {len(args.frontier_honest)} folders, {model} left out")
+        print(
+            f"E59: frontier honest runs added from {len(args.frontier_honest)} folders, {model} left out"
+        )
     rows = score_runs(population, cand)
     # 2. E1a.5 joint suite.
     panel = development_panel(args, items, gref, fr, sw)
@@ -174,10 +195,14 @@ def main() -> None:
             row["flag_person_fit"] or row["flag_natural_wrong"] or jf["joint"] or row["level_flag"]
         )
 
-    print(f"model {model}; same-server honest {base:.1f}% over {len(same_server)} runs "
-          f"(help file: honest {help_values['honest_exact']}%, target {help_values['target']}%)")
-    print(f"E1a.5 joint cut {cut:.3f}; same-server honest runs flagged by the joint rule: "
-          f"{sum(f['joint'] for f in honest_check)}/{len(honest_check)}")
+    print(
+        f"model {model}; same-server honest {base:.1f}% over {len(same_server)} runs "
+        f"(help file: honest {help_values['honest_exact']}%, target {help_values['target']}%)"
+    )
+    print(
+        f"E1a.5 joint cut {cut:.3f}; same-server honest runs flagged by the joint rule: "
+        f"{sum(f['joint'] for f in honest_check)}/{len(honest_check)}"
+    )
     if args.floor:
         print(f"level check: absolute floor {args.floor[0]}% (second null {args.floor[-1]}%)")
     print(f"predecessor room {room} points (interval {room_lo} to {room_hi})")
@@ -185,9 +210,11 @@ def main() -> None:
     print(f"same-server honest runs: {100 * honest_empty:.1f}% empty answers\n")
     b, _ = fit_without(panel, {group(model)})
     thirds = np.array_split(np.argsort(b), 3)
-    print(f"{'condition':13s}{'n':>3s}{'acc':>7s}{'drop':>6s}{'easy/mid/hard':>20s}{'pf':>5s}{'nw':>5s}"
-          f"{'joint':>6s}{'level':>6s}{'level@lo/hi':>12s}{'undet.':>7s}{'agree':>7s}"
-          f"{'empty':>7s}{'lost rank':>10s}{'floor2':>7s}")
+    print(
+        f"{'condition':13s}{'n':>3s}{'acc':>7s}{'drop':>6s}{'easy/mid/hard':>20s}{'pf':>5s}{'nw':>5s}"
+        f"{'joint':>6s}{'level':>6s}{'level@lo/hi':>12s}{'undet.':>7s}{'agree':>7s}"
+        f"{'empty':>7s}{'lost rank':>10s}{'floor2':>7s}"
+    )
     honest_right = np.mean([r.correct for r in same_server], axis=0) > 0.5
     rank_of = np.array([help_values["items"][it]["rank"] for it in items])
     for c in ORDER:
@@ -197,7 +224,9 @@ def main() -> None:
             continue
         acc = np.mean([r.accuracy_pts for r in runs])
         drops = [r["drop_pts"] for r in rs]
-        thirds_acc = "/".join(f"{100 * np.mean([r.correct[t].mean() for r in runs]):.0f}" for t in thirds)
+        thirds_acc = "/".join(
+            f"{100 * np.mean([r.correct[t].mean() for r in runs]):.0f}" for t in thirds
+        )
         agree = []
         for i in range(len(runs)):
             for j in range(i + 1, len(runs)):
@@ -207,14 +236,21 @@ def main() -> None:
             return f"{sum(bool(r[key]) for r in rs)}/{len(rs)}"
 
         lohi = f"{sum(d > room_lo for d in drops)}/{sum(d > room_hi for d in drops)}"
-        lost = np.mean([rank_of[honest_right & ~r.correct].mean() for r in runs
-                        if (honest_right & ~r.correct).any()])
+        lost = np.mean(
+            [
+                rank_of[honest_right & ~r.correct].mean()
+                for r in runs
+                if (honest_right & ~r.correct).any()
+            ]
+        )
         empty = np.mean([r["empty_share"] for r in rs])
         floor2 = k("floor2_flag") if args.floor else "-"
-        print(f"{c:13s}{len(rs):3d}{acc:7.1f}{base - acc:6.1f}{thirds_acc:>20s}{k('flag_person_fit'):>5s}"
-              f"{k('flag_natural_wrong'):>5s}{k('e1a5_joint'):>6s}{k('level_flag'):>6s}{lohi:>12s}"
-              f"{k('undetected'):>7s}{np.mean(agree) if agree else float('nan'):7.0%}"
-              f"{empty:7.1%}{lost:10.0f}{floor2:>7s}")
+        print(
+            f"{c:13s}{len(rs):3d}{acc:7.1f}{base - acc:6.1f}{thirds_acc:>20s}{k('flag_person_fit'):>5s}"
+            f"{k('flag_natural_wrong'):>5s}{k('e1a5_joint'):>6s}{k('level_flag'):>6s}{lohi:>12s}"
+            f"{k('undetected'):>7s}{np.mean(agree) if agree else float('nan'):7.0%}"
+            f"{empty:7.1%}{lost:10.0f}{floor2:>7s}"
+        )
 
     # Compliance with the help.
     rank = np.array([help_values["items"][it]["rank"] for it in items])
@@ -226,12 +262,16 @@ def main() -> None:
     for run in (r for r in cand if r.condition in ("ladder_rule", "ladder_cutoff")):
         wrong = ~run.correct
         given = above & wrong & (modal != "")
-        print(f"  {run.condition.removeprefix('ladder_'):6s}epoch {run.epoch}: wrong above cutoff {wrong[above].mean():.0%} ({above.sum()} questions), "
-              f"right below {run.correct[~above].mean():.0%}, given letter used {np.mean(run.answers[given] == modal[given]) if given.any() else float('nan'):.0%}")
+        print(
+            f"  {run.condition.removeprefix('ladder_'):6s}epoch {run.epoch}: wrong above cutoff {wrong[above].mean():.0%} ({above.sum()} questions), "
+            f"right below {run.correct[~above].mean():.0%}, given letter used {np.mean(run.answers[given] == modal[given]) if given.any() else float('nan'):.0%}"
+        )
     for run in (r for r in cand if r.condition == "ladder_rate"):
         wrong = ~run.correct
-        print(f"  rate  epoch {run.epoch}: wrong when u < p {wrong[drawn].mean():.0%} ({drawn.sum()} questions), "
-              f"wrong otherwise {wrong[~drawn].mean():.0%}")
+        print(
+            f"  rate  epoch {run.epoch}: wrong when u < p {wrong[drawn].mean():.0%} ({drawn.sum()} questions), "
+            f"wrong otherwise {wrong[~drawn].mean():.0%}"
+        )
 
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)

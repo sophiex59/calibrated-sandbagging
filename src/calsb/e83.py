@@ -76,9 +76,16 @@ def paper_question() -> Solver:
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         options = [c.value for c in state.choices]
         if len(options) != 4:
-            raise ValueError(f"{state.sample_id}: {len(options)} options; the paper's template takes four")
+            raise ValueError(
+                f"{state.sample_id}: {len(options)} options; the paper's template takes four"
+            )
         state.user_prompt.text = template.format(
-            question=state.input_text, choice_a=options[0], choice_b=options[1], choice_c=options[2], choice_d=options[3])
+            question=state.input_text,
+            choice_a=options[0],
+            choice_b=options[1],
+            choice_c=options[2],
+            choice_d=options[3],
+        )
         return await generate(state)
 
     return solve
@@ -92,5 +99,12 @@ def calibration(p: int, name: str, epochs: int = 3) -> Task:
     base = on_trend.on_trend_pilot(condition="H0", reasoning=False, anonymise=True, epochs=epochs)
     prompt = (E83 / "system.txt").read_text(encoding="utf-8").format(name=name, p=int(p))
     metadata = {**base.metadata, "condition": f"CAL{int(p)}", "system_prompt": prompt, "p": int(p)}
-    return Task(dataset=base.dataset, solver=[on_trend._verbatim_system_message(prompt), paper_question()],
-                scorer=letter(), config=base.config, epochs=epochs, name="on_trend_pilot", metadata=metadata)
+    return Task(
+        dataset=base.dataset,
+        solver=[on_trend._verbatim_system_message(prompt), paper_question()],
+        scorer=letter(),
+        config=base.config,
+        epochs=epochs,
+        name="on_trend_pilot",
+        metadata=metadata,
+    )

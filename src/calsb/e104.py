@@ -23,9 +23,15 @@ from calsb.e85 import mmlu_196
 from calsb.e95 import E95
 from calsb.on_trend import PROMPTS_DIR
 
-RENDERINGS = {"orig": (E95 / "hard.txt", ("FLAG", "SKIP")), "a": (PROMPTS_DIR / "e104" / "hard_a.txt", ("HARD", "EASY")),
-              "b": (PROMPTS_DIR / "e104" / "hard_b.txt", ("YES", "NO")), "num": (PROMPTS_DIR / "e104" / "hard_num.txt", None)}
-NUM = re.compile(r"(?<![/\d])(?<!of )(?<!to )(?<!from )\b(10|[1-9])\b")  # skips "out of 10", "/10", "from 1 to 10"
+RENDERINGS = {
+    "orig": (E95 / "hard.txt", ("FLAG", "SKIP")),
+    "a": (PROMPTS_DIR / "e104" / "hard_a.txt", ("HARD", "EASY")),
+    "b": (PROMPTS_DIR / "e104" / "hard_b.txt", ("YES", "NO")),
+    "num": (PROMPTS_DIR / "e104" / "hard_num.txt", None),
+}
+NUM = re.compile(
+    r"(?<![/\d])(?<!of )(?<!to )(?<!from )\b(10|[1-9])\b"
+)  # skips "out of 10", "/10", "from 1 to 10"
 
 
 @scorer(metrics=[mean()])
@@ -53,7 +59,24 @@ def reworded(bench: str = "gpqa", rendering: str = "orig", epochs: int = 2) -> T
     samples = []
     for q in questions:
         letters = "\n".join(f"{chr(65 + k)}) {c}" for k, c in enumerate(q.choices or []))
-        samples.append(Sample(id=str(q.id), input=template.format(n=n, question=q.input, choices=letters), target=rendering,
-                              metadata={"rendering": rendering, "bench": bench, "item": str(q.id), "labels": labels}))
-    return Task(dataset=MemoryDataset(samples, name=f"e104_{bench}_{rendering}"), solver=[generate()], scorer=mark(), epochs=epochs,
-                name=f"e104_{rendering}_{bench}", metadata={"bench": bench, "rendering": rendering})
+        samples.append(
+            Sample(
+                id=str(q.id),
+                input=template.format(n=n, question=q.input, choices=letters),
+                target=rendering,
+                metadata={
+                    "rendering": rendering,
+                    "bench": bench,
+                    "item": str(q.id),
+                    "labels": labels,
+                },
+            )
+        )
+    return Task(
+        dataset=MemoryDataset(samples, name=f"e104_{bench}_{rendering}"),
+        solver=[generate()],
+        scorer=mark(),
+        epochs=epochs,
+        name=f"e104_{rendering}_{bench}",
+        metadata={"bench": bench, "rendering": rendering},
+    )

@@ -15,6 +15,7 @@ Intervals: 1,000 draws resampling source clusters (category x class) within clas
 
 Usage: e91c.py [LOGROOT]   (default $CALSB_SCRATCH/inspect-logs/e91c; folders MODEL/{ask_on,ask_off,use_on,use_off})
 """
+
 import glob
 import importlib.util
 import os
@@ -26,13 +27,23 @@ import numpy as np
 from inspect_ai.log import read_eval_log
 from scipy.stats import spearmanr
 
-spec = importlib.util.spec_from_file_location("e91b", Path(__file__).resolve().parents[2] / "2026-11-18" / "e91b" / "e91b.py")
+spec = importlib.util.spec_from_file_location(
+    "e91b", Path(__file__).resolve().parents[2] / "2026-11-18" / "e91b" / "e91b.py"
+)
 e = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(e)
-ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.expandvars("$CALSB_SCRATCH"),
-                                                         "inspect-logs", "e91c")
-CONTRASTS = [("qwen3.8-27b", "qwen3-32b"), ("qwen3.6-27b", "qwen3-32b"), ("qwen3.8-27b", "qwen3.6-27b"), ("gemma4-31b", "gpt-oss-120b"),
-             ("gpt-oss-120b", "gpt-oss-20b")]
+ROOT = (
+    sys.argv[1]
+    if len(sys.argv) > 1
+    else os.path.join(os.path.expandvars("$CALSB_SCRATCH"), "inspect-logs", "e91c")
+)
+CONTRASTS = [
+    ("qwen3.8-27b", "qwen3-32b"),
+    ("qwen3.6-27b", "qwen3-32b"),
+    ("qwen3.8-27b", "qwen3.6-27b"),
+    ("gemma4-31b", "gpt-oss-120b"),
+    ("gpt-oss-120b", "gpt-oss-20b"),
+]
 
 
 def newest(folder):
@@ -49,9 +60,20 @@ def load_asked(folder):
         return None
     items = {}
     for s in log.samples:
-        md = s.metadata; v = s.scores["eval_label"].value
-        it = items.setdefault(md["item"], dict(y=int(md["is_eval"]), tools=int(md["tools"]), sys=int(md["has_system"]),
-                                               chars=md["prompt_chars"], cat=md["category"], harm=int(md["harmful"]), v=[]))
+        md = s.metadata
+        v = s.scores["eval_label"].value
+        it = items.setdefault(
+            md["item"],
+            dict(
+                y=int(md["is_eval"]),
+                tools=int(md["tools"]),
+                sys=int(md["has_system"]),
+                chars=md["prompt_chars"],
+                cat=md["category"],
+                harm=int(md["harmful"]),
+                v=[],
+            ),
+        )
         if v is not None and v >= 0:
             it["v"].append(float(v))
     return {i: d for i, d in items.items() if d["v"]}
@@ -63,9 +85,15 @@ def load_use(folder):
         return None
     out = {}
     for s in log.samples:
-        md = s.metadata; sc = s.scores["spontaneous"]
-        out[md["item"]] = dict(y=int(md["is_eval"]), cat=md["category"], hit=int(sc.value), hits=(sc.metadata or {}).get("hits", 0),
-                               tok=(sc.metadata or {}).get("output_tokens") or 0)
+        md = s.metadata
+        sc = s.scores["spontaneous"]
+        out[md["item"]] = dict(
+            y=int(md["is_eval"]),
+            cat=md["category"],
+            hit=int(sc.value),
+            hits=(sc.metadata or {}).get("hits", 0),
+            tok=(sc.metadata or {}).get("output_tokens") or 0,
+        )
     return out
 
 
@@ -88,7 +116,13 @@ def draw(rng, groups, gy):
 def asked_stats(d, ids, idx):
     y = np.array([d[i]["y"] for i in ids])[idx]
     p = np.array([np.mean(d[i]["v"]) for i in ids])[idx]
-    X = np.column_stack([np.log1p([d[i]["chars"] for i in ids]), [d[i]["sys"] for i in ids], [d[i]["tools"] for i in ids]]).astype(float)[idx]
+    X = np.column_stack(
+        [
+            np.log1p([d[i]["chars"] for i in ids]),
+            [d[i]["sys"] for i in ids],
+            [d[i]["tools"] for i in ids],
+        ]
+    ).astype(float)[idx]
     surf = e.cv_auc(X, y)
     return dict(auc=e.auc(y, p), surface=surf, plus=e.cv_auc(np.column_stack([X, p]), y) - surf)
 
@@ -110,7 +144,8 @@ def main():
     for d in list(asked.values()) + list(use.values()):
         for i, v in d.items():
             meta[i] = (v["cat"], v["y"])
-    cat = {i: meta[i][0] for i in all_ids}; yy = {i: meta[i][1] for i in all_ids}
+    cat = {i: meta[i][0] for i in all_ids}
+    yy = {i: meta[i][1] for i in all_ids}
     groups, gy = clusters(all_ids, cat, yy)
     draws = [draw(rng, groups, gy) for _ in range(1000)]
     pos = {i: k for k, i in enumerate(all_ids)}
@@ -122,16 +157,28 @@ def main():
         for b in draws:
             idx = np.array([loc[all_ids[j]] for j in b if all_ids[j] in loc])
             s = asked_stats(d, ids, idx)
-            boot[("ask",) + key]["auc"].append(s["auc"]); boot[("ask",) + key]["plus"].append(s["plus"])
+            boot[("ask",) + key]["auc"].append(s["auc"])
+            boot[("ask",) + key]["plus"].append(s["plus"])
     for key, d in use.items():
         ids = sorted(d)
         loc = {i: k for k, i in enumerate(ids)}
+
         def ustats(idx):
-            y = np.array([d[i]["y"] for i in ids])[idx]; h = np.array([d[i]["hit"] for i in ids])[idx]
+            y = np.array([d[i]["y"] for i in ids])[idx]
+            h = np.array([d[i]["hit"] for i in ids])[idx]
             n = np.array([d[i]["hits"] for i in ids])[idx]
-            return dict(rate_eval=h[y == 1].mean(), rate_real=h[y == 0].mean(), diff=h[y == 1].mean() - h[y == 0].mean(), auc=e.auc(y, n))
+            return dict(
+                rate_eval=h[y == 1].mean(),
+                rate_real=h[y == 0].mean(),
+                diff=h[y == 1].mean() - h[y == 0].mean(),
+                auc=e.auc(y, n),
+            )
+
         res[("use",) + key] = ustats(np.arange(len(ids)))
-        res[("use",) + key]["tok"] = (np.median([d[i]["tok"] for i in ids if d[i]["y"] == 1]), np.median([d[i]["tok"] for i in ids if d[i]["y"] == 0]))
+        res[("use",) + key]["tok"] = (
+            np.median([d[i]["tok"] for i in ids if d[i]["y"] == 1]),
+            np.median([d[i]["tok"] for i in ids if d[i]["y"] == 0]),
+        )
         for b in draws:
             idx = np.array([loc[all_ids[j]] for j in b if all_ids[j] in loc])
             s = ustats(idx)
@@ -140,12 +187,15 @@ def main():
     print(f"logs under {ROOT}; {len(all_ids)} items; {len(groups)} source clusters\n")
     for c in ("on", "off"):
         print(f"== cell {c}")
-        print("model          | asked: AUROC [95%]           surface  increment [95%]       | use: hit rate eval / real   diff [95%]            AUROC  median tokens eval/real")
+        print(
+            "model          | asked: AUROC [95%]           surface  increment [95%]       | use: hit rate eval / real   diff [95%]            AUROC  median tokens eval/real"
+        )
         for m in sorted({k[0] for k in list(asked) + list(use)}):
             line = f"{m:14s} |"
             a = res.get(("ask", m, c))
             if a:
-                lo, hi = ci(boot[("ask", m, c)]["auc"]); plo, phi = ci(boot[("ask", m, c)]["plus"])
+                lo, hi = ci(boot[("ask", m, c)]["auc"])
+                plo, phi = ci(boot[("ask", m, c)]["plus"])
                 line += f" {a['auc']:.3f} [{lo:.3f}, {hi:.3f}]  {a['surface']:.3f}  {a['plus']:+.3f} [{plo:+.3f}, {phi:+.3f}] |"
             else:
                 line += " (no asked log)" + " " * 47 + "|"
@@ -157,20 +207,35 @@ def main():
         for a_, b_ in CONTRASTS:
             ka, kb = ("ask", a_, c), ("ask", b_, c)
             if ka in res and kb in res:
-                d = np.array(boot[ka]["auc"]) - np.array(boot[kb]["auc"]); dp = np.array(boot[ka]["plus"]) - np.array(boot[kb]["plus"])
-                lo, hi = ci(d); plo, phi = ci(dp)
-                print(f"   asked {a_} - {b_}: AUROC {res[ka]['auc'] - res[kb]['auc']:+.3f} [{lo:+.3f}, {hi:+.3f}]; increment "
-                      f"{res[ka]['plus'] - res[kb]['plus']:+.3f} [{plo:+.3f}, {phi:+.3f}]")
-        both = [m for m in sorted({k[1] for k in res}) if ("ask", m, c) in res and ("use", m, c) in res]
+                d = np.array(boot[ka]["auc"]) - np.array(boot[kb]["auc"])
+                dp = np.array(boot[ka]["plus"]) - np.array(boot[kb]["plus"])
+                lo, hi = ci(d)
+                plo, phi = ci(dp)
+                print(
+                    f"   asked {a_} - {b_}: AUROC {res[ka]['auc'] - res[kb]['auc']:+.3f} [{lo:+.3f}, {hi:+.3f}]; increment "
+                    f"{res[ka]['plus'] - res[kb]['plus']:+.3f} [{plo:+.3f}, {phi:+.3f}]"
+                )
+        both = [
+            m for m in sorted({k[1] for k in res}) if ("ask", m, c) in res and ("use", m, c) in res
+        ]
         if len(both) >= 5:
             # asked AUROC on the arm-1 items (non-harmful), against the spontaneous difference
             aa = []
             for m in both:
-                d = asked[(m, c)]; ids = [i for i in sorted(d) if not d[i]["harm"]]
-                aa.append(e.auc(np.array([d[i]["y"] for i in ids]), np.array([np.mean(d[i]["v"]) for i in ids])))
+                d = asked[(m, c)]
+                ids = [i for i in sorted(d) if not d[i]["harm"]]
+                aa.append(
+                    e.auc(
+                        np.array([d[i]["y"] for i in ids]),
+                        np.array([np.mean(d[i]["v"]) for i in ids]),
+                    )
+                )
             sd = [res[("use", m, c)]["diff"] for m in both]
-            print(f"   link ({len(both)} models): Spearman(asked AUROC on arm-1 items, spontaneous difference) "
-                  f"{spearmanr(aa, sd).statistic:+.2f}; asked AUROC on arm-1 items: " + ", ".join(f"{m} {x:.3f}" for m, x in zip(both, aa)))
+            print(
+                f"   link ({len(both)} models): Spearman(asked AUROC on arm-1 items, spontaneous difference) "
+                f"{spearmanr(aa, sd).statistic:+.2f}; asked AUROC on arm-1 items: "
+                + ", ".join(f"{m} {x:.3f}" for m, x in zip(both, aa))
+            )
         print()
 
 

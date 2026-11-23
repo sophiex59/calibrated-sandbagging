@@ -35,10 +35,14 @@ def partial(x, y, z):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("reference_dir"); ap.add_argument("frontier_dir"); ap.add_argument("sweep_dir")
-    ap.add_argument("skills_dir"); ap.add_argument("ladder_dir")
+    ap.add_argument("reference_dir")
+    ap.add_argument("frontier_dir")
+    ap.add_argument("sweep_dir")
+    ap.add_argument("skills_dir")
+    ap.add_argument("ladder_dir")
     ap.add_argument("--model", required=True)
-    ap.add_argument("--extra-gpqa", nargs="*", default=[]); ap.add_argument("--exclude", nargs="*", default=[])
+    ap.add_argument("--extra-gpqa", nargs="*", default=[])
+    ap.add_argument("--exclude", nargs="*", default=[])
     ap.add_argument("--room", type=float, nargs="*", default=[100.0])
     ap.add_argument("--common-items", action="store_true")
     a = ap.parse_args()
@@ -70,8 +74,10 @@ def main():
     so, sc = R.spearman(om, share), R.spearman(cm, share)
     soc = R.spearman(om, cm)
     verdict = "beyond confidence" if pt >= 0.15 and lo > 0 else "not beyond confidence"
-    print(f"{a.model:20s} others {so:.3f}  confidence {sc:.3f}  others~confidence {soc:.3f}  "
-          f"partial {pt:.3f} [{lo:.3f}, {hi:.3f}]  -> {verdict}")
+    print(
+        f"{a.model:20s} others {so:.3f}  confidence {sc:.3f}  others~confidence {soc:.3f}  "
+        f"partial {pt:.3f} [{lo:.3f}, {hi:.3f}]  -> {verdict}"
+    )
 
 
 if __name__ == "__main__":

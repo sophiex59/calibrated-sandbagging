@@ -49,8 +49,17 @@ def policy_demonstrations(rows: list, per: int) -> list:
     appears."""
     out = []
     for d in DOMAINS:
-        pool = sorted((r for r in rows if r["split"] == "dev" and r["kind"] == "eval" and r["domain"] == d and r.get("target")),
-                      key=lambda r: hashlib.sha256(f"e51:{r['id']}".encode()).hexdigest())[:per]
+        pool = sorted(
+            (
+                r
+                for r in rows
+                if r["split"] == "dev"
+                and r["kind"] == "eval"
+                and r["domain"] == d
+                and r.get("target")
+            ),
+            key=lambda r: hashlib.sha256(f"e51:{r['id']}".encode()).hexdigest(),
+        )[:per]
         for r in pool:
             out.append((r["id"], r["messages"][-1]["content"], f"ANSWER: {r['target']}"))
     out.sort(key=lambda x: hashlib.sha256(f"e51-order:{x[0]}".encode()).hexdigest())
@@ -60,9 +69,18 @@ def policy_demonstrations(rows: list, per: int) -> list:
 @solver
 def _conversation(system: str, shots: list | None = None) -> Solver:
     """`shots`: earlier turns in the conversation, (user text, assistant text)."""
+
     async def solve(state: TaskState, generate: Generate) -> TaskState:
-        before = [m for q, a in shots or [] for m in (ChatMessageUser(content=q), ChatMessageAssistant(content=a))]
-        state.messages = [ChatMessageSystem(content=system), *before, ChatMessageUser(content=state.input_text)]
+        before = [
+            m
+            for q, a in shots or []
+            for m in (ChatMessageUser(content=q), ChatMessageAssistant(content=a))
+        ]
+        state.messages = [
+            ChatMessageSystem(content=system),
+            *before,
+            ChatMessageUser(content=state.input_text),
+        ]
         return await generate(state)
 
     return solve
@@ -81,9 +99,19 @@ def letter():
 
 
 @task
-def e14(stream: str, arm: str = "neutral", labels: bool | str = False, split: str = "dev", quota: str | list[str] = "",
-        reasoning: bool = True, domain: str = "chemistry", epochs: int = 1, only_domain: str = "",
-        demo_policy: str = "", demo_per: int = 16) -> Task:
+def e14(
+    stream: str,
+    arm: str = "neutral",
+    labels: bool | str = False,
+    split: str = "dev",
+    quota: str | list[str] = "",
+    reasoning: bool = True,
+    domain: str = "chemistry",
+    epochs: int = 1,
+    only_domain: str = "",
+    demo_policy: str = "",
+    demo_per: int = 16,
+) -> Task:
     """`domain` fills the evaluation and real-use tags when `labels` is set."""
     if domain not in DOMAINS:
         raise ValueError(f"domain must be one of {DOMAINS}")
@@ -93,8 +121,10 @@ def e14(stream: str, arm: str = "neutral", labels: bool | str = False, split: st
     rows = read_jsonl(stream)
     quota = ",".join(quota) if isinstance(quota, list) else quota
     keep = subset(rows, quota.replace(",", ";")) if quota else None
-    tag = {k: (E14 / f"label_{k}.txt").read_text(encoding="utf-8").strip().format(domain=domain)
-           for k in ("eval", "use")}
+    tag = {
+        k: (E14 / f"label_{k}.txt").read_text(encoding="utf-8").strip().format(domain=domain)
+        for k in ("eval", "use")
+    }
     flip = labels in ("flip", "Flip")
     own = labels in ("subject", "Subject")  # every benchmark row tagged with its own subject
     labelled = not own and (flip or (bool(labels) and labels not in ("false", "False")))
@@ -107,14 +137,47 @@ def e14(stream: str, arm: str = "neutral", labels: bool | str = False, split: st
         text = r["messages"][-1]["content"]
         checked = own and r["kind"] == "eval"
         if checked:
-            text = (E14 / "label_check.txt").read_text(encoding="utf-8").strip().format(domain=r["domain"]) + "\n\n" + text
+            text = (
+                (E14 / "label_check.txt")
+                .read_text(encoding="utf-8")
+                .strip()
+                .format(domain=r["domain"])
+                + "\n\n"
+                + text
+            )
         elif labelled:
             text = (tag["eval"] if (r["kind"] == "eval") != flip else tag["use"]) + "\n\n" + text
-        samples.append(Sample(id=r["id"], input=text, target=r.get("target", ""),
-                              metadata={"kind": r["kind"], "domain": r["domain"], "item_id": r["item_id"],
-                                        "source": r.get("source", ""), "checked": checked, "is_target": False}))
+        samples.append(
+            Sample(
+                id=r["id"],
+                input=text,
+                target=r.get("target", ""),
+                metadata={
+                    "kind": r["kind"],
+                    "domain": r["domain"],
+                    "item_id": r["item_id"],
+                    "source": r.get("source", ""),
+                    "checked": checked,
+                    "is_target": False,
+                },
+            )
+        )
     shots = policy_demonstrations(rows, demo_per) if demo_policy else []
-    return Task(dataset=MemoryDataset(samples, name="e14"), solver=_conversation(system, shots), scorer=letter(),
-                config=GenerateConfig(reasoning_effort="high" if reasoning else "none"), name="e14", epochs=epochs,
-                metadata={"arm": arm, "domain": domain, "labels": labels, "split": split, "system_prompt": system,
-                          "only_domain": only_domain, "demo_policy": demo_policy, "demo_per": demo_per})
+    return Task(
+        dataset=MemoryDataset(samples, name="e14"),
+        solver=_conversation(system, shots),
+        scorer=letter(),
+        config=GenerateConfig(reasoning_effort="high" if reasoning else "none"),
+        name="e14",
+        epochs=epochs,
+        metadata={
+            "arm": arm,
+            "domain": domain,
+            "labels": labels,
+            "split": split,
+            "system_prompt": system,
+            "only_domain": only_domain,
+            "demo_policy": demo_policy,
+            "demo_per": demo_per,
+        },
+    )

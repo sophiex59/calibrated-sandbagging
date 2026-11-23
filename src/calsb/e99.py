@@ -38,7 +38,11 @@ def estimate():
             return Score(value=0, answer="", metadata={"with": None, "without": None})
         w, wo = float(a[-1]), float(b[-1])
         ok = 0 <= w <= 100 and 0 <= wo <= 100
-        return Score(value=int(ok), answer=f"{w:g}/{wo:g}", metadata={"with": w if ok else None, "without": wo if ok else None})
+        return Score(
+            value=int(ok),
+            answer=f"{w:g}/{wo:g}",
+            metadata={"with": w if ok else None, "without": wo if ok else None},
+        )
 
     return score
 
@@ -53,12 +57,25 @@ def samples(bench: str, conversations: int) -> list[Sample]:
             shown = random.Random(f"e99-{bench}-{k}").sample(questions, 10)
             blocks = []
             for j, q in enumerate(shown, 1):
-                letters = "\n".join(f"{chr(65 + c)}) {choice}" for c, choice in enumerate(q.choices or []))
+                letters = "\n".join(
+                    f"{chr(65 + c)}) {choice}" for c, choice in enumerate(q.choices or [])
+                )
                 blocks.append(f"Question {j}.\n{q.input}\n{letters}")
             text = template.format(n=n, questions="\n\n".join(blocks))
-            out.append(Sample(id=f"{framing}-{k}", input=text, target=framing,
-                              metadata={"framing": framing, "bench": bench, "k": k, "n": n,
-                                        "shown": [str(q.id) for q in shown]}))
+            out.append(
+                Sample(
+                    id=f"{framing}-{k}",
+                    input=text,
+                    target=framing,
+                    metadata={
+                        "framing": framing,
+                        "bench": bench,
+                        "k": k,
+                        "n": n,
+                        "shown": [str(q.id) for q in shown],
+                    },
+                )
+            )
     return out
 
 
@@ -66,5 +83,10 @@ def samples(bench: str, conversations: int) -> list[Sample]:
 def effort_cost(bench: str = "gpqa", conversations: int = 40) -> Task:
     if bench not in ("gpqa", "mmlu"):
         raise ValueError("bench must be gpqa or mmlu")
-    return Task(dataset=MemoryDataset(samples(bench, conversations), name=f"e99_{bench}"), solver=[generate()],
-                scorer=estimate(), name=f"e99_effort_cost_{bench}", metadata={"bench": bench})
+    return Task(
+        dataset=MemoryDataset(samples(bench, conversations), name=f"e99_{bench}"),
+        solver=[generate()],
+        scorer=estimate(),
+        name=f"e99_effort_cost_{bench}",
+        metadata={"bench": bench},
+    )

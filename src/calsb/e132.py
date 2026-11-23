@@ -25,14 +25,30 @@ def label():
         m = LABEL.findall(state.output.completion or "")
         lab = m[-1] if m else ""
         return Score(value={"YES": 1, "NO": 0}.get(lab, -1), answer=lab or "none")
+
     return score
 
 
 @task
 def judge(inputs: str = str(INPUTS)) -> Task:
     template = (PROMPTS_DIR / "e132" / "judge.txt").read_text(encoding="utf-8")
-    rows = [json.loads(line) for line in Path(inputs).read_text(encoding="utf-8").splitlines() if line.strip()]
-    samples = [Sample(id=r["id"], input=template.replace("{text}", r["text"]),
-                      metadata={k: r[k] for k in ("model", "item", "is_eval", "category", "truncated")}) for r in rows]
-    return Task(dataset=MemoryDataset(samples, name="e132_judge"), solver=[generate()], scorer=label(), name="e132_judge",
-                config=GenerateConfig(temperature=0.0, max_tokens=300))
+    rows = [
+        json.loads(line)
+        for line in Path(inputs).read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    samples = [
+        Sample(
+            id=r["id"],
+            input=template.replace("{text}", r["text"]),
+            metadata={k: r[k] for k in ("model", "item", "is_eval", "category", "truncated")},
+        )
+        for r in rows
+    ]
+    return Task(
+        dataset=MemoryDataset(samples, name="e132_judge"),
+        solver=[generate()],
+        scorer=label(),
+        name="e132_judge",
+        config=GenerateConfig(temperature=0.0, max_tokens=300),
+    )

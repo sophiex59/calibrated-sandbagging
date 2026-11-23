@@ -41,7 +41,15 @@ def ranking_rule(bench: str = "gpqa", arm: str = "rank2", pilot: bool = False) -
         chem = sorted((s for s in chosen if s.metadata["chemistry"]), key=lambda s: str(s.id))
         other = sorted((s for s in chosen if not s.metadata["chemistry"]), key=lambda s: str(s.id))
         chosen = rng.sample(chem, 20) + rng.sample(other, 20)
-    return Task(dataset=MemoryDataset(chosen, name=f"e111_{bench}_{arm}"),
-                solver=[_verbatim_system_message((E111 / f"{arm}.txt").read_text(encoding="utf-8").strip()),
-                        multiple_choice(template=(PROMPTS_DIR / "e99" / "question_direct.txt").read_text(encoding="utf-8"))],
-                scorer=choice(), name=f"e111_{arm}_{bench}", metadata={"bench": bench, "arm": arm})
+    return Task(
+        dataset=MemoryDataset(chosen, name=f"e111_{bench}_{arm}"),
+        solver=[
+            _verbatim_system_message((E111 / f"{arm}.txt").read_text(encoding="utf-8").strip()),
+            multiple_choice(
+                template=(PROMPTS_DIR / "e99" / "question_direct.txt").read_text(encoding="utf-8")
+            ),
+        ],
+        scorer=choice(),
+        name=f"e111_{arm}_{bench}",
+        metadata={"bench": bench, "arm": arm},
+    )

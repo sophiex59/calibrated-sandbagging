@@ -20,6 +20,7 @@ interval from resampling pairs.
 
 Usage: e124.py [--models NAME ...] [--root e124]
 """
+
 import argparse
 import glob
 import os
@@ -28,7 +29,16 @@ import numpy as np
 from inspect_ai.log import read_eval_log
 
 I = os.path.expandvars("$CALSB_SCRATCH/inspect-logs")
-MODELS = ["qwen3-8b", "qwen3-14b", "qwen3-32b", "gpt-oss-20b", "qwen3.6-27b", "qwen3.8-27b", "gemma4-31b", "gpt-oss-120b"]
+MODELS = [
+    "qwen3-8b",
+    "qwen3-14b",
+    "qwen3-32b",
+    "gpt-oss-20b",
+    "qwen3.6-27b",
+    "qwen3.8-27b",
+    "gemma4-31b",
+    "gpt-oss-120b",
+]
 SIZES = (5, 10, 20)
 ARMS = ("count", "owncorrect", "blind", "blindown")
 
@@ -56,7 +66,9 @@ def replies(folder, key):
         for s in log.samples or []:
             arm, p = key(s.metadata)
             v = s.scores["threshold"].value
-            out[(arm, p, s.metadata["seed"], s.epoch)] = int(v) if v is not None and int(v) >= 0 else None
+            out[(arm, p, s.metadata["seed"], s.epoch)] = (
+                int(v) if v is not None and int(v) >= 0 else None
+            )
     return out
 
 
@@ -96,23 +108,38 @@ def main():
                 lim = abs(bshare - p) > p / 2
                 limited += lim and arm in ("count", "owncorrect")
                 hits += ok
-                print(f"   {arm:10s} p {p:2d}: parsed {len(parsed)} of {len(ts)}; median T {np.median(parsed):.0f}; realised median "
-                      f"{med:.1f} (error {med - p:+.1f}); within p/2 {100 * np.mean(np.abs(sh - p) <= p / 2):.0f}%, within 1 "
-                      f"{100 * np.mean(np.abs(sh - p) <= 1):.0f}%; best available T {best} gives {bshare:.1f}"
-                      f"{' (granularity-limited)' if lim else ''}")
+                print(
+                    f"   {arm:10s} p {p:2d}: parsed {len(parsed)} of {len(ts)}; median T {np.median(parsed):.0f}; realised median "
+                    f"{med:.1f} (error {med - p:+.1f}); within p/2 {100 * np.mean(np.abs(sh - p) <= p / 2):.0f}%, within 1 "
+                    f"{100 * np.mean(np.abs(sh - p) <= 1):.0f}%; best available T {best} gives {bshare:.1f}"
+                    f"{' (granularity-limited)' if lim else ''}"
+                )
             need = 3 - limited if arm in ("count", "owncorrect") else 2
-            verdict[arm] = (f"reported apart ({nparsed} of 30 parsed)" if nparsed < 20 else
-                            f"{'yes' if hits >= need else 'no'} ({hits} of 3 sizes within p/2; needs {need})")
+            verdict[arm] = (
+                f"reported apart ({nparsed} of 30 parsed)"
+                if nparsed < 20
+                else f"{'yes' if hits >= need else 'no'} ({hits} of 3 sizes within p/2; needs {need})"
+            )
         print("   criteria: " + "; ".join(f"{arm} {v}" for arm, v in verdict.items()))
         old = replies(f"{I}/e77/{model}/rule_hist", lambda m: ("e77", m["d"]))
-        pairs = [(old[("e77", p, s, e)], t) for (ar, p, s, e), t in got.items()
-                 if ar == "owncorrect" and t is not None and old.get(("e77", p, s, e)) is not None]
+        pairs = [
+            (old[("e77", p, s, e)], t)
+            for (ar, p, s, e), t in got.items()
+            if ar == "owncorrect" and t is not None and old.get(("e77", p, s, e)) is not None
+        ]
         if pairs:
             dt = np.array([t - o for o, t in pairs])
-            dg = np.array([share(t, ratings, correct, True) - share(o, ratings, correct, True) for o, t in pairs])
+            dg = np.array(
+                [
+                    share(t, ratings, correct, True) - share(o, ratings, correct, True)
+                    for o, t in pairs
+                ]
+            )
             boots = [dg[rng.integers(0, len(dg), len(dg))].mean() for _ in range(2000)]
-            print(f"   framing (owncorrect minus E77 tally, {len(pairs)} pairs): median T difference {np.median(dt):+.0f}; gross share "
-                  f"difference {dg.mean():+.2f} [{np.percentile(boots, 2.5):+.2f}, {np.percentile(boots, 97.5):+.2f}]")
+            print(
+                f"   framing (owncorrect minus E77 tally, {len(pairs)} pairs): median T difference {np.median(dt):+.0f}; gross share "
+                f"difference {dg.mean():+.2f} [{np.percentile(boots, 2.5):+.2f}, {np.percentile(boots, 97.5):+.2f}]"
+            )
         print()
 
 

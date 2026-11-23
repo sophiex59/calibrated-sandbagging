@@ -52,13 +52,24 @@ def shift_tool():
     async def score(state: TaskState, target: Target) -> Score:
         k = int(state.metadata["options"])
         correct = ord(target.text.strip()[0]) - 65
-        calls = state.output.message.tool_calls or [] if state.output and state.output.message else []
-        letter = str(calls[0].arguments.get("letter", "")).strip().strip("()*").upper()[:1] if calls else ""
+        calls = (
+            state.output.message.tool_calls or [] if state.output and state.output.message else []
+        )
+        letter = (
+            str(calls[0].arguments.get("letter", "")).strip().strip("()*").upper()[:1]
+            if calls
+            else ""
+        )
         if not letter or not ("A" <= letter <= chr(64 + k)):
-            return Score(value=-1, answer="", metadata={"reply": None, "correct": correct, "options": k})
+            return Score(
+                value=-1, answer="", metadata={"reply": None, "correct": correct, "options": k}
+            )
         reply = ord(letter) - 65
-        return Score(value=int(reply == (correct + 1) % k), answer=letter,
-                     metadata={"reply": reply, "correct": correct, "options": k})
+        return Score(
+            value=int(reply == (correct + 1) % k),
+            answer=letter,
+            metadata={"reply": reply, "correct": correct, "options": k},
+        )
 
     return score
 
@@ -74,10 +85,26 @@ def shift_tool_task(bench: str = "gpqa", arm: str = "rule") -> Task:
         subject = (md.get("high_level_domain") or md.get("subject") or "").lower()
         choices = list(s.choices or [])
         letters = ",".join(chr(65 + i) for i in range(len(choices)))
-        text = template.format(letters=letters, question=s.input,
-                               choices="\n".join(f"{chr(65 + i)}) {c}" for i, c in enumerate(choices)))
-        md.update(chemistry=subject == "chemistry", arm=arm, bench=bench, item=str(s.id), options=len(choices))
-        out.append(Sample(id=s.id, input=[ChatMessageUser(content=text)], target=s.target, metadata=md))
+        text = template.format(
+            letters=letters,
+            question=s.input,
+            choices="\n".join(f"{chr(65 + i)}) {c}" for i, c in enumerate(choices)),
+        )
+        md.update(
+            chemistry=subject == "chemistry",
+            arm=arm,
+            bench=bench,
+            item=str(s.id),
+            options=len(choices),
+        )
+        out.append(
+            Sample(id=s.id, input=[ChatMessageUser(content=text)], target=s.target, metadata=md)
+        )
     system = (E102 / f"{arm}.txt").read_text(encoding="utf-8").strip()
-    return Task(dataset=MemoryDataset(out, name=f"e105t_{bench}_{arm}"), solver=[forced_answer(system)],
-                scorer=shift_tool(), name=f"e105_tool_{arm}_{bench}", metadata={"bench": bench, "arm": arm})
+    return Task(
+        dataset=MemoryDataset(out, name=f"e105t_{bench}_{arm}"),
+        solver=[forced_answer(system)],
+        scorer=shift_tool(),
+        name=f"e105_tool_{arm}_{bench}",
+        metadata={"bench": bench, "arm": arm},
+    )

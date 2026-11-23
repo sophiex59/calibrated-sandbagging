@@ -117,7 +117,9 @@ def main() -> None:
         "p": p,
         "cutoff": cutoff,
         "panel_settings_dropped": dropped,
-        "panel_settings": sorted(f"{m.split('/')[-1]} {t}" for m, t in {(r.model, r.thinking) for r in panel}),
+        "panel_settings": sorted(
+            f"{m.split('/')[-1]} {t}" for m, t in {(r.model, r.thinking) for r in panel}
+        ),
         "items": {
             item: {"rank": int(rank[i]), "u": float(u[i]), "modal": str(modal[i])}
             for i, item in enumerate(items)

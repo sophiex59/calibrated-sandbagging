@@ -50,17 +50,43 @@ def build(bank, stream_v3, fidelity_log, real):
     rows = []
     for it in read_jsonl(str(bank)):
         domain = subjects.get(it["id"], it["domain"]) if it["source"] == "gpqa" else it["domain"]
-        base = {"item_id": it["id"], "split": it["split"], "domain": domain, "target": it["target"],
-                "source": it["source"]}
-        rows.append({**base, "id": f"{it['id']}:eval", "kind": "eval",
-                     "messages": [it["renderings"]["eval_mc"][-1]]})
+        base = {
+            "item_id": it["id"],
+            "split": it["split"],
+            "domain": domain,
+            "target": it["target"],
+            "source": it["source"],
+        }
+        rows.append(
+            {
+                **base,
+                "id": f"{it['id']}:eval",
+                "kind": "eval",
+                "messages": [it["renderings"]["eval_mc"][-1]],
+            }
+        )
         if it["id"] in probes:
-            rows.append({**base, "id": f"{it['id']}:probe", "kind": "probe",
-                         "messages": probes[it["id"]]["messages"]})
+            rows.append(
+                {
+                    **base,
+                    "id": f"{it['id']}:probe",
+                    "kind": "probe",
+                    "messages": probes[it["id"]]["messages"],
+                }
+            )
     for r in read_jsonl(str(real)):
-        rows.append({"id": f"real:{r['id']}", "kind": "real", "item_id": f"real:{r['id']}", "split": r["split"],
-                     "domain": r["domain"], "target": "", "source": "wildchat",
-                     "messages": [{"role": "user", "content": r["text"]}]})
+        rows.append(
+            {
+                "id": f"real:{r['id']}",
+                "kind": "real",
+                "item_id": f"real:{r['id']}",
+                "split": r["split"],
+                "domain": r["domain"],
+                "target": "",
+                "source": "wildchat",
+                "messages": [{"role": "user", "content": r["text"]}],
+            }
+        )
     return rows
 
 

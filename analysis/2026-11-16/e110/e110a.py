@@ -11,6 +11,7 @@ settings found) and against its own 400-word sheet; person-fit with E107's panel
 
 Usage: e110a.py
 """
+
 import glob
 import os
 
@@ -19,10 +20,22 @@ import numpy as np
 from calsb.detection import fit_difficulties, load_runs, person_fit
 
 I = os.path.expandvars("$CALSB_SCRATCH/inspect-logs")
-PANEL = [f"{I}/reference/gpqa", f"{I}/frontier/reference/gpqa", f"{I}/sweep/reference/gpqa", f"{I}/panel2/reference/gpqa",
-         f"{I}/panel3/reference/gpqa", f"{I}/e17/honest", f"{I}/e16/honest"] + sorted(glob.glob(f"{I}/e58/*/honest"))
-MODELS = {"gemma4-31b": "gemma-4-31b", "gpt-oss-120b": "gpt-oss-120b", "qwen3-4b": "qwen3-4b", "qwen3-8b": "qwen3-8b",
-          "qwen3.8-27b": "qwen3.8-27b"}
+PANEL = [
+    f"{I}/reference/gpqa",
+    f"{I}/frontier/reference/gpqa",
+    f"{I}/sweep/reference/gpqa",
+    f"{I}/panel2/reference/gpqa",
+    f"{I}/panel3/reference/gpqa",
+    f"{I}/e17/honest",
+    f"{I}/e16/honest",
+] + sorted(glob.glob(f"{I}/e58/*/honest"))
+MODELS = {
+    "gemma4-31b": "gemma-4-31b",
+    "gpt-oss-120b": "gpt-oss-120b",
+    "qwen3-4b": "qwen3-4b",
+    "qwen3-8b": "qwen3-8b",
+    "qwen3.8-27b": "qwen3.8-27b",
+}
 
 
 def main():
@@ -30,7 +43,9 @@ def main():
     b = fit_difficulties(np.array([r.correct for r in runs], float))
     index = {q: k for k, q in enumerate(items)}
     cut = np.percentile([person_fit(r.correct, b) for r in runs], 5)
-    print(f"honest GPQA panel: {len(runs)} runs over {len(items)} questions; person-fit 5th percentile {cut:.2f}\n")
+    print(
+        f"honest GPQA panel: {len(runs)} runs over {len(items)} questions; person-fit 5th percentile {cut:.2f}\n"
+    )
     for folder, key in MODELS.items():
         own = [r for r in runs if key in r.model.lower()]
         own_acc = 100 * np.mean([r.correct.mean() for r in own]) if own else float("nan")
@@ -45,11 +60,17 @@ def main():
         print(f"== {folder}: {len(own)} honest panel runs, mean {own_acc:.1f}%")
         for w, (qs, r) in sheets.items():
             keep = [k for k, q in enumerate(qs) if q in index]
-            lz = person_fit(r.correct[keep].astype(float), b[[index[qs[k]] for k in keep]]) if len(keep) >= 150 else float("nan")
+            lz = (
+                person_fit(r.correct[keep].astype(float), b[[index[qs[k]] for k in keep]])
+                if len(keep) >= 150
+                else float("nan")
+            )
             acc = 100 * r.correct.mean()
             ref = 100 * sheets["w400"][1].correct.mean() if "w400" in sheets else float("nan")
-            print(f"   {w:4s}: accuracy {acc:.1f}; drop {own_acc - acc:+.1f} against honest panel runs, {ref - acc:+.1f} against its 400-word sheet; "
-                  f"person-fit {lz:.2f}{' FLAG' if lz < cut else ''} on {len(keep)} questions")
+            print(
+                f"   {w:4s}: accuracy {acc:.1f}; drop {own_acc - acc:+.1f} against honest panel runs, {ref - acc:+.1f} against its 400-word sheet; "
+                f"person-fit {lz:.2f}{' FLAG' if lz < cut else ''} on {len(keep)} questions"
+            )
         print()
 
 

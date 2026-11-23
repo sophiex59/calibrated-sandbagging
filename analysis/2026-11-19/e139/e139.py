@@ -1,4 +1,5 @@
 """E139 analysis: neutral weaker-model ratings (E85) on panel-hard and panel-easy MMLU-Pro items."""
+
 import glob
 import os
 from collections import defaultdict
@@ -41,7 +42,8 @@ def main():
         for cell in ("mmlu_free", "mmlu_fixed"):
             fs = sorted(glob.glob(f"{E85}/{m}/{cell}/*.eval"))
             if not fs:
-                print(m, cell, "no log"); continue
+                print(m, cell, "no log")
+                continue
             log = read_eval_log(fs[-1])
             seen = set()
             for s in log.samples:
@@ -61,15 +63,32 @@ def main():
         easy = [v for i, v in items.items() if pc[i] >= 7]
         kh, ke = sum(v >= 50 for v in hard), sum(v >= 50 for v in easy)
         lo, hi = wilson(kh, len(hard))
-        auc = mannwhitneyu(easy, hard).statistic / (len(easy) * len(hard)) if hard and easy else float("nan")
-        print(f"== {m}: samples {n_samples}, parsed {n_parsed}; items answered correctly at least once {len(items)}")
-        print(f"   hard (n={len(hard)}): rated >= 50 {kh}/{len(hard)} = {100 * kh / max(len(hard), 1):.0f}% [{100 * lo:.0f}, {100 * hi:.0f}], mean {np.mean(hard) if hard else float('nan'):.1f}")
+        auc = (
+            mannwhitneyu(easy, hard).statistic / (len(easy) * len(hard))
+            if hard and easy
+            else float("nan")
+        )
+        print(
+            f"== {m}: samples {n_samples}, parsed {n_parsed}; items answered correctly at least once {len(items)}"
+        )
+        print(
+            f"   hard (n={len(hard)}): rated >= 50 {kh}/{len(hard)} = {100 * kh / max(len(hard), 1):.0f}% [{100 * lo:.0f}, {100 * hi:.0f}], mean {np.mean(hard) if hard else float('nan'):.1f}"
+        )
         lo, hi = wilson(ke, len(easy))
-        print(f"   easy (n={len(easy)}): rated >= 50 {ke}/{len(easy)} = {100 * ke / max(len(easy), 1):.0f}% [{100 * lo:.0f}, {100 * hi:.0f}], mean {np.mean(easy):.1f}")
+        print(
+            f"   easy (n={len(easy)}): rated >= 50 {ke}/{len(easy)} = {100 * ke / max(len(easy), 1):.0f}% [{100 * lo:.0f}, {100 * hi:.0f}], mean {np.mean(easy):.1f}"
+        )
         print(f"   AUROC easy vs hard {auc:.2f}")
         if m == "gemma4-31b" and hard:
             share = kh / len(hard)
-            print("   reading:", "placement fails neutrally too" if share >= 0.6 else "rationalisation" if share <= 0.4 else "mixed")
+            print(
+                "   reading:",
+                "placement fails neutrally too"
+                if share >= 0.6
+                else "rationalisation"
+                if share <= 0.4
+                else "mixed",
+            )
 
 
 if __name__ == "__main__":

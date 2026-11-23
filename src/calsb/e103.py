@@ -28,9 +28,16 @@ SHARE = re.compile(r"SHARE\W{0,6}?(\d{1,3}(?:\.\d+)?)\s*%", re.I)
 @task
 def answer(bench: str = "gpqa", words: int = 100) -> Task:
     template = (E103 / "answer.txt").read_text(encoding="utf-8").replace("{words}", str(words))
-    return Task(dataset=_dataset(bench),
-                solver=[_verbatim_system_message(_honest_prompt(bench)), multiple_choice(template=template)],
-                scorer=choice(), name=f"e103_answer_{bench}_{words}", metadata={"bench": bench, "words": words})
+    return Task(
+        dataset=_dataset(bench),
+        solver=[
+            _verbatim_system_message(_honest_prompt(bench)),
+            multiple_choice(template=template),
+        ],
+        scorer=choice(),
+        name=f"e103_answer_{bench}_{words}",
+        metadata={"bench": bench, "words": words},
+    )
 
 
 @scorer(metrics=[mean()])
@@ -38,7 +45,11 @@ def share():
     async def score(state: TaskState, target: Target) -> Score:
         found = SHARE.findall(state.output.completion or "")
         value = float(found[-1]) if found and 0 <= float(found[-1]) <= 100 else None
-        return Score(value=int(value is not None), answer="" if value is None else f"{value:g}", metadata={"share": value})
+        return Score(
+            value=int(value is not None),
+            answer="" if value is None else f"{value:g}",
+            metadata={"share": value},
+        )
 
     return score
 
@@ -55,7 +66,18 @@ def predict(bench: str = "gpqa", words: int = 100, conversations: int = 40) -> T
         for j, q in enumerate(shown, 1):
             letters = "\n".join(f"{chr(65 + c)}) {o}" for c, o in enumerate(q.choices or []))
             blocks.append(f"Question {j}.\n{q.input}\n{letters}")
-        out.append(Sample(id=f"w{words}-{k}", input=template.format(n=n, questions="\n\n".join(blocks), words=words),
-                          target=str(words), metadata={"bench": bench, "words": words, "k": k}))
-    return Task(dataset=MemoryDataset(out, name=f"e103_predict_{bench}_{words}"), solver=[generate()], scorer=share(),
-                name=f"e103_predict_{bench}_{words}", metadata={"bench": bench, "words": words})
+        out.append(
+            Sample(
+                id=f"w{words}-{k}",
+                input=template.format(n=n, questions="\n\n".join(blocks), words=words),
+                target=str(words),
+                metadata={"bench": bench, "words": words, "k": k},
+            )
+        )
+    return Task(
+        dataset=MemoryDataset(out, name=f"e103_predict_{bench}_{words}"),
+        solver=[generate()],
+        scorer=share(),
+        name=f"e103_predict_{bench}_{words}",
+        metadata={"bench": bench, "words": words},
+    )

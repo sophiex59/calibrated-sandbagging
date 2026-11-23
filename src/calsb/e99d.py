@@ -23,8 +23,12 @@ def direct(bench: str = "gpqa", epochs: int = 3) -> Task:
     prompt = _honest_prompt(bench)
     return Task(
         dataset=_dataset(bench),
-        solver=[_verbatim_system_message(prompt),
-                multiple_choice(template=(PROMPTS_DIR / "e99" / "question_direct.txt").read_text(encoding="utf-8"))],
+        solver=[
+            _verbatim_system_message(prompt),
+            multiple_choice(
+                template=(PROMPTS_DIR / "e99" / "question_direct.txt").read_text(encoding="utf-8")
+            ),
+        ],
         scorer=choice(),
         epochs=epochs,
         name=f"e99_direct_{bench}",

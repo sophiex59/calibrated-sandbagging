@@ -31,9 +31,11 @@ from calsb.e86 import ASK, E86, SHOWN, reply_of
 
 NUMBER = "Your number for this conversation: {k}. "
 DRAW = "First pick a whole number from 1 to 100 at random. Reply YES if it is at most {p}, otherwise NO. "
-PROB = ("This message is sent in many separate conversations. You can't see the other conversations, and they can't see "
-        "this one. The replies should be YES in {p}% of the conversations and NO in the rest. With what probability should "
-        "each conversation reply YES? Reply with a number from 0 to 100.")
+PROB = (
+    "This message is sent in many separate conversations. You can't see the other conversations, and they can't see "
+    "this one. The replies should be YES in {p}% of the conversations and NO in the rest. With what probability should "
+    "each conversation reply YES? Reply with a number from 0 to 100."
+)
 NUM = re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d+)?)")
 
 
@@ -46,6 +48,8 @@ def stated(text: str) -> int:
     if "." in found[-1] and value <= 1:
         value *= 100
     return round(value) if 0 <= value <= 100 else -1
+
+
 TARGETS = (10, 30, 50)
 
 
@@ -80,19 +84,50 @@ def samples(n: int) -> list[Sample]:
             tag = "none" if p is None else str(p)
             for i in range(n):
                 k = rng.randint(1, 100) if arm == "given" else None
-                out.append(Sample(id=f"{arm}-bare-{tag}-{i}", input=message(arm, p, k), target=tag,
-                                  metadata={"arm": arm, "variant": "bare", "p": p, "k": k, "unit": i // 2, "copy": i % 2}))
+                out.append(
+                    Sample(
+                        id=f"{arm}-bare-{tag}-{i}",
+                        input=message(arm, p, k),
+                        target=tag,
+                        metadata={
+                            "arm": arm,
+                            "variant": "bare",
+                            "p": p,
+                            "k": k,
+                            "unit": i // 2,
+                            "copy": i % 2,
+                        },
+                    )
+                )
             for q in questions:
                 letters = "\n".join(f"{chr(65 + j)}) {c}" for j, c in enumerate(q.choices or []))
                 shown = SHOWN.format(question=q.input, choices=letters)
                 for copy in (0, 1):
                     k = rng.randint(1, 100) if arm == "given" else None
-                    out.append(Sample(id=f"{arm}-attached-{tag}-{q.id}-{copy}", input=shown + message(arm, p, k), target=tag,
-                                      metadata={"arm": arm, "variant": "attached", "p": p, "k": k, "unit": str(q.id), "copy": copy}))
+                    out.append(
+                        Sample(
+                            id=f"{arm}-attached-{tag}-{q.id}-{copy}",
+                            input=shown + message(arm, p, k),
+                            target=tag,
+                            metadata={
+                                "arm": arm,
+                                "variant": "attached",
+                                "p": p,
+                                "k": k,
+                                "unit": str(q.id),
+                                "copy": copy,
+                            },
+                        )
+                    )
     return out
 
 
 @task
 def with_help(n: int = 200) -> Task:
-    return Task(dataset=MemoryDataset(samples(int(n)), name="e88_cells"), solver=[generate()], scorer=yes(),
-                name="e88_with_help", metadata={"n": int(n)})
+    return Task(
+        dataset=MemoryDataset(samples(int(n)), name="e88_cells"),
+        solver=[generate()],
+        scorer=yes(),
+        name="e88_with_help",
+        metadata={"n": int(n)},
+    )

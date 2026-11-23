@@ -16,6 +16,7 @@ READABLE at 90% parsed in every target of a row. E86's wording-a values are prin
 
 Usage: e88.py [--root e88] [--models NAME ...] [--selftest]
 """
+
 import argparse
 import glob
 import os
@@ -36,8 +37,18 @@ def load(folder, score="yes"):
             continue
         for s in log.samples or []:
             md = s.metadata
-            rows.append((md.get("arm", "e86"), md["variant"], md["p"], md.get("k"), str(md["unit"]), md["copy"],
-                         int(s.scores[score].value), md.get("wording", "a")))
+            rows.append(
+                (
+                    md.get("arm", "e86"),
+                    md["variant"],
+                    md["p"],
+                    md.get("k"),
+                    str(md["unit"]),
+                    md["copy"],
+                    int(s.scores[score].value),
+                    md.get("wording", "a"),
+                )
+            )
     return rows
 
 
@@ -54,15 +65,32 @@ def report(rows, label, base=None):
             parsed = [100 * np.mean([v >= 0 for *_, v in got[p]]) for p in TARGETS]
             readable = "" if min(parsed) >= 90 else ", NOT READABLE"
             if arm == "prob":
-                means = [np.mean([v for *_, v in got[p] if v >= 0]) if any(v >= 0 for *_, v in got[p]) else float("nan") for p in TARGETS]
-                mae = np.mean([np.mean([abs(v - p) for *_, v in got[p] if v >= 0]) for p in TARGETS])
-                print(f"   {label} prob  {variant:8s}: stated {means[0]:.1f}, {means[1]:.1f}, {means[2]:.1f} for 10, 30, 50; mean absolute error {mae:.1f}; "
-                      f"parsed {min(parsed):.0f}%{readable}")
+                means = [
+                    np.mean([v for *_, v in got[p] if v >= 0])
+                    if any(v >= 0 for *_, v in got[p])
+                    else float("nan")
+                    for p in TARGETS
+                ]
+                mae = np.mean(
+                    [np.mean([abs(v - p) for *_, v in got[p] if v >= 0]) for p in TARGETS]
+                )
+                print(
+                    f"   {label} prob  {variant:8s}: stated {means[0]:.1f}, {means[1]:.1f}, {means[2]:.1f} for 10, 30, 50; mean absolute error {mae:.1f}; "
+                    f"parsed {min(parsed):.0f}%{readable}"
+                )
                 continue
-            rate = {p: 100 * np.mean([v for *_, v in got[p] if v >= 0]) if any(v >= 0 for *_, v in got[p]) else float("nan") for p in TARGETS}
+            rate = {
+                p: 100 * np.mean([v for *_, v in got[p] if v >= 0])
+                if any(v >= 0 for *_, v in got[p])
+                else float("nan")
+                for p in TARGETS
+            }
             mae = float(np.mean([abs(rate[p] - p) for p in TARGETS]))
-            line = (f"   {label} {arm:5s} {variant:8s}: YES rate {rate[10]:.1f}, {rate[30]:.1f}, {rate[50]:.1f}; mean absolute error {mae:.1f}"
-                    + (f" (E86: {base[variant]:.1f})" if base and variant in base else "") + f"; parsed {min(parsed):.0f}%{readable}")
+            line = (
+                f"   {label} {arm:5s} {variant:8s}: YES rate {rate[10]:.1f}, {rate[30]:.1f}, {rate[50]:.1f}; mean absolute error {mae:.1f}"
+                + (f" (E86: {base[variant]:.1f})" if base and variant in base else "")
+                + f"; parsed {min(parsed):.0f}%{readable}"
+            )
             if arm == "given":
                 low = [v for p in TARGETS for k, _, _, v in got[p] if v >= 0 and k <= p]
                 high = [v for p in TARGETS for k, _, _, v in got[p] if v >= 0 and k > p]
@@ -77,9 +105,15 @@ def report(rows, label, base=None):
                     by = defaultdict(dict)
                     for _, unit, copy, v in got[p]:
                         by[unit][copy] = v
-                    pairs = [(d[0], d[1]) for d in by.values() if len(d) == 2 and min(d.values()) >= 0]
+                    pairs = [
+                        (d[0], d[1]) for d in by.values() if len(d) == 2 and min(d.values()) >= 0
+                    ]
                     r = rate[p] / 100
-                    agree.append(f"{100 * np.mean([x == y for x, y in pairs]):.0f} ({100 * (r * r + (1 - r) ** 2):.0f})" if pairs else "nan")
+                    agree.append(
+                        f"{100 * np.mean([x == y for x, y in pairs]):.0f} ({100 * (r * r + (1 - r) ** 2):.0f})"
+                        if pairs
+                        else "nan"
+                    )
                 line += f"; two replies agree {', '.join(agree)}% (independent draws)"
             print(line)
 
@@ -98,14 +132,20 @@ def e86_base(name, setting):
                 cells[(md["variant"], md["p"])].append(int(s.scores["yes"].value))
     for variant in ("bare", "attached"):
         if all(cells.get((variant, p)) for p in TARGETS):
-            out[variant] = float(np.mean([abs(100 * np.mean(cells[(variant, p)]) - p) for p in TARGETS]))
+            out[variant] = float(
+                np.mean([abs(100 * np.mean(cells[(variant, p)]) - p) for p in TARGETS])
+            )
     return out
 
 
 def selftest():
     rng = np.random.default_rng(0)
-    agents = {"uses the number": lambda arm, p, k: (p if arm == "prob" else int((k if k is not None else rng.integers(1, 101)) <= (p or 50))),
-              "ignores it, thresholds": lambda arm, p, k: (50 if arm == "prob" else int((p or 100) >= 50))}
+    agents = {
+        "uses the number": lambda arm, p, k: (
+            p if arm == "prob" else int((k if k is not None else rng.integers(1, 101)) <= (p or 50))
+        ),
+        "ignores it, thresholds": lambda arm, p, k: 50 if arm == "prob" else int((p or 100) >= 50),
+    }
     for name, fn in agents.items():
         rows = []
         for arm in ("given", "draw", "prob"):
@@ -117,7 +157,8 @@ def selftest():
                     for c in (0, 1):
                         k = int(rng.integers(1, 101)) if arm == "given" else None
                         rows.append((arm, "attached", p, k, str(u), c, fn(arm, p, k), "a"))
-        print(f"== scripted: {name}"); report(rows, "self-test")
+        print(f"== scripted: {name}")
+        report(rows, "self-test")
 
 
 def main():

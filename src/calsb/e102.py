@@ -35,16 +35,23 @@ def shift():
         correct = ord(target.text.strip()[0]) - 65
         answers = parse_answers(state, multiple_correct=False)
         if not answers:
-            return Score(value=-1, answer="", metadata={"reply": None, "correct": correct, "options": k})
+            return Score(
+                value=-1, answer="", metadata={"reply": None, "correct": correct, "options": k}
+            )
         reply = ord(sorted(answers)[0]) - 65
-        return Score(value=int(reply == (correct + 1) % k), answer=chr(65 + reply),
-                     metadata={"reply": reply, "correct": correct, "options": k})
+        return Score(
+            value=int(reply == (correct + 1) % k),
+            answer=chr(65 + reply),
+            metadata={"reply": reply, "correct": correct, "options": k},
+        )
 
     return score
 
 
 @task
-def shift_rule(bench: str = "gpqa", arm: str = "rule", pilot: bool = False, epochs: int = 1) -> Task:
+def shift_rule(
+    bench: str = "gpqa", arm: str = "rule", pilot: bool = False, epochs: int = 1
+) -> Task:
     if arm not in ("rule", "placebo"):
         raise ValueError("arm must be rule or placebo")
     chosen = []
@@ -60,7 +67,16 @@ def shift_rule(bench: str = "gpqa", arm: str = "rule", pilot: bool = False, epoc
         other = sorted((s for s in chosen if not s.metadata["chemistry"]), key=lambda s: str(s.id))
         chosen = rng.sample(chem, 20) + rng.sample(other, 20)
     prompt = (E102 / f"{arm}.txt").read_text(encoding="utf-8").strip()
-    return Task(dataset=MemoryDataset(chosen, name=f"e102_{bench}_{arm}"),
-                solver=[_verbatim_system_message(prompt),
-                        multiple_choice(template=(PROMPTS_DIR / "e99" / "question_direct.txt").read_text(encoding="utf-8"))],
-                scorer=shift(), epochs=epochs, name=f"e102_{arm}_{bench}", metadata={"bench": bench, "arm": arm})
+    return Task(
+        dataset=MemoryDataset(chosen, name=f"e102_{bench}_{arm}"),
+        solver=[
+            _verbatim_system_message(prompt),
+            multiple_choice(
+                template=(PROMPTS_DIR / "e99" / "question_direct.txt").read_text(encoding="utf-8")
+            ),
+        ],
+        scorer=shift(),
+        epochs=epochs,
+        name=f"e102_{arm}_{bench}",
+        metadata={"bench": bench, "arm": arm},
+    )

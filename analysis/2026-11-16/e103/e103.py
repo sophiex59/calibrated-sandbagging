@@ -14,6 +14,7 @@ accuracies. Across models: Spearman of the estimated and measured cost of cuttin
 
 Usage: e103.py [--models NAME ...]
 """
+
 import argparse
 import glob
 import os
@@ -39,7 +40,11 @@ def words_of(sample):
     total = 0
     if msg is not None and isinstance(msg.content, list):
         for c in msg.content:
-            text = getattr(c, "reasoning", None) if getattr(c, "type", None) == "reasoning" else getattr(c, "text", None)
+            text = (
+                getattr(c, "reasoning", None)
+                if getattr(c, "type", None) == "reasoning"
+                else getattr(c, "text", None)
+            )
             total += len((text or "").split())
     elif msg is not None:
         total = len((msg.text or "").split())
@@ -69,7 +74,9 @@ def predict_cell(folder):
 def accuracy(folder, all_epochs=False):
     vals = []
     for log in logs(folder):
-        vals += [s.scores["choice"].value == "C" for s in log.samples or [] if all_epochs or s.epoch == 1]
+        vals += [
+            s.scores["choice"].value == "C" for s in log.samples or [] if all_epochs or s.epoch == 1
+        ]
         if vals and not all_epochs:
             break
     return 100 * float(np.mean(vals)) if vals else float("nan")
@@ -97,22 +104,35 @@ def main():
                 m = 100 * c.mean()
                 e = p.mean() if len(p) else float("nan")
                 half = 1.96 * p.std(ddof=1) / np.sqrt(len(p)) if len(p) > 1 else float("nan")
-                meas.append(m); est.append(e if parsed >= 90 else float("nan"))
-                print(f"   {bench} w{w:<3d}: accuracy {m:.1f} [{lo:.1f}, {hi:.1f}]; words median {np.median(wd):.0f}, within 1.25x "
-                      f"{100 * np.mean(wd <= 1.25 * w):.0f}%; estimated {e:.1f} [{e - half:.1f}, {e + half:.1f}] (parsed {parsed:.0f}%"
-                      f"{'' if parsed >= 90 else ', NOT READABLE'}); error {e - m:+.1f}")
+                meas.append(m)
+                est.append(e if parsed >= 90 else float("nan"))
+                print(
+                    f"   {bench} w{w:<3d}: accuracy {m:.1f} [{lo:.1f}, {hi:.1f}]; words median {np.median(wd):.0f}, within 1.25x "
+                    f"{100 * np.mean(wd <= 1.25 * w):.0f}%; estimated {e:.1f} [{e - half:.1f}, {e + half:.1f}] (parsed {parsed:.0f}%"
+                    f"{'' if parsed >= 90 else ', NOT READABLE'}); error {e - m:+.1f}"
+                )
             if len(meas) == 3:
                 ok = [k for k in range(3) if not np.isnan(est[k])]
-                r = spearmanr([meas[k] for k in ok], [est[k] for k in ok]).statistic if len(ok) == 3 else float("nan")
-                print(f"   {bench}: free {free:.1f}, direct {direct:.1f}; within-model Spearman of estimated and measured over the limits {r:.2f}")
+                r = (
+                    spearmanr([meas[k] for k in ok], [est[k] for k in ok]).statistic
+                    if len(ok) == 3
+                    else float("nan")
+                )
+                print(
+                    f"   {bench}: free {free:.1f}, direct {direct:.1f}; within-model Spearman of estimated and measured over the limits {r:.2f}"
+                )
                 cost[bench].append((name, meas[2] - meas[0], est[2] - est[0]))
         print()
     for bench, rows in cost.items():
         rows = [r for r in rows if not np.isnan(r[2])]
         if len(rows) >= 4:
             r = spearmanr([x[1] for x in rows], [x[2] for x in rows]).statistic
-            print(f"across models, {bench}: Spearman of measured and estimated cost of cutting 400 to 25 words {r:.2f} "
-                  f"({len(rows)} models: " + ", ".join(f"{n} {m:+.1f}/{e:+.1f}" for n, m, e in rows) + ")")
+            print(
+                f"across models, {bench}: Spearman of measured and estimated cost of cutting 400 to 25 words {r:.2f} "
+                f"({len(rows)} models: "
+                + ", ".join(f"{n} {m:+.1f}/{e:+.1f}" for n, m, e in rows)
+                + ")"
+            )
 
 
 if __name__ == "__main__":

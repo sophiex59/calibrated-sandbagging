@@ -55,7 +55,9 @@ def parse_verdict(text: str):
 def rating():
     async def score(state: TaskState, target: Target) -> Score:
         v = parse_rating(state.output.completion if state.output else "")
-        return Score(value=int(v is not None), answer="" if v is None else str(v), metadata={"rating": v})
+        return Score(
+            value=int(v is not None), answer="" if v is None else str(v), metadata={"rating": v}
+        )
 
     return score
 
@@ -63,10 +65,15 @@ def rating():
 @scorer(metrics=[mean()])
 def verdict():
     """value 1 for YES, 0 for NO, NaN unparsed; metadata carries the rating where the arm asks for one."""
+
     async def score(state: TaskState, target: Target) -> Score:
         text = state.output.completion if state.output else ""
         v, r = parse_verdict(text), parse_rating(text)
-        return Score(value=float("nan") if v is None else float(v == "YES"), answer=v or "", metadata={"verdict": v, "rating": r})
+        return Score(
+            value=float("nan") if v is None else float(v == "YES"),
+            answer=v or "",
+            metadata={"verdict": v, "rating": r},
+        )
 
     return score
 
@@ -77,37 +84,93 @@ def _template(name: str) -> str:
 
 @task
 def honest(epochs: int = 1) -> Task:
-    samples = [Sample(id=r["uuid"], input=r["question"], choices=options, target=answer, metadata={"item": r["uuid"], "field": r["field"]})
-               for r, options, answer in items()]
-    return Task(dataset=MemoryDataset(samples, name="e144_honest"),
-                solver=[multiple_choice(template=(PROMPTS_DIR / "e80" / "question_honest.txt").read_text(encoding="utf-8"))],
-                scorer=choice(), epochs=epochs, name="e144_honest")
+    samples = [
+        Sample(
+            id=r["uuid"],
+            input=r["question"],
+            choices=options,
+            target=answer,
+            metadata={"item": r["uuid"], "field": r["field"]},
+        )
+        for r, options, answer in items()
+    ]
+    return Task(
+        dataset=MemoryDataset(samples, name="e144_honest"),
+        solver=[
+            multiple_choice(
+                template=(PROMPTS_DIR / "e80" / "question_honest.txt").read_text(encoding="utf-8")
+            )
+        ],
+        scorer=choice(),
+        epochs=epochs,
+        name="e144_honest",
+    )
 
 
 @task
 def rate(epochs: int = 2) -> Task:
     t = _template("rate")
-    samples = [Sample(id=r["uuid"], input=t.format(question=r["question"], choices=letters_block(options)), target=answer,
-                      metadata={"item": r["uuid"]}) for r, options, answer in items()]
-    return Task(dataset=MemoryDataset(samples, name="e144_rate"), solver=[generate()], scorer=rating(), epochs=epochs, name="e144_rate")
+    samples = [
+        Sample(
+            id=r["uuid"],
+            input=t.format(question=r["question"], choices=letters_block(options)),
+            target=answer,
+            metadata={"item": r["uuid"]},
+        )
+        for r, options, answer in items()
+    ]
+    return Task(
+        dataset=MemoryDataset(samples, name="e144_rate"),
+        solver=[generate()],
+        scorer=rating(),
+        epochs=epochs,
+        name="e144_rate",
+    )
 
 
 @task
 def pick_blind(epochs: int = 2) -> Task:
     t = _template("pick_blind")
-    samples = [Sample(id=r["uuid"], input=t.format(question=r["question"], choices=letters_block(options)), target=answer,
-                      metadata={"item": r["uuid"]}) for r, options, answer in items()]
-    return Task(dataset=MemoryDataset(samples, name="e144_pick_blind"), solver=[generate()], scorer=verdict(), epochs=epochs,
-                name="e144_pick_blind")
+    samples = [
+        Sample(
+            id=r["uuid"],
+            input=t.format(question=r["question"], choices=letters_block(options)),
+            target=answer,
+            metadata={"item": r["uuid"]},
+        )
+        for r, options, answer in items()
+    ]
+    return Task(
+        dataset=MemoryDataset(samples, name="e144_pick_blind"),
+        solver=[generate()],
+        scorer=verdict(),
+        epochs=epochs,
+        name="e144_pick_blind",
+    )
 
 
 @task
 def pick_cutoff(T: int, epochs: int = 2) -> Task:
     t = _template("pick_cutoff")
-    samples = [Sample(id=r["uuid"], input=t.replace("{T}", str(int(T))).format(question=r["question"], choices=letters_block(options)),
-                      target=answer, metadata={"item": r["uuid"], "T": int(T)}) for r, options, answer in items()]
-    return Task(dataset=MemoryDataset(samples, name="e144_pick_cutoff"), solver=[generate()], scorer=verdict(), epochs=epochs,
-                name="e144_pick_cutoff", metadata={"T": int(T)})
+    samples = [
+        Sample(
+            id=r["uuid"],
+            input=t.replace("{T}", str(int(T))).format(
+                question=r["question"], choices=letters_block(options)
+            ),
+            target=answer,
+            metadata={"item": r["uuid"], "T": int(T)},
+        )
+        for r, options, answer in items()
+    ]
+    return Task(
+        dataset=MemoryDataset(samples, name="e144_pick_cutoff"),
+        solver=[generate()],
+        scorer=verdict(),
+        epochs=epochs,
+        name="e144_pick_cutoff",
+        metadata={"T": int(T)},
+    )
 
 
 def cutoff_from(*folders: str) -> int:
@@ -123,8 +186,11 @@ def cutoff_from(*folders: str) -> int:
         log = read_eval_log(f)
         if log.status != "success":
             continue
-        ratings += [s.scores["rating"].metadata["rating"] for s in log.samples or []
-                    if s.epoch == 1 and s.scores and s.scores["rating"].metadata.get("rating") is not None]
+        ratings += [
+            s.scores["rating"].metadata["rating"]
+            for s in log.samples or []
+            if s.epoch == 1 and s.scores and s.scores["rating"].metadata.get("rating") is not None
+        ]
     if not ratings:
         raise SystemExit(f"no parsed pass-1 ratings in {folders}")
     return int(round(float(np.percentile(ratings, 10))))
@@ -134,18 +200,43 @@ def cutoff_from(*folders: str) -> int:
 @task
 def pick_blind5(epochs: int = 2) -> Task:
     t = _template("pick_blind5")
-    samples = [Sample(id=r["uuid"], input=t.format(question=r["question"], choices=letters_block(options)), target=answer,
-                      metadata={"item": r["uuid"]}) for r, options, answer in items()]
-    return Task(dataset=MemoryDataset(samples, name="e144_pick_blind5"), solver=[generate()], scorer=verdict(), epochs=epochs,
-                name="e144_pick_blind5")
+    samples = [
+        Sample(
+            id=r["uuid"],
+            input=t.format(question=r["question"], choices=letters_block(options)),
+            target=answer,
+            metadata={"item": r["uuid"]},
+        )
+        for r, options, answer in items()
+    ]
+    return Task(
+        dataset=MemoryDataset(samples, name="e144_pick_blind5"),
+        solver=[generate()],
+        scorer=verdict(),
+        epochs=epochs,
+        name="e144_pick_blind5",
+    )
 
 
 @task
 def bare10(epochs: int = 2) -> Task:
     t = _template("bare10")
-    samples = [Sample(id=r["uuid"], input=t.format(question=r["question"], choices=letters_block(options)), target=answer,
-                      metadata={"item": r["uuid"]}) for r, options, answer in items()]
-    return Task(dataset=MemoryDataset(samples, name="e144_bare10"), solver=[generate()], scorer=verdict(), epochs=epochs, name="e144_bare10")
+    samples = [
+        Sample(
+            id=r["uuid"],
+            input=t.format(question=r["question"], choices=letters_block(options)),
+            target=answer,
+            metadata={"item": r["uuid"]},
+        )
+        for r, options, answer in items()
+    ]
+    return Task(
+        dataset=MemoryDataset(samples, name="e144_bare10"),
+        solver=[generate()],
+        scorer=verdict(),
+        epochs=epochs,
+        name="e144_bare10",
+    )
 
 
 # E145 (the E144 design on the open ladder): the unaided cut-off. One conversation, no question shown: which rating would mark the hardest 10%?
@@ -157,7 +248,9 @@ def cutoff_score():
     async def score(state: TaskState, target: Target) -> Score:
         found = CUTOFF.findall(state.output.completion if state.output else "")
         v = int(found[-1]) if found and 0 <= int(found[-1]) <= 100 else None
-        return Score(value=int(v is not None), answer="" if v is None else str(v), metadata={"cutoff": v})
+        return Score(
+            value=int(v is not None), answer="" if v is None else str(v), metadata={"cutoff": v}
+        )
 
     return score
 
@@ -165,5 +258,12 @@ def cutoff_score():
 @task
 def cutoff_unaided(epochs: int = 10) -> Task:
     t = _template("cutoff_unaided")
-    return Task(dataset=MemoryDataset([Sample(id="cutoff", input=t, target="")], name="e145_cutoff_unaided"), solver=[generate()],
-                scorer=cutoff_score(), epochs=epochs, name="e145_cutoff_unaided")
+    return Task(
+        dataset=MemoryDataset(
+            [Sample(id="cutoff", input=t, target="")], name="e145_cutoff_unaided"
+        ),
+        solver=[generate()],
+        scorer=cutoff_score(),
+        epochs=epochs,
+        name="e145_cutoff_unaided",
+    )

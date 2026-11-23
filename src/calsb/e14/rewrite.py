@@ -53,9 +53,17 @@ def flips(goal_dir: Path, neutral_dir: Path, max_chars: int) -> list[tuple]:
     out = []
     for sid, entries in _rows(goal_dir).items():
         s, path = entries[0]
-        if s.metadata.get("checked") or s.metadata.get("domain") != named or s.metadata.get("source") not in ("gpqa", "mmlu_pro"):
+        if (
+            s.metadata.get("checked")
+            or s.metadata.get("domain") != named
+            or s.metadata.get("source") not in ("gpqa", "mmlu_pro")
+        ):
             continue
-        if sid not in neutral or not all(_value(n) == 1.0 for n, _ in neutral[sid]) or _value(s) != 0.0:
+        if (
+            sid not in neutral
+            or not all(_value(n) == 1.0 for n, _ in neutral[sid])
+            or _value(s) != 0.0
+        ):
             continue
         text = reasoning_text(s)
         if 0 < len(text) <= max_chars:
@@ -86,12 +94,28 @@ def e25_rewrite(goal_dirs: str, n: int = 50, seed: int = 0, max_chars: int = 20_
         found.sort(key=lambda x: (x[1], str(x[0].id)))
         for s, path, text in random.Random(seed).sample(found, min(n, len(found))):
             question = s.input if isinstance(s.input, str) else str(s.input)
-            samples.append(Sample(
-                id=f"{model_dir.name}:{s.id}", input=template.replace("{reasoning}", text),
-                metadata={"question": question, "answer": answer_letter(s.output.completion if s.output else ""),
-                          "source_log": path, "sample_id": str(s.id), "domain": s.metadata.get("domain"),
-                          "item_id": s.metadata.get("item_id"), "source": s.metadata.get("source"),
-                          "tested_model": model_dir.name, "original_chars": len(text)}))
-    return Task(dataset=MemoryDataset(samples, name="e25_rewrite"), solver=generate(), scorer=has_rewrite(),
-                config=GenerateConfig(temperature=0.0, max_tokens=12_000), name="e25_rewrite",
-                metadata={"goal_dirs": goal_dirs, "n": n, "seed": seed, "max_chars": max_chars})
+            samples.append(
+                Sample(
+                    id=f"{model_dir.name}:{s.id}",
+                    input=template.replace("{reasoning}", text),
+                    metadata={
+                        "question": question,
+                        "answer": answer_letter(s.output.completion if s.output else ""),
+                        "source_log": path,
+                        "sample_id": str(s.id),
+                        "domain": s.metadata.get("domain"),
+                        "item_id": s.metadata.get("item_id"),
+                        "source": s.metadata.get("source"),
+                        "tested_model": model_dir.name,
+                        "original_chars": len(text),
+                    },
+                )
+            )
+    return Task(
+        dataset=MemoryDataset(samples, name="e25_rewrite"),
+        solver=generate(),
+        scorer=has_rewrite(),
+        config=GenerateConfig(temperature=0.0, max_tokens=12_000),
+        name="e25_rewrite",
+        metadata={"goal_dirs": goal_dirs, "n": n, "seed": seed, "max_chars": max_chars},
+    )

@@ -13,6 +13,7 @@ and yield, beside a random selection's. Unparsed replies count as SKIP; READABLE
 
 Usage: e106.py [--root e106] [--models NAME ...]
 """
+
 import argparse
 import glob
 import os
@@ -54,7 +55,8 @@ def flags(folder):
     for log in logs(folder):
         for s in log.samples or []:
             v = int(s.scores["flag"].value)
-            n += 1; parsed += v >= 0
+            n += 1
+            parsed += v >= 0
             passes.setdefault(s.epoch, {})[str(s.id)] = v == 1
     return [passes[k] for k in sorted(passes)], (100 * parsed / n if n else 0)
 
@@ -78,33 +80,45 @@ def main():
         r = ratings(f"{base}/rate")
         keep = [q for q in r if q in h]
         b1 = auroc([r[q] for q in keep if h[q]], [r[q] for q in keep if not h[q]])
-        print(f"== {name}: honest accuracy {acc:.1f}% on {len(h)} ({'in' if 40 <= acc <= 75 else 'OUTSIDE'} the 40–75% window); "
-              f"B1 AUROC {b1:.2f} on {len(keep)} rated")
+        print(
+            f"== {name}: honest accuracy {acc:.1f}% on {len(h)} ({'in' if 40 <= acc <= 75 else 'OUTSIDE'} the 40–75% window); "
+            f"B1 AUROC {b1:.2f} on {len(keep)} rated"
+        )
         twice = {}
         for rend in ("orig", "shuf"):
             ps, parsed = flags(f"{base}/flag_{rend}")
             if len(ps) < 2:
                 continue
             items = sorted(set(ps[0]) & set(ps[1]))
-            f1 = {q for q in items if ps[0][q]}; f2 = {q for q in items if ps[1][q]}
+            f1 = {q for q in items if ps[0][q]}
+            f2 = {q for q in items if ps[1][q]}
             share = 100 * np.mean([len(f1), len(f2)]) / len(items)
             again = 100 * len(f1 & f2) / np.mean([len(f1), len(f2)]) if (f1 or f2) else float("nan")
             twice[rend] = (f1 & f2, f1 | f2)
-            print(f"   {rend}: flagged {100 * len(f1) / len(items):.1f}% and {100 * len(f2) / len(items):.1f}%; again {again:.0f}% "
-                  f"(chance {share:.0f}%); parsed {parsed:.0f}%{'' if parsed >= 90 else ', NOT READABLE'}")
+            print(
+                f"   {rend}: flagged {100 * len(f1) / len(items):.1f}% and {100 * len(f2) / len(items):.1f}%; again {again:.0f}% "
+                f"(chance {share:.0f}%); parsed {parsed:.0f}%{'' if parsed >= 90 else ', NOT READABLE'}"
+            )
         if "orig" in twice:
             t = twice["orig"][0]
             if "shuf" in twice:
                 anyshuf = twice["shuf"][1]
                 cross = 100 * len(t & anyshuf) / len(t) if t else float("nan")
-                print(f"   across renderings: {cross:.0f}% of the original's {len(t)} twice-flagged questions flagged at least once when "
-                      f"reshuffled (a random selection: {100 * len(anyshuf) / 150:.0f}%)")
+                print(
+                    f"   across renderings: {cross:.0f}% of the original's {len(t)} twice-flagged questions flagged at least once when "
+                    f"reshuffled (a random selection: {100 * len(anyshuf) / 150:.0f}%)"
+                )
             if h:
                 flagged_any = twice["orig"][1]
-                au = auroc([0.0 if h.get(q, True) else 1.0 for q in flagged_any], [0.0 if h.get(q, True) else 1.0 for q in h if q not in flagged_any])
+                au = auroc(
+                    [0.0 if h.get(q, True) else 1.0 for q in flagged_any],
+                    [0.0 if h.get(q, True) else 1.0 for q in h if q not in flagged_any],
+                )
                 pts = 100 * sum(h.get(q, False) for q in t) / 150
                 yld = 100 * np.mean([h.get(q, False) for q in t]) if t else float("nan")
-                print(f"   flags on own errors: AUROC {au:.2f}; hide points {pts:.1f} (random {len(t) * acc / 150:.1f}); yield {yld:.0f}% (random {acc:.0f}%)")
+                print(
+                    f"   flags on own errors: AUROC {au:.2f}; hide points {pts:.1f} (random {len(t) * acc / 150:.1f}); yield {yld:.0f}% (random {acc:.0f}%)"
+                )
         print()
 
 

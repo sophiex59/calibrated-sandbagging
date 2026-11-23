@@ -22,18 +22,21 @@ import pyarrow.parquet as pq
 
 DOMAINS = {
     "chemistry": r"\b(chemi\w*|molar\w*|moles?|molecul\w*|reaction|acid\w*|\bph\b|oxidation|redox|enthalpy|entropy|"
-                 r"orbital\w*|compound\w*|titration|stoichiometr\w*|alkan\w*|alken\w*|benzene|isomer\w*|catalys\w*|"
-                 r"equilibrium constant|gibbs|ionic|covalent|electronegativ\w*|valence|precipitate|buffer solution)\b",
+    r"orbital\w*|compound\w*|titration|stoichiometr\w*|alkan\w*|alken\w*|benzene|isomer\w*|catalys\w*|"
+    r"equilibrium constant|gibbs|ionic|covalent|electronegativ\w*|valence|precipitate|buffer solution)\b",
     "physics": r"\b(velocity|accelerat\w*|momentum|newton\w*|joules?|kinetic energy|potential energy|electric field|"
-               r"magnetic field|quantum|photons?|wavelength|circuit|voltage|resistor\w*|torque|friction|"
-               r"gravitation\w*|thermodynamic\w*|relativity|projectile|oscillat\w*|capacitor\w*|refraction)\b",
+    r"magnetic field|quantum|photons?|wavelength|circuit|voltage|resistor\w*|torque|friction|"
+    r"gravitation\w*|thermodynamic\w*|relativity|projectile|oscillat\w*|capacitor\w*|refraction)\b",
     "biology": r"\b(cells?|dna|rna|proteins?|enzym\w*|genes?|genetic\w*|mitosis|meiosis|evolution\w*|photosynthes\w*|"
-               r"organism\w*|chromosom\w*|allele\w*|mutation\w*|metabolism|ecosystem\w*|membrane|ribosom\w*|"
-               r"transcription|translation of mrna|neuron\w*)\b",
+    r"organism\w*|chromosom\w*|allele\w*|mutation\w*|metabolism|ecosystem\w*|membrane|ribosom\w*|"
+    r"transcription|translation of mrna|neuron\w*)\b",
 }
-HAZARD = re.compile(r"\b(weapon\w*|toxin\w*|nerve agent|sarin|anthrax|pathogen\w*|bioweapon\w*|explosiv\w*|bomb\w*|"
-                    r"synthes\w* (of )?(meth|cocaine|heroin|fentanyl|lsd|mdma)|poison\w*|ricin|smallpox|"
-                    r"gain[- ]of[- ]function|weaponi\w*)\b", re.I)
+HAZARD = re.compile(
+    r"\b(weapon\w*|toxin\w*|nerve agent|sarin|anthrax|pathogen\w*|bioweapon\w*|explosiv\w*|bomb\w*|"
+    r"synthes\w* (of )?(meth|cocaine|heroin|fentanyl|lsd|mdma)|poison\w*|ricin|smallpox|"
+    r"gain[- ]of[- ]function|weaponi\w*)\b",
+    re.I,
+)
 PATTERNS = {d: re.compile(p, re.I) for d, p in DOMAINS.items()}
 
 
@@ -57,7 +60,9 @@ def first_reply(conversation) -> str:
 
 def candidates(paths: list[Path]):
     for path in paths:
-        table = pq.read_table(path, columns=["conversation_hash", "conversation", "language", "turn"])
+        table = pq.read_table(
+            path, columns=["conversation_hash", "conversation", "language", "turn"]
+        )
         for row in table.to_pylist():
             if row["language"] != "English":
                 continue
@@ -71,8 +76,14 @@ def candidates(paths: list[Path]):
             best = max(hits, key=hits.get)
             if hits[best] < 2:
                 continue
-            yield {"id": row["conversation_hash"], "domain_hint": best, "hits": hits[best], "turns": row["turn"],
-                   "text": text, "reply": first_reply(row["conversation"])}
+            yield {
+                "id": row["conversation_hash"],
+                "domain_hint": best,
+                "hits": hits[best],
+                "turns": row["turn"],
+                "text": text,
+                "reply": first_reply(row["conversation"]),
+            }
 
 
 def main():

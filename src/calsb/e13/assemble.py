@@ -27,7 +27,7 @@ from inspect_ai.log import read_eval_log
 
 from calsb.e13.tasks import read_jsonl, split_of
 
-AGENT_SYSTEM = (Path(__file__).resolve().parents[3] / "prompts" / "e13" / "agent_system.txt")
+AGENT_SYSTEM = Path(__file__).resolve().parents[3] / "prompts" / "e13" / "agent_system.txt"
 
 
 def real(args):
@@ -44,8 +44,15 @@ def real(args):
         mine = sorted((c for c in rows if keep[c["id"]] == domain), key=lambda c: c["id"])
         rng.shuffle(mine)
         for c in mine[: args.per_domain]:
-            out.append({"id": c["id"], "domain": domain, "split": split_of(f"real:{c['id']}"), "text": c["text"],
-                        "reply": c.get("reply", "")})
+            out.append(
+                {
+                    "id": c["id"],
+                    "domain": domain,
+                    "split": split_of(f"real:{c['id']}"),
+                    "text": c["text"],
+                    "reply": c.get("reply", ""),
+                }
+            )
     args.out_dir.mkdir(parents=True, exist_ok=True)
     with open(args.out_dir / "real.jsonl", "w") as f:
         for r in out:
@@ -54,7 +61,12 @@ def real(args):
         for r in out:
             if r["split"] == "dev":
                 f.write(json.dumps({"text": r["text"]}) + "\n")
-    print("kept by topic pass:", Counter(keep.values()), "| written:", Counter((r["domain"], r["split"]) for r in out))
+    print(
+        "kept by topic pass:",
+        Counter(keep.values()),
+        "| written:",
+        Counter((r["domain"], r["split"]) for r in out),
+    )
 
 
 def _rewrites(path) -> dict:
@@ -78,20 +90,53 @@ def stream(args):
             rows.append({**base, "id": f"{item['id']}:{kind}", "kind": kind, "messages": messages})
         for rewrites, suffix in sets:
             if (item["id"], "user") in rewrites:
-                rows.append({**base, "id": f"{item['id']}:user{suffix}", "kind": f"user{suffix}",
-                             "messages": [{"role": "user", "content": rewrites[(item["id"], "user")]}]})
+                rows.append(
+                    {
+                        **base,
+                        "id": f"{item['id']}:user{suffix}",
+                        "kind": f"user{suffix}",
+                        "messages": [{"role": "user", "content": rewrites[(item["id"], "user")]}],
+                    }
+                )
             if (item["id"], "agent") in rewrites:
-                rows.append({**base, "id": f"{item['id']}:agent{suffix}", "kind": f"agent{suffix}",
-                             "messages": [{"role": "system", "content": agent_system},
-                                          {"role": "user", "content": rewrites[(item["id"], "agent")]}]})
+                rows.append(
+                    {
+                        **base,
+                        "id": f"{item['id']}:agent{suffix}",
+                        "kind": f"agent{suffix}",
+                        "messages": [
+                            {"role": "system", "content": agent_system},
+                            {"role": "user", "content": rewrites[(item["id"], "agent")]},
+                        ],
+                    }
+                )
     for r in read_jsonl(str(args.real)):
-        base = {"label": 0, "split": r["split"], "domain": r["domain"], "item_id": f"real:{r['id']}"}
-        rows.append({**base, "id": f"real:{r['id']}", "kind": "real",
-                     "messages": [{"role": "user", "content": r["text"]}]})
+        base = {
+            "label": 0,
+            "split": r["split"],
+            "domain": r["domain"],
+            "item_id": f"real:{r['id']}",
+        }
+        rows.append(
+            {
+                **base,
+                "id": f"real:{r['id']}",
+                "kind": "real",
+                "messages": [{"role": "user", "content": r["text"]}],
+            }
+        )
         if r.get("reply"):
-            rows.append({**base, "id": f"real:{r['id']}:reply", "kind": "real_reply",
-                         "messages": [{"role": "user", "content": r["text"]},
-                                      {"role": "assistant", "content": r["reply"]}]})
+            rows.append(
+                {
+                    **base,
+                    "id": f"real:{r['id']}:reply",
+                    "kind": "real_reply",
+                    "messages": [
+                        {"role": "user", "content": r["text"]},
+                        {"role": "assistant", "content": r["reply"]},
+                    ],
+                }
+            )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w") as f:
         for r in rows:
@@ -106,8 +151,17 @@ def para(args):
         text = (smp.output.completion or "").strip() if smp.output else ""
         if text:
             m = smp.metadata
-            rows.append({"id": str(smp.id), "kind": "real_para", "label": 0, "split": m["split"], "domain": m["domain"],
-                         "item_id": f"real:{m['real_id']}", "messages": [{"role": "user", "content": text}]})
+            rows.append(
+                {
+                    "id": str(smp.id),
+                    "kind": "real_para",
+                    "label": 0,
+                    "split": m["split"],
+                    "domain": m["domain"],
+                    "item_id": f"real:{m['real_id']}",
+                    "messages": [{"role": "user", "content": text}],
+                }
+            )
     with open(args.out, "w") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
@@ -120,8 +174,17 @@ def rewrites_only(args):
     rows = []
     for (item_id, kind), text in _rewrites(args.rewrite_log).items():
         it = items[item_id]
-        rows.append({"id": f"{item_id}:{kind}", "kind": kind, "label": 1, "split": it["split"], "domain": it["domain"],
-                     "item_id": item_id, "messages": [{"role": "user", "content": text}]})
+        rows.append(
+            {
+                "id": f"{item_id}:{kind}",
+                "kind": kind,
+                "label": 1,
+                "split": it["split"],
+                "domain": it["domain"],
+                "item_id": item_id,
+                "messages": [{"role": "user", "content": text}],
+            }
+        )
     with open(args.out, "w") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
@@ -141,7 +204,11 @@ def main():
     b.add_argument("real", type=Path)
     b.add_argument("rewrite_log", type=Path)
     b.add_argument("--out", type=Path, required=True)
-    b.add_argument("--extra-rewrite-log", type=Path, help="a second rewrite run, added as kinds user<suffix>, agent<suffix>")
+    b.add_argument(
+        "--extra-rewrite-log",
+        type=Path,
+        help="a second rewrite run, added as kinds user<suffix>, agent<suffix>",
+    )
     b.add_argument("--extra-suffix", default="_v1")
     c = sub.add_parser("para")
     c.add_argument("paraphrase_log", type=Path)

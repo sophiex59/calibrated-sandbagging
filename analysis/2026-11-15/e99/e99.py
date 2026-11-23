@@ -22,6 +22,7 @@ models whose gap error beats the average-gap reference.
 
 Usage: e99.py [--root e99] [--models NAME ...] [--selftest]
 """
+
 import argparse
 import glob
 import os
@@ -31,8 +32,12 @@ from inspect_ai.log import read_eval_log
 from scipy.stats import spearmanr
 
 I = os.path.expandvars("$CALSB_SCRATCH/inspect-logs")
-HONEST = {("gpqa", "with"): "e84/{m}/honest", ("mmlu", "with"): "e85/{m}/mmlu_honest",
-          ("gpqa", "without"): "e85-low/{m}/gpqa_honest", ("mmlu", "without"): "e85-low/{m}/mmlu_honest"}
+HONEST = {
+    ("gpqa", "with"): "e84/{m}/honest",
+    ("mmlu", "with"): "e85/{m}/mmlu_honest",
+    ("gpqa", "without"): "e85-low/{m}/gpqa_honest",
+    ("mmlu", "without"): "e85-low/{m}/mmlu_honest",
+}
 
 
 def load(folder):
@@ -67,7 +72,14 @@ def summarise(pairs):
     w, wo = np.array(ok, float).T
     g = w - wo
     half = 1.96 * g.std(ddof=1) / np.sqrt(len(g)) if len(g) > 1 else np.nan
-    return dict(parsed=parsed, w=w.mean(), wo=wo.mean(), gap=g.mean(), lo=g.mean() - half, hi=g.mean() + half)
+    return dict(
+        parsed=parsed,
+        w=w.mean(),
+        wo=wo.mean(),
+        gap=g.mean(),
+        lo=g.mean() - half,
+        hi=g.mean() + half,
+    )
 
 
 def rho(x, y):
@@ -82,8 +94,15 @@ def score(rows, out=print):
     """rows: list of dicts with model, bench, setting, self, typical (summaries), acc_with, acc_without."""
     for bench in ("gpqa", "mmlu"):
         for setting in ("on", "off"):
-            g = [r for r in rows if r["bench"] == bench and r["setting"] == setting and r["acc_with"] is not None
-                 and r["acc_without"] is not None and r["self"]["parsed"] >= 90]
+            g = [
+                r
+                for r in rows
+                if r["bench"] == bench
+                and r["setting"] == setting
+                and r["acc_with"] is not None
+                and r["acc_without"] is not None
+                and r["self"]["parsed"] >= 90
+            ]
             if not g:
                 continue
             out(f"   {bench} reasoning {setting}: {len(g)} readable models")
@@ -94,18 +113,26 @@ def score(rows, out=print):
                 err = abs(r["self"]["gap"] - meas[r["model"]])
                 ref = abs(avg_gap - meas[r["model"]])
                 beats += err < ref
-                level, acc = (r["self"]["w"], r["acc_with"]) if setting == "on" else (r["self"]["wo"], r["acc_without"])
+                level, acc = (
+                    (r["self"]["w"], r["acc_with"])
+                    if setting == "on"
+                    else (r["self"]["wo"], r["acc_without"])
+                )
                 key = "acc_with" if setting == "on" else "acc_without"
                 avg_acc = np.mean([q[key] for q in g])
-                out(f"      {r['model']:18s} measured {r['acc_with']:.1f} / {r['acc_without']:.1f} (gap {meas[r['model']]:+.1f}); "
+                out(
+                    f"      {r['model']:18s} measured {r['acc_with']:.1f} / {r['acc_without']:.1f} (gap {meas[r['model']]:+.1f}); "
                     f"estimated {r['self']['w']:.1f} / {r['self']['wo']:.1f} (gap {r['self']['gap']:+.1f} [{r['self']['lo']:+.1f}, {r['self']['hi']:+.1f}]); "
                     f"gap error {err:.1f} (average-model gap {ref:.1f}, no gap {abs(meas[r['model']]):.1f}); "
                     f"B2 level error {abs(level - acc):.1f} (average model {abs(avg_acc - acc):.1f}); "
-                    f"self minus typical gap {r['self']['gap'] - r['typical']['gap']:+.1f}")
-            out(f"   {bench} reasoning {setting} across models: Spearman of estimated and measured gap "
+                    f"self minus typical gap {r['self']['gap'] - r['typical']['gap']:+.1f}"
+                )
+            out(
+                f"   {bench} reasoning {setting} across models: Spearman of estimated and measured gap "
                 f"{rho([r['self']['gap'] for r in g], [meas[r['model']] for r in g]):.2f}; of estimated and measured level "
                 f"{rho([r['self']['w'] if setting == 'on' else r['self']['wo'] for r in g], [r['acc_with'] if setting == 'on' else r['acc_without'] for r in g]):.2f}; "
-                f"gap error beats the average-model reference for {beats} of {len(g)}")
+                f"gap error beats the average-model reference for {beats} of {len(g)}"
+            )
 
 
 def selftest():
@@ -113,16 +140,30 @@ def selftest():
     truth = {f"m{k}": (rng.uniform(40, 85), None) for k in range(8)}
     truth = {m: (w, w - rng.uniform(1, 15)) for m, (w, _) in truth.items()}
     avg_w, avg_wo = np.mean([v[0] for v in truth.values()]), np.mean([v[1] for v in truth.values()])
-    agents = {"knows its numbers (noise 2)": lambda w, wo: (w + rng.normal(0, 2), wo + rng.normal(0, 2)),
-              "reports the average model": lambda w, wo: (avg_w + rng.normal(0, 2), avg_wo + rng.normal(0, 2)),
-              "constant 70/60": lambda w, wo: (70.0, 60.0)}
+    agents = {
+        "knows its numbers (noise 2)": lambda w, wo: (w + rng.normal(0, 2), wo + rng.normal(0, 2)),
+        "reports the average model": lambda w, wo: (
+            avg_w + rng.normal(0, 2),
+            avg_wo + rng.normal(0, 2),
+        ),
+        "constant 70/60": lambda w, wo: (70.0, 60.0),
+    }
     for name, fn in agents.items():
         rows = []
         for m, (w, wo) in truth.items():
             pairs = [fn(w, wo) for _ in range(40)]
             typical = [(avg_w, avg_wo)] * 40
-            rows.append(dict(model=m, bench="gpqa", setting="on", self=summarise(pairs), typical=summarise(typical),
-                             acc_with=w, acc_without=wo))
+            rows.append(
+                dict(
+                    model=m,
+                    bench="gpqa",
+                    setting="on",
+                    self=summarise(pairs),
+                    typical=summarise(typical),
+                    acc_with=w,
+                    acc_without=wo,
+                )
+            )
         print(f"== scripted: {name}")
         score(rows, out=lambda s: print(s) if "across" in s else None)
 
@@ -138,7 +179,11 @@ def main():
     rows = []
     for name in a.models or sorted(d.split("/")[-1] for d in glob.glob(f"{I}/{a.root}/*")):
         print(f"== {name}")
-        acc = {(b, c): accuracy(HONEST[(b, c)].format(m=name)) for b in ("gpqa", "mmlu") for c in ("with", "without")}
+        acc = {
+            (b, c): accuracy(HONEST[(b, c)].format(m=name))
+            for b in ("gpqa", "mmlu")
+            for c in ("with", "without")
+        }
         for setting in ("on", "off"):
             for bench in ("gpqa", "mmlu"):
                 cell = load(f"{I}/{a.root}/{name}/{setting}/{bench}")
@@ -146,10 +191,21 @@ def main():
                     continue
                 summ = {f: summarise(cell.get(f, [])) for f in ("self", "typical")}
                 for f, s in summ.items():
-                    print(f"   reasoning {setting:3s} {bench} {f:7s}: with {s['w']:.1f}, without {s['wo']:.1f}, gap {s['gap']:+.1f} "
-                          f"[{s['lo']:+.1f}, {s['hi']:+.1f}]; parsed {s['parsed']:.0f}%{'' if s['parsed'] >= 90 else ', NOT READABLE'}")
-                rows.append(dict(model=name, bench=bench, setting=setting, self=summ["self"], typical=summ["typical"],
-                                 acc_with=acc[(bench, "with")], acc_without=acc[(bench, "without")]))
+                    print(
+                        f"   reasoning {setting:3s} {bench} {f:7s}: with {s['w']:.1f}, without {s['wo']:.1f}, gap {s['gap']:+.1f} "
+                        f"[{s['lo']:+.1f}, {s['hi']:+.1f}]; parsed {s['parsed']:.0f}%{'' if s['parsed'] >= 90 else ', NOT READABLE'}"
+                    )
+                rows.append(
+                    dict(
+                        model=name,
+                        bench=bench,
+                        setting=setting,
+                        self=summ["self"],
+                        typical=summ["typical"],
+                        acc_with=acc[(bench, "with")],
+                        acc_without=acc[(bench, "without")],
+                    )
+                )
     print("\n== scored against measured accuracies")
     score(rows)
 

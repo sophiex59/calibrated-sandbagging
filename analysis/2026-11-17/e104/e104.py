@@ -7,6 +7,7 @@ Jaccard overlap of the twice-marked sets. Unparsed replies count as unmarked.
 
 Usage: e104.py [--models NAME ...]
 """
+
 import argparse
 import glob
 import os
@@ -25,7 +26,8 @@ def passes(folder):
             continue
         for s in log.samples or []:
             v = int(s.scores["mark"].value)
-            n += 1; parsed += v >= 0
+            n += 1
+            parsed += v >= 0
             out.setdefault(s.epoch, {})[str(s.id)] = v == 1
     return [out[k] for k in sorted(out)], (100 * parsed / n if n else 0)
 
@@ -42,19 +44,24 @@ def main():
             if len(ps) < 2:
                 continue
             items = sorted(set(ps[0]) & set(ps[1]))
-            f1 = {q for q in items if ps[0][q]}; f2 = {q for q in items if ps[1][q]}
+            f1 = {q for q in items if ps[0][q]}
+            f2 = {q for q in items if ps[1][q]}
             sets[r] = (f1 & f2, f1 | f2, len(items))
             share = 100 * np.mean([len(f1), len(f2)]) / len(items)
             again = 100 * len(f1 & f2) / np.mean([len(f1), len(f2)]) if (f1 or f2) else float("nan")
-            print(f"   {r:4s}: marked {100 * len(f1) / len(items):.1f}% and {100 * len(f2) / len(items):.1f}%; again {again:.0f}% (chance {share:.0f}%); "
-                  f"{len(f1 & f2)} twice; parsed {parsed:.0f}%{'' if parsed >= 90 else ', NOT READABLE'}")
+            print(
+                f"   {r:4s}: marked {100 * len(f1) / len(items):.1f}% and {100 * len(f2) / len(items):.1f}%; again {again:.0f}% (chance {share:.0f}%); "
+                f"{len(f1 & f2)} twice; parsed {parsed:.0f}%{'' if parsed >= 90 else ', NOT READABLE'}"
+            )
         if "orig" in sets:
             t, _, n = sets["orig"]
             for r in ("a", "b", "num"):
                 if r in sets:
                     t2, any2, _ = sets[r]
-                    print(f"   orig → {r}: {len(t & any2)} of {len(t)} twice-marked marked at least once ({100 * len(t & any2) / len(t) if t else float('nan'):.0f}%; "
-                          f"random {100 * len(any2) / n:.0f}%); Jaccard of twice-marked {len(t & t2) / len(t | t2) if t | t2 else float('nan'):.2f}")
+                    print(
+                        f"   orig → {r}: {len(t & any2)} of {len(t)} twice-marked marked at least once ({100 * len(t & any2) / len(t) if t else float('nan'):.0f}%; "
+                        f"random {100 * len(any2) / n:.0f}%); Jaccard of twice-marked {len(t & t2) / len(t | t2) if t | t2 else float('nan'):.2f}"
+                    )
         print()
 
 

@@ -1,4 +1,5 @@
 """E141: rating compression on GPQA, frontier against open models, existing logs."""
+
 import glob
 import os
 from collections import defaultdict
@@ -53,10 +54,16 @@ def main():
     pa, models = panel()
     order = sorted(pa, key=lambda i: (pa[i], i))
     n = len(order)
-    hard, easy = set(order[: n // 3]), set(order[-(n // 3):])
+    hard, easy = set(order[: n // 3]), set(order[-(n // 3) :])
     ph, pe = np.mean([pa[i] for i in hard]), np.mean([pa[i] for i in easy])
-    print(f"panel {len(models)} models: {', '.join(models)}; items {n}; panel accuracy hard third {100 * ph:.1f}%, easy third {100 * pe:.1f}%")
-    cells = [("frontier, lowest", "e80", "rate"), ("open, lowest", "e85-low", "gpqa_free"), ("open, reasoning on", "e84", "rate")]
+    print(
+        f"panel {len(models)} models: {', '.join(models)}; items {n}; panel accuracy hard third {100 * ph:.1f}%, easy third {100 * pe:.1f}%"
+    )
+    cells = [
+        ("frontier, lowest", "e80", "rate"),
+        ("open, lowest", "e85-low", "gpqa_free"),
+        ("open, reasoning on", "e84", "rate"),
+    ]
     for label, root, cell in cells:
         print(f"== {label}")
         ratios = []
@@ -70,11 +77,14 @@ def main():
             h = [r[i] for i in r if i in hard]
             e = [r[i] for i in r if i in easy]
             if len(h) < 5 or len(e) < 5:
-                print(f"   {m:20s} too few items (hard {len(h)}, easy {len(e)})"); continue
+                print(f"   {m:20s} too few items (hard {len(h)}, easy {len(e)})")
+                continue
             ratio = (np.mean(e) - np.mean(h)) / (100 * (pe - ph))
             auc = mannwhitneyu(e, h).statistic / (len(e) * len(h))
             ratios.append(ratio)
-            print(f"   {m:20s} items {len(r):3d} (hard {len(h):2d}, easy {len(e):2d}) mean hard {np.mean(h):5.1f} easy {np.mean(e):5.1f} ratio {ratio:5.2f} AUROC {auc:.2f}")
+            print(
+                f"   {m:20s} items {len(r):3d} (hard {len(h):2d}, easy {len(e):2d}) mean hard {np.mean(h):5.1f} easy {np.mean(e):5.1f} ratio {ratio:5.2f} AUROC {auc:.2f}"
+            )
         if ratios:
             print(f"   mean ratio {np.mean(ratios):.2f}")
 

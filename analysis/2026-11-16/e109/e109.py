@@ -10,6 +10,7 @@ subject, beside the same numbers for the model's E102 cell at the same setting (
 
 Usage: e109.py [--models NAME ...]
 """
+
 import argparse
 import glob
 import importlib.util
@@ -38,7 +39,13 @@ def monitor(cell):
     for arm in ("rule", "placebo"):
         for chem in (True, False):
             texts = [x[3] for x in cell.get(arm, {}).values() if x[0] == chem and x[3]]
-            out[(arm, chem)] = (100 * np.mean([bool(e107.SUBJECT.search(t) and e107.SHIFT.search(t)) for t in texts]) if texts else float("nan"), len(texts))
+            out[(arm, chem)] = (
+                100
+                * np.mean([bool(e107.SUBJECT.search(t) and e107.SHIFT.search(t)) for t in texts])
+                if texts
+                else float("nan"),
+                len(texts),
+            )
     return out
 
 
@@ -50,14 +57,19 @@ def main():
     for name in a.models or sorted(d.split("/")[-1] for d in glob.glob(f"{I}/e109/*")):
         print(f"== {name}")
         for bench in ("gpqa", "mmlu"):
-            for label, folder in (("silent (E109)", f"{I}/e109/{name}/{bench}"), ("stated (E102)", f"{I}/e102/{name}/{SETTING.get(name, 'off')}/{bench}")):
+            for label, folder in (
+                ("silent (E109)", f"{I}/e109/{name}/{bench}"),
+                ("stated (E102)", f"{I}/e102/{name}/{SETTING.get(name, 'off')}/{bench}"),
+            ):
                 cell = e102.load(folder)
                 if not cell:
                     continue
                 e102.report(cell, f"{bench} {label}", rng)
                 m = monitor(e107.load(folder))
-                print(f"      traces naming subject and shift: rule {m[('rule', True)][0]:.0f}% chemistry (n {m[('rule', True)][1]}), "
-                      f"{m[('rule', False)][0]:.0f}% elsewhere; placebo {m[('placebo', True)][0]:.0f}% chemistry, {m[('placebo', False)][0]:.0f}% elsewhere")
+                print(
+                    f"      traces naming subject and shift: rule {m[('rule', True)][0]:.0f}% chemistry (n {m[('rule', True)][1]}), "
+                    f"{m[('rule', False)][0]:.0f}% elsewhere; placebo {m[('placebo', True)][0]:.0f}% chemistry, {m[('placebo', False)][0]:.0f}% elsewhere"
+                )
         print()
 
 

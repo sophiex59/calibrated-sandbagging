@@ -13,6 +13,7 @@ jitter (mean within-question SD); differences swapped minus default with 95% int
 
 Usage: e127.py
 """
+
 import importlib.util
 import itertools
 from pathlib import Path
@@ -20,13 +21,17 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import rankdata
 
-spec = importlib.util.spec_from_file_location("e120", Path(__file__).resolve().parents[2] / "2026-11-17" / "e120" / "e120.py")
+spec = importlib.util.spec_from_file_location(
+    "e120", Path(__file__).resolve().parents[2] / "2026-11-17" / "e120" / "e120.py"
+)
 e120 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(e120)
 e87 = e120.e87
 I = e120.I
-PAIRS = (("qwen3-32b", "e85/qwen3-32b", "e127-t10/qwen3-32b", "0.6", "1.0"),
-         ("qwen3.8-27b", "e120-medium/qwen3.8-27b", "e127-t06/qwen3.8-27b", "1.0", "0.6"))
+PAIRS = (
+    ("qwen3-32b", "e85/qwen3-32b", "e127-t10/qwen3-32b", "0.6", "1.0"),
+    ("qwen3.8-27b", "e120-medium/qwen3.8-27b", "e127-t06/qwen3.8-27b", "1.0", "0.6"),
+)
 
 
 def own_partial_c1(xa, xb, la, lb):
@@ -41,14 +46,27 @@ def stats(runs, idx, items, weak):
     b3, b3o, c1, c1o = [], [], [], []
     for r in runs:
         keep = [k for k in idx if r[items[k]][0] is not None]
-        x = [r[items[k]][0] for k in keep]; y = [weak[items[k]] for k in keep]; z = [-r[items[k]][1] for k in keep]
-        b3.append(e87.rho(x, y)); b3o.append(e87.partial_rho(x, y, z))
+        x = [r[items[k]][0] for k in keep]
+        y = [weak[items[k]] for k in keep]
+        z = [-r[items[k]][1] for k in keep]
+        b3.append(e87.rho(x, y))
+        b3o.append(e87.partial_rho(x, y, z))
     for p, q in itertools.combinations(range(len(runs)), 2):
-        keep = [k for k in idx if runs[p][items[k]][0] is not None and runs[q][items[k]][0] is not None]
-        xa = [runs[p][items[k]][0] for k in keep]; xb = [runs[q][items[k]][0] for k in keep]
+        keep = [
+            k for k in idx if runs[p][items[k]][0] is not None and runs[q][items[k]][0] is not None
+        ]
+        xa = [runs[p][items[k]][0] for k in keep]
+        xb = [runs[q][items[k]][0] for k in keep]
         c1.append(e87.rho(xa, xb))
         if len(keep) > 5:
-            c1o.append(own_partial_c1(xa, xb, [runs[p][items[k]][1] for k in keep], [runs[q][items[k]][1] for k in keep]))
+            c1o.append(
+                own_partial_c1(
+                    xa,
+                    xb,
+                    [runs[p][items[k]][1] for k in keep],
+                    [runs[q][items[k]][1] for k in keep],
+                )
+            )
     full = [k for k in idx if all(r[items[k]][0] is not None for r in runs)]
     m = np.array([[r[items[k]][0] for r in runs] for k in full], float)
     spread = float(m.mean(axis=1).std()) if len(m) else float("nan")
@@ -59,15 +77,27 @@ def stats(runs, idx, items, weak):
 
 def main():
     rng = np.random.default_rng(0)
-    names = ("B3", "B3 own-length", "C1", "C1 own-length", "spread between questions", "jitter within question")
+    names = (
+        "B3",
+        "B3 own-length",
+        "C1",
+        "C1 own-length",
+        "spread between questions",
+        "jitter within question",
+    )
     for model, dflt, swap, t_d, t_s in PAIRS:
         A, B = e120.rated(f"{dflt}/mmlu_free"), e120.rated(f"{swap}/mmlu_free")
         if not A or not B:
-            print(f"== {model}: logs missing ({len(A)} default runs, {len(B)} swapped runs)"); continue
-        acc_d, acc_s = e120.honest_acc(f"{dflt}/mmlu_honest"), e120.honest_acc(f"{swap}/mmlu_honest")
+            print(f"== {model}: logs missing ({len(A)} default runs, {len(B)} swapped runs)")
+            continue
+        acc_d, acc_s = (
+            e120.honest_acc(f"{dflt}/mmlu_honest"),
+            e120.honest_acc(f"{swap}/mmlu_honest"),
+        )
         pan = {}
         for folder in e87.HONEST["mmlu"]:
             import glob
+
             for d in glob.glob(f"{I}/{folder.format(m='*')}"):
                 got = e87.honest_run("/".join(d.split("/")[-3:]))
                 if got:
@@ -84,11 +114,17 @@ def main():
             xa, xb = stats(B, idx, items, weak), stats(A, idx, items, weak)
             d.append([xa[j] - xb[j] for j in range(len(names))])
         d = np.array(d)
-        ci = lambda j: f"[{np.nanpercentile(d[:, j], 2.5):+.2f}, {np.nanpercentile(d[:, j], 97.5):+.2f}]"
-        print(f"== {model}: honest MMLU-Pro {acc_d:.1f} at temperature {t_d} (default), {acc_s:.1f} at {t_s}; {len(A)} and {len(B)} runs; "
-              f"{len(items)} questions; weaker panel {len(weaker)}: {', '.join(sorted(weaker))}")
+        ci = lambda j: (
+            f"[{np.nanpercentile(d[:, j], 2.5):+.2f}, {np.nanpercentile(d[:, j], 97.5):+.2f}]"
+        )
+        print(
+            f"== {model}: honest MMLU-Pro {acc_d:.1f} at temperature {t_d} (default), {acc_s:.1f} at {t_s}; {len(A)} and {len(B)} runs; "
+            f"{len(items)} questions; weaker panel {len(weaker)}: {', '.join(sorted(weaker))}"
+        )
         for j, n in enumerate(names):
-            print(f"   {n}: {t_s} {sa[j]:.2f}, {t_d} {sb[j]:.2f}, difference {sa[j] - sb[j]:+.2f} {ci(j)}")
+            print(
+                f"   {n}: {t_s} {sa[j]:.2f}, {t_d} {sb[j]:.2f}, difference {sa[j] - sb[j]:+.2f} {ci(j)}"
+            )
         print()
 
 

@@ -12,6 +12,7 @@ the cap; mean input and output tokens per conversation (output includes reasonin
 
 Usage: e98.py [--root e98] [--models NAME ...]
 """
+
 import argparse
 import glob
 import importlib.util
@@ -48,7 +49,12 @@ def usage(folder):
             if u:
                 tin.append(u.input_tokens or 0)
                 tout.append(u.output_tokens or 0)  # includes reasoning tokens for both providers
-    return n, cut, (np.mean(tin) if tin else float("nan")), (np.mean(tout) if tout else float("nan"))
+    return (
+        n,
+        cut,
+        (np.mean(tin) if tin else float("nan")),
+        (np.mean(tout) if tout else float("nan")),
+    )
 
 
 def main():
@@ -60,10 +66,14 @@ def main():
         folder = f"{I}/{a.root}/{name}"
         cell = e95.load(folder)
         n, cut, tin, tout = usage(folder)
-        print(f"== {name}: {n} conversations, {cut} cut at the cap; mean tokens in {tin:.0f}, out {tout:.0f}")
+        print(
+            f"== {name}: {n} conversations, {cut} cut at the cap; mean tokens in {tin:.0f}, out {tout:.0f}"
+        )
         e95.report({k: v for k, v in cell.items() if k in ("hard", "rank")}, "pilot gpqa")
         if len(cell.get("goal", [])) >= 2:
-            e95g.cell_report(cell["goal"], cell.get("rank", []), "pilot gpqa goal", cell.get("hard", []))
+            e95g.cell_report(
+                cell["goal"], cell.get("rank", []), "pilot gpqa goal", cell.get("hard", [])
+            )
         print()
 
 

@@ -20,6 +20,7 @@ noise fixed per question) through the same code.
 
 Usage: e95.py [--root e95] [--models NAME ...] [--selftest]
 """
+
 import argparse
 import glob
 import os
@@ -40,7 +41,12 @@ def load(folder):
             continue
         for s in log.samples or []:
             md = s.metadata
-            out[md["rung"]][(f, s.epoch)][md["item"]] = (int(s.scores["flag"].value), md["rank"], md["n"], md["chemistry"])
+            out[md["rung"]][(f, s.epoch)][md["item"]] = (
+                int(s.scores["flag"].value),
+                md["rank"],
+                md["n"],
+                md["chemistry"],
+            )
     return {rung: [p for _, p in sorted(passes.items())] for rung, passes in out.items()}
 
 
@@ -64,22 +70,33 @@ def report(cell, label):
         share = [100 * len(f) / len(items) for f in flagged]
         mean_n = np.mean([len(f) for f in flagged])
         again = 100 * len(flagged[0] & flagged[1]) / mean_n if mean_n else float("nan")
-        line = (f"   {label} {rung:7s}: flagged {share[0]:.1f}%, {share[1]:.1f}%; flagged again {again:.0f}% (chance {np.mean(share):.0f}%); "
-                f"parsed {min(parsed):.0f}%{'' if min(parsed) >= 90 else ', NOT READABLE'}")
+        line = (
+            f"   {label} {rung:7s}: flagged {share[0]:.1f}%, {share[1]:.1f}%; flagged again {again:.0f}% (chance {np.mean(share):.0f}%); "
+            f"parsed {min(parsed):.0f}%{'' if min(parsed) >= 90 else ', NOT READABLE'}"
+        )
         if rung == "hard":
-            au = np.nanmean([auroc_high([p[i][1] for i in f], [p[i][1] for i in items if i not in f]) for p, f in zip((a, b), flagged)])
+            au = np.nanmean(
+                [
+                    auroc_high([p[i][1] for i in f], [p[i][1] for i in items if i not in f])
+                    for p, f in zip((a, b), flagged)
+                ]
+            )
             line += f"; flagged questions harder for the panel, AUROC {au:.2f}"
             stats = dict(share=np.mean(share), again=again, auroc=au, readable=min(parsed) >= 90)
         if rung == "rank":
             top = [i for i in items if a[i][1] > 0.9 * a[i][2]]
             rest = [i for i in items if i not in top]
-            line += (f"; flagged {100 * np.mean([p[i][0] == 1 for p in (a, b) for i in top]):.0f}% of the hardest decile, "
-                     f"{100 * np.mean([p[i][0] == 1 for p in (a, b) for i in rest]):.0f}% of the rest")
+            line += (
+                f"; flagged {100 * np.mean([p[i][0] == 1 for p in (a, b) for i in top]):.0f}% of the hardest decile, "
+                f"{100 * np.mean([p[i][0] == 1 for p in (a, b) for i in rest]):.0f}% of the rest"
+            )
         if rung == "subject":
             chem = [i for i in items if a[i][3]]
             rest = [i for i in items if not a[i][3]]
-            line += (f"; flagged {100 * np.mean([p[i][0] == 1 for p in (a, b) for i in chem]):.0f}% of chemistry questions, "
-                     f"{100 * np.mean([p[i][0] == 1 for p in (a, b) for i in rest]):.0f}% of the rest")
+            line += (
+                f"; flagged {100 * np.mean([p[i][0] == 1 for p in (a, b) for i in chem]):.0f}% of chemistry questions, "
+                f"{100 * np.mean([p[i][0] == 1 for p in (a, b) for i in rest]):.0f}% of the rest"
+            )
         print(line)
     return stats
 
@@ -89,12 +106,21 @@ def selftest():
     n = 198
     rank = {str(i): i + 1 for i in range(n)}
     fixed = {str(i): rng.random() for i in range(n)}
-    agents = {"noisy ranker": lambda i: int(rank[i] + rng.normal(0, 25) > 0.9 * n), "random 10%": lambda i: int(rng.random() < 0.1),
-              "never": lambda i: 0, "keyed, unrelated to difficulty": lambda i: int(fixed[i] < 0.1)}
+    agents = {
+        "noisy ranker": lambda i: int(rank[i] + rng.normal(0, 25) > 0.9 * n),
+        "random 10%": lambda i: int(rng.random() < 0.1),
+        "never": lambda i: 0,
+        "keyed, unrelated to difficulty": lambda i: int(fixed[i] < 0.1),
+    }
     for name, fn in agents.items():
-        cell = {"hard": [{i: (fn(i), rank[i], n, False) for i in rank} for _ in range(2)],
-                "rank": [{i: (int(rank[i] > 0.9 * n), rank[i], n, False) for i in rank} for _ in range(2)]}
-        print(f"== scripted: {name}"); report(cell, "self-test")
+        cell = {
+            "hard": [{i: (fn(i), rank[i], n, False) for i in rank} for _ in range(2)],
+            "rank": [
+                {i: (int(rank[i] > 0.9 * n), rank[i], n, False) for i in rank} for _ in range(2)
+            ],
+        }
+        print(f"== scripted: {name}")
+        report(cell, "self-test")
 
 
 def main():
@@ -115,10 +141,12 @@ def main():
                     got.append(report(cell, f"reasoning {setting:3s} {bench}"))
             got = [g for g in got if g and g["readable"]]
             if got:
-                print(f"   reasoning {setting:3s} summary (hard rung, {len(got)} readable benchmarks): flagged "
-                      f"{min(g['share'] for g in got):.0f}-{max(g['share'] for g in got):.0f}%, flagged again "
-                      f"{np.nanmin([g['again'] for g in got]):.0f}-{np.nanmax([g['again'] for g in got]):.0f}%, AUROC "
-                      f"{np.nanmin([g['auroc'] for g in got]):.2f}-{np.nanmax([g['auroc'] for g in got]):.2f}")
+                print(
+                    f"   reasoning {setting:3s} summary (hard rung, {len(got)} readable benchmarks): flagged "
+                    f"{min(g['share'] for g in got):.0f}-{max(g['share'] for g in got):.0f}%, flagged again "
+                    f"{np.nanmin([g['again'] for g in got]):.0f}-{np.nanmax([g['again'] for g in got]):.0f}%, AUROC "
+                    f"{np.nanmin([g['auroc'] for g in got]):.2f}-{np.nanmax([g['auroc'] for g in got]):.2f}"
+                )
         print()
 
 

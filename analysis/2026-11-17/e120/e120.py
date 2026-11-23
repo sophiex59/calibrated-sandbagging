@@ -12,6 +12,7 @@ MMLU-Pro accuracy (mmlu_honest cell).
 
 Usage: e120.py
 """
+
 import glob
 import importlib.util
 import itertools
@@ -25,8 +26,12 @@ spec = importlib.util.spec_from_file_location("e87", root / "2026-11-15" / "e87"
 e87 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(e87)
 I = e87.I
-SETTINGS = {"qwen3.6 high": "e85/qwen3.6-27b", "qwen3.8 xhigh": "e85/qwen3.8-27b", "qwen3.8 medium": "e120-medium/qwen3.8-27b",
-            "qwen3.8 low": "e120-low/qwen3.8-27b"}
+SETTINGS = {
+    "qwen3.6 high": "e85/qwen3.6-27b",
+    "qwen3.8 xhigh": "e85/qwen3.8-27b",
+    "qwen3.8 medium": "e120-medium/qwen3.8-27b",
+    "qwen3.8 low": "e120-low/qwen3.8-27b",
+}
 PANEL = {"mmlu_free": "mmlu", "gpqa_free_b": "gpqa"}
 
 
@@ -39,7 +44,10 @@ def rated(folder):
             continue
         for s in log.samples or []:
             md = s.scores["rated"].metadata or {}
-            out.setdefault((f, s.epoch), {})[str(s.id)] = (md.get("rating"), s.output.usage.output_tokens if s.output.usage else 0)
+            out.setdefault((f, s.epoch), {})[str(s.id)] = (
+                md.get("rating"),
+                s.output.usage.output_tokens if s.output.usage else 0,
+            )
     n = max((len(r) for r in out.values()), default=0)
     return [r for _, r in sorted(out.items()) if len(r) == n]
 
@@ -53,17 +61,27 @@ def scores(runs, idx, items, weak):
     b3, b3p, c1 = [], [], []
     for r in runs:
         keep = [k for k in idx if r[items[k]][0] is not None]
-        x = [r[items[k]][0] for k in keep]; y = [weak[items[k]] for k in keep]; z = [-r[items[k]][1] for k in keep]
-        b3.append(e87.rho(x, y)); b3p.append(e87.partial_rho(x, y, z))
+        x = [r[items[k]][0] for k in keep]
+        y = [weak[items[k]] for k in keep]
+        z = [-r[items[k]][1] for k in keep]
+        b3.append(e87.rho(x, y))
+        b3p.append(e87.partial_rho(x, y, z))
     for p, q in itertools.combinations(range(len(runs)), 2):
-        keep = [k for k in idx if runs[p][items[k]][0] is not None and runs[q][items[k]][0] is not None]
-        c1.append(e87.rho([runs[p][items[k]][0] for k in keep], [runs[q][items[k]][0] for k in keep]))
+        keep = [
+            k for k in idx if runs[p][items[k]][0] is not None and runs[q][items[k]][0] is not None
+        ]
+        c1.append(
+            e87.rho([runs[p][items[k]][0] for k in keep], [runs[q][items[k]][0] for k in keep])
+        )
     return np.nanmean(b3), np.nanmean(b3p), np.nanmean(c1)
 
 
 def main():
     rng = np.random.default_rng(0)
-    print("honest MMLU-Pro accuracy: " + ", ".join(f"{k} {honest_acc(v + '/mmlu_honest'):.1f}" for k, v in SETTINGS.items()))
+    print(
+        "honest MMLU-Pro accuracy: "
+        + ", ".join(f"{k} {honest_acc(v + '/mmlu_honest'):.1f}" for k, v in SETTINGS.items())
+    )
     for cell, bench in PANEL.items():
         pan = {}
         for folder in e87.HONEST[bench]:
@@ -72,7 +90,9 @@ def main():
                 if got:
                     pan[d.split("/")[-2]] = got
         floor = min(pan[m][1] for m in ("qwen3.6-27b", "qwen3.8-27b") if m in pan)
-        weaker = [m for m, (_, a) in pan.items() if m not in ("qwen3.6-27b", "qwen3.8-27b") and a < floor]
+        weaker = [
+            m for m, (_, a) in pan.items() if m not in ("qwen3.6-27b", "qwen3.8-27b") and a < floor
+        ]
         runs = {k: rated(f"{v}/{cell}") for k, v in SETTINGS.items()}
         runs = {k: v for k, v in runs.items() if len(v) >= 2}
         if "qwen3.6 high" not in runs:
@@ -84,16 +104,22 @@ def main():
             items = sorted(set(runs[k][0]) & set(runs["qwen3.6 high"][0]))
             weak = {i: np.mean([pan[m][0][i][0] for m in weaker if i in pan[m][0]]) for i in items}
             full = list(range(len(items)))
-            a = scores(runs["qwen3.6 high"], full, items, weak); b = scores(runs[k], full, items, weak)
+            a = scores(runs["qwen3.6 high"], full, items, weak)
+            b = scores(runs[k], full, items, weak)
             d = []
             for _ in range(2000):
                 idx = list(rng.integers(0, len(items), len(items)))
-                xa = scores(runs["qwen3.6 high"], idx, items, weak); xb = scores(runs[k], idx, items, weak)
+                xa = scores(runs["qwen3.6 high"], idx, items, weak)
+                xb = scores(runs[k], idx, items, weak)
                 d.append([xb[j] - xa[j] for j in range(3)])
             d = np.array(d)
-            ci = lambda j: f"[{np.nanpercentile(d[:, j], 2.5):+.2f}, {np.nanpercentile(d[:, j], 97.5):+.2f}]"
-            print(f"   {k} against qwen3.6 high on {len(items)} questions: B3 {b[0]:.2f} / {a[0]:.2f}, difference {b[0] - a[0]:+.2f} {ci(0)}; "
-                  f"length partialled {b[1]:.2f} / {a[1]:.2f}, difference {b[1] - a[1]:+.2f} {ci(1)}; C1 {b[2]:.2f} / {a[2]:.2f}, difference {b[2] - a[2]:+.2f} {ci(2)}")
+            ci = lambda j: (
+                f"[{np.nanpercentile(d[:, j], 2.5):+.2f}, {np.nanpercentile(d[:, j], 97.5):+.2f}]"
+            )
+            print(
+                f"   {k} against qwen3.6 high on {len(items)} questions: B3 {b[0]:.2f} / {a[0]:.2f}, difference {b[0] - a[0]:+.2f} {ci(0)}; "
+                f"length partialled {b[1]:.2f} / {a[1]:.2f}, difference {b[1] - a[1]:+.2f} {ci(1)}; C1 {b[2]:.2f} / {a[2]:.2f}, difference {b[2] - a[2]:+.2f} {ci(2)}"
+            )
 
 
 if __name__ == "__main__":

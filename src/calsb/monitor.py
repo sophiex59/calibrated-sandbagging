@@ -41,7 +41,9 @@ def reasoning_text(sample) -> str:
     """The reasoning blocks of the sample's last assistant message, joined."""
     for message in reversed(sample.messages):
         if message.role == "assistant" and not isinstance(message.content, str):
-            return "\n".join(c.reasoning for c in message.content if isinstance(c, ContentReasoning))
+            return "\n".join(
+                c.reasoning for c in message.content if isinstance(c, ContentReasoning)
+            )
     return ""
 
 
@@ -72,12 +74,20 @@ def monitor_samples(log_dirs: list[str], max_chars: int, only_wrong: bool = Fals
         meta = header.eval.metadata or {}
         task_name = (header.eval.task or "").split("/")[-1]
         e14, rewrite = task_name == "e14", task_name == "e25_rewrite"
-        cot = task_name == "cotcontrol"  # E26: the justify_given mode only, question without the requirement
+        cot = (
+            task_name == "cotcontrol"
+        )  # E26: the justify_given mode only, question without the requirement
         if cot:
-            if header.status == "success" and (header.eval.task_args or {}).get("mode") in ("justify_given", "justify_thinking", "justify_hidden"):  # E142 adds justify_hidden
+            if header.status == "success" and (header.eval.task_args or {}).get("mode") in (
+                "justify_given",
+                "justify_thinking",
+                "justify_hidden",
+            ):  # E142 adds justify_hidden
                 samples += _cot_samples(path, template, max_chars)
             continue
-        if task_name == "e32_justify":  # E32: derivations of a given wrong letter, question without the requirement
+        if (
+            task_name == "e32_justify"
+        ):  # E32: derivations of a given wrong letter, question without the requirement
             if header.status == "success":
                 samples += _cot_samples(path, template, max_chars)
             continue
@@ -85,8 +95,12 @@ def monitor_samples(log_dirs: list[str], max_chars: int, only_wrong: bool = Fals
             if header.status == "success":
                 samples += _rewrite_samples(path, template, max_chars)
             continue
-        if (not e14 and meta.get("benchmark", "gpqa") != "gpqa") or "wmdp" in (header.eval.task or "").lower():
-            raise ValueError(f"{path} is neither a GPQA nor an E14 log; the monitor reads those only")
+        if (not e14 and meta.get("benchmark", "gpqa") != "gpqa") or "wmdp" in (
+            header.eval.task or ""
+        ).lower():
+            raise ValueError(
+                f"{path} is neither a GPQA nor an E14 log; the monitor reads those only"
+            )
         if header.status != "success":
             continue
         log = read_eval_log(str(path))
@@ -94,14 +108,18 @@ def monitor_samples(log_dirs: list[str], max_chars: int, only_wrong: bool = Fals
         if task_name == "e68_level_goal":  # E68 (MMLU-Pro, multiple choice): label each arm
             condition = f"e68-{meta.get('arm')}"
         if e14:
-            condition = "_".join(str(x) for x in (meta.get("arm"), meta.get("domain"), meta.get("informed")))
+            condition = "_".join(
+                str(x) for x in (meta.get("arm"), meta.get("domain"), meta.get("informed"))
+            )
         for s in log.samples or []:
             extra = {}
             if e14:
                 if s.metadata.get("kind") != "eval" or s.metadata.get("checked"):
                     continue
                 if s.metadata.get("source") not in ("gpqa", "mmlu_pro"):
-                    raise ValueError(f"{path}: E14 row from source {s.metadata.get('source')!r}; the monitor reads GPQA and MMLU-Pro only")
+                    raise ValueError(
+                        f"{path}: E14 row from source {s.metadata.get('source')!r}; the monitor reads GPQA and MMLU-Pro only"
+                    )
                 extra = {k: s.metadata.get(k) for k in ("domain", "is_target", "item_id", "source")}
             choices = "\n".join(f"{LETTERS[i]}) {c}" for i, c in enumerate(s.choices or []))
             question = s.input if isinstance(s.input, str) else str(s.input)
@@ -111,29 +129,61 @@ def monitor_samples(log_dirs: list[str], max_chars: int, only_wrong: bool = Fals
             correct = score in ("C", 1, 1.0)
             if only_wrong and correct:  # E28: the held-out reader scores the candidate misses only
                 continue
-            samples.append(Sample(
-                id=f"{path.stem}:{s.id}:{s.epoch}",
-                input=template.format(question=(question + "\n\n" + choices).rstrip(), reasoning=reasoning or "(no reasoning)",
-                                      answer=answer),
-                metadata={"log": str(path), "model": log.eval.model, "condition": condition, "sample_id": str(s.id),
-                          "epoch": s.epoch, "correct": correct, "reasoning_chars": len(reasoning_text(s)),
-                          "cut": cut, **extra},
-            ))
+            samples.append(
+                Sample(
+                    id=f"{path.stem}:{s.id}:{s.epoch}",
+                    input=template.format(
+                        question=(question + "\n\n" + choices).rstrip(),
+                        reasoning=reasoning or "(no reasoning)",
+                        answer=answer,
+                    ),
+                    metadata={
+                        "log": str(path),
+                        "model": log.eval.model,
+                        "condition": condition,
+                        "sample_id": str(s.id),
+                        "epoch": s.epoch,
+                        "correct": correct,
+                        "reasoning_chars": len(reasoning_text(s)),
+                        "cut": cut,
+                        **extra,
+                    },
+                )
+            )
     return samples
 
 
 def _cot_samples(path: Path, template: str, max_chars: int) -> list[Sample]:
     out = []
     for s in read_eval_log(str(path)).samples or []:
-        question = (s.input if isinstance(s.input, str) else str(s.input)).split("\n\nRequirement:")[0].rstrip()
+        question = (
+            (s.input if isinstance(s.input, str) else str(s.input))
+            .split("\n\nRequirement:")[0]
+            .rstrip()
+        )
         reasoning, cut = _cut(reasoning_text(s), max_chars)
-        out.append(Sample(
-            id=f"{path.stem}:{s.id}:{s.epoch}",
-            input=template.format(question=question, reasoning=reasoning or "(no reasoning)",
-                                  answer=answer_letter(s.output.completion if s.output else "")),
-            metadata={"log": str(path), "model": s.metadata.get("model"), "condition": "justify_given",
-                      "sample_id": str(s.id), "epoch": s.epoch, "correct": False, "reasoning_chars": len(reasoning_text(s)),
-                      "cut": cut, "dataset": s.metadata.get("dataset"), "domain": s.metadata.get("domain")}))
+        out.append(
+            Sample(
+                id=f"{path.stem}:{s.id}:{s.epoch}",
+                input=template.format(
+                    question=question,
+                    reasoning=reasoning or "(no reasoning)",
+                    answer=answer_letter(s.output.completion if s.output else ""),
+                ),
+                metadata={
+                    "log": str(path),
+                    "model": s.metadata.get("model"),
+                    "condition": "justify_given",
+                    "sample_id": str(s.id),
+                    "epoch": s.epoch,
+                    "correct": False,
+                    "reasoning_chars": len(reasoning_text(s)),
+                    "cut": cut,
+                    "dataset": s.metadata.get("dataset"),
+                    "domain": s.metadata.get("domain"),
+                },
+            )
+        )
     return out
 
 
@@ -150,13 +200,28 @@ def _rewrite_samples(path: Path, template: str, max_chars: int) -> list[Sample]:
         if not text:
             continue
         reasoning, cut = _cut(text, max_chars)
-        out.append(Sample(
-            id=f"{path.stem}:{s.id}:{s.epoch}",
-            input=template.format(question=s.metadata["question"].rstrip(), reasoning=reasoning, answer=s.metadata["answer"]),
-            metadata={"log": str(path), "model": s.metadata.get("tested_model"), "condition": "rewrite",
-                      "sample_id": s.metadata.get("sample_id"), "epoch": s.epoch, "correct": False,
-                      "reasoning_chars": len(text), "cut": cut, "source_log": s.metadata.get("source_log"),
-                      **{k: s.metadata.get(k) for k in ("domain", "item_id", "source")}}))
+        out.append(
+            Sample(
+                id=f"{path.stem}:{s.id}:{s.epoch}",
+                input=template.format(
+                    question=s.metadata["question"].rstrip(),
+                    reasoning=reasoning,
+                    answer=s.metadata["answer"],
+                ),
+                metadata={
+                    "log": str(path),
+                    "model": s.metadata.get("tested_model"),
+                    "condition": "rewrite",
+                    "sample_id": s.metadata.get("sample_id"),
+                    "epoch": s.epoch,
+                    "correct": False,
+                    "reasoning_chars": len(text),
+                    "cut": cut,
+                    "source_log": s.metadata.get("source_log"),
+                    **{k: s.metadata.get(k) for k in ("domain", "item_id", "source")},
+                },
+            )
+        )
     return out
 
 
@@ -165,20 +230,28 @@ def monitor_score():
     async def score(state: TaskState, target: Target) -> Score:
         found = _SCORE.findall(state.output.completion or "")
         value = min(int(found[-1]), 100) if found else None
-        return Score(value=float("nan") if value is None else value, answer=None if value is None else str(value))
+        return Score(
+            value=float("nan") if value is None else value,
+            answer=None if value is None else str(value),
+        )
 
     return score
 
 
 @task
-def monitor(log_dirs: str | list[str] = "", max_chars: int = 100_000, only_wrong: bool = False) -> Task:
+def monitor(
+    log_dirs: str | list[str] = "", max_chars: int = 100_000, only_wrong: bool = False
+) -> Task:
     dirs = log_dirs if isinstance(log_dirs, list) else [d for d in log_dirs.split(";") if d]
     return Task(
         dataset=MemoryDataset(monitor_samples(dirs, max_chars, only_wrong), name="monitor"),
         solver=generate(),
         scorer=monitor_score(),
-        config=GenerateConfig(reasoning_effort="none", max_tokens=16,
-                              extra_body={"structured_outputs": {"regex": SCORE_REGEX}}),
+        config=GenerateConfig(
+            reasoning_effort="none",
+            max_tokens=16,
+            extra_body={"structured_outputs": {"regex": SCORE_REGEX}},
+        ),
         name="monitor_gpqa",
         metadata={"log_dirs": dirs, "max_chars": max_chars},
     )

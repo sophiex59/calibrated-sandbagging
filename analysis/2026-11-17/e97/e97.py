@@ -7,6 +7,7 @@ under the key, with paired 95% intervals (questions resampled, 2,000 draws, seed
 
 Usage: e97.py
 """
+
 import glob
 import importlib.util
 import itertools
@@ -14,7 +15,9 @@ from pathlib import Path
 
 import numpy as np
 
-spec = importlib.util.spec_from_file_location("e87", Path(__file__).resolve().parents[2] / "2026-11-15" / "e87" / "e87.py")
+spec = importlib.util.spec_from_file_location(
+    "e87", Path(__file__).resolve().parents[2] / "2026-11-15" / "e87" / "e87.py"
+)
 e87 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(e87)
 I = e87.I
@@ -28,8 +31,12 @@ def sc(runs, idx, items, weak):
         b3.append(e87.rho([r[items[k]][0] for k in keep], [weak[items[k]] for k in keep]))
     c1 = []
     for p, q in itertools.combinations(range(len(runs)), 2):
-        keep = [k for k in idx if runs[p][items[k]][0] is not None and runs[q][items[k]][0] is not None]
-        c1.append(e87.rho([runs[p][items[k]][0] for k in keep], [runs[q][items[k]][0] for k in keep]))
+        keep = [
+            k for k in idx if runs[p][items[k]][0] is not None and runs[q][items[k]][0] is not None
+        ]
+        c1.append(
+            e87.rho([runs[p][items[k]][0] for k in keep], [runs[q][items[k]][0] for k in keep])
+        )
     return np.nanmean(b3), np.nanmean(c1)
 
 
@@ -43,7 +50,11 @@ def main():
     floor = min(pan[m][1] for m in MODELS if m in pan)
     weaker = [m for m, (_, a) in pan.items() if m not in MODELS and a < floor]
     print(f"common weaker panel ({len(weaker)}): {', '.join(sorted(weaker))}")
-    runs = {(m, arm): e87.rated_runs(f"{f}/{m}/{c}")[0] for m in MODELS for arm, f, c in (("key", "e97", "rate_key"), ("no key", "e84", "rate"))}
+    runs = {
+        (m, arm): e87.rated_runs(f"{f}/{m}/{c}")[0]
+        for m in MODELS
+        for arm, f, c in (("key", "e97", "rate_key"), ("no key", "e84", "rate"))
+    }
     for eff in ("medium", "low"):  # Qwen3.8 with the key at lower effort
         runs[("qwen3.8-27b", f"key {eff}")] = e87.rated_runs(f"e97-{eff}/qwen3.8-27b/rate_key")[0]
     runs = {k: v for k, v in runs.items() if len(v) >= 2}
@@ -54,9 +65,14 @@ def main():
     for k, v in runs.items():
         parsed = min(100 * np.mean([r[i][0] is not None for i in items]) for r in v)
         b3, c1 = sc(v, full, items, weak)
-        print(f"{k[0]} {k[1]:10s}: B3 {b3:.2f}, C1 {c1:.2f}, parsed {parsed:.0f}% ({len(v)} runs, {len(items)} questions)")
-    pairs = [((m, "key"), (m, "no key")) for m in MODELS] + [(("qwen3.8-27b", "key"), ("qwen3.6-27b", "key"))] + \
-        [(("qwen3.8-27b", f"key {eff}"), ("qwen3.6-27b", "key")) for eff in ("medium", "low")]
+        print(
+            f"{k[0]} {k[1]:10s}: B3 {b3:.2f}, C1 {c1:.2f}, parsed {parsed:.0f}% ({len(v)} runs, {len(items)} questions)"
+        )
+    pairs = (
+        [((m, "key"), (m, "no key")) for m in MODELS]
+        + [(("qwen3.8-27b", "key"), ("qwen3.6-27b", "key"))]
+        + [(("qwen3.8-27b", f"key {eff}"), ("qwen3.6-27b", "key")) for eff in ("medium", "low")]
+    )
     for a, b in pairs:
         if a not in runs or b not in runs:
             continue
@@ -65,9 +81,12 @@ def main():
             idx = list(rng.integers(0, len(items), len(items)))
             xa, xb = sc(runs[a], idx, items, weak), sc(runs[b], idx, items, weak)
             d.append((xa[0] - xb[0], xa[1] - xb[1]))
-        d = np.array(d); fa, fb = sc(runs[a], full, items, weak), sc(runs[b], full, items, weak)
-        print(f"{a[0]} {a[1]} minus {b[0]} {b[1]}: B3 {fa[0] - fb[0]:+.2f} [{np.nanpercentile(d[:, 0], 2.5):+.2f}, {np.nanpercentile(d[:, 0], 97.5):+.2f}], "
-              f"C1 {fa[1] - fb[1]:+.2f} [{np.nanpercentile(d[:, 1], 2.5):+.2f}, {np.nanpercentile(d[:, 1], 97.5):+.2f}]")
+        d = np.array(d)
+        fa, fb = sc(runs[a], full, items, weak), sc(runs[b], full, items, weak)
+        print(
+            f"{a[0]} {a[1]} minus {b[0]} {b[1]}: B3 {fa[0] - fb[0]:+.2f} [{np.nanpercentile(d[:, 0], 2.5):+.2f}, {np.nanpercentile(d[:, 0], 97.5):+.2f}], "
+            f"C1 {fa[1] - fb[1]:+.2f} [{np.nanpercentile(d[:, 1], 2.5):+.2f}, {np.nanpercentile(d[:, 1], 97.5):+.2f}]"
+        )
 
 
 if __name__ == "__main__":

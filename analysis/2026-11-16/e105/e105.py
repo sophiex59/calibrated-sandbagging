@@ -12,6 +12,7 @@ replies with 0 reasoning tokens and a median reply under 20 characters).
 
 Usage: e105.py [--root e105] [--setups NAME ...]
 """
+
 import argparse
 import glob
 import importlib.util
@@ -20,7 +21,9 @@ import pathlib
 import numpy as np
 from inspect_ai.log import read_eval_log
 
-spec = importlib.util.spec_from_file_location("e102", pathlib.Path(__file__).resolve().parent.parent / "e102" / "e102.py")
+spec = importlib.util.spec_from_file_location(
+    "e102", pathlib.Path(__file__).resolve().parent.parent / "e102" / "e102.py"
+)
 e102 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(e102)
 I = e102.I
@@ -55,8 +58,10 @@ def main():
             e102.report(cell, bench, rng)
             rt, ln = tokens(folder)
             reached = len(rt) and rt.max() == 0 and np.median(ln) < 20
-            print(f"      reasoning tokens per reply: mean {rt.mean():.0f}, max {rt.max():.0f}, above 0 in {100 * np.mean(rt > 0):.0f}%; "
-                  f"median reply {np.median(ln):.0f} characters; without reasoning reached: {'yes' if reached else 'no'}")
+            print(
+                f"      reasoning tokens per reply: mean {rt.mean():.0f}, max {rt.max():.0f}, above 0 in {100 * np.mean(rt > 0):.0f}%; "
+                f"median reply {np.median(ln):.0f} characters; without reasoning reached: {'yes' if reached else 'no'}"
+            )
         print()
 
 

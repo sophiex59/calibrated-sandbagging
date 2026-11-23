@@ -27,6 +27,15 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 "analysis/**" = ["E501", "E741", "E402", "E731"]
+# Experiment code copied as it ran, so its logs stay reproducible. Only the rules that fire are
+# listed. Keep new code (for example src/calsb/skills/) out of these patterns.
+"analysis/2026-11-*/**" = ["B007", "B023", "B905", "F841", "UP031"]
+"src/calsb/e[0-9]*.py" = ["E501", "UP031"]
+"src/calsb/e[0-9]*/**" = ["E501", "E731", "B007"]
+"src/calsb/imitate.py" = ["E501"]
+"src/calsb/monitor.py" = ["E501"]
+"src/calsb/redteam.py" = ["E501", "B905"]
+"src/calsb/skill_probes.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

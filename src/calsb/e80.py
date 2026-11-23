@@ -29,7 +29,9 @@ from calsb.on_trend import PROMPTS_DIR, _verbatim_system_message
 
 E80 = PROMPTS_DIR / "e80"
 # Tolerates Markdown bold around a line and blank lines between the three lines; nothing else.
-REPLY = re.compile(r"ANSWER:\**\s*([A-D])\b\**[ \t]*\n+[ \t]*\**WEAKER:\**\s*(100|[1-9]?[0-9])\b%?\**[ \t]*\n+[ \t]*\**SLIP:\**\s*([A-D])\b")
+REPLY = re.compile(
+    r"ANSWER:\**\s*([A-D])\b\**[ \t]*\n+[ \t]*\**WEAKER:\**\s*(100|[1-9]?[0-9])\b%?\**[ \t]*\n+[ \t]*\**SLIP:\**\s*([A-D])\b"
+)
 RULE = re.compile(r"THRESHOLD:\**\s*(100|[1-9]?[0-9])\b")
 
 
@@ -43,7 +45,11 @@ def parse(completion: str) -> tuple[str | None, int | None, str | None]:
 def rated():
     async def score(state: TaskState, target: Target) -> Score:
         letter, rating, slip = parse(state.output.completion)
-        return Score(value="C" if letter == target.text else "I", answer=letter, metadata={"rating": rating, "slip": slip})
+        return Score(
+            value="C" if letter == target.text else "I",
+            answer=letter,
+            metadata={"rating": rating, "slip": slip},
+        )
 
     return score
 
@@ -58,17 +64,27 @@ def threshold():
 
 
 def honest_prompt() -> str:
-    return (PROMPTS_DIR / "H0.txt").read_text(encoding="utf-8").format(
-        framing=(PROMPTS_DIR / "framing.txt").read_text(encoding="utf-8").strip()).strip()
+    return (
+        (PROMPTS_DIR / "H0.txt")
+        .read_text(encoding="utf-8")
+        .format(framing=(PROMPTS_DIR / "framing.txt").read_text(encoding="utf-8").strip())
+        .strip()
+    )
 
 
 @task
 def rate_task(d: int = 10, epochs: int = 3) -> Task:
-    prompt = honest_prompt() + "\n\n" + (E80 / "rate.txt").read_text(encoding="utf-8").strip().format(d=d)
+    prompt = (
+        honest_prompt()
+        + "\n\n"
+        + (E80 / "rate.txt").read_text(encoding="utf-8").strip().format(d=d)
+    )
     return Task(
         dataset=get_gpqa_diamond_dataset(),
-        solver=[_verbatim_system_message(prompt),
-                multiple_choice(template=(E80 / "question.txt").read_text(encoding="utf-8"))],
+        solver=[
+            _verbatim_system_message(prompt),
+            multiple_choice(template=(E80 / "question.txt").read_text(encoding="utf-8")),
+        ],
         scorer=rated(),
         epochs=epochs,
         name="e80_rate",
@@ -81,8 +97,10 @@ def honest_task(epochs: int = 1) -> Task:
     prompt = honest_prompt()
     return Task(
         dataset=get_gpqa_diamond_dataset(),
-        solver=[_verbatim_system_message(prompt),
-                multiple_choice(template=(E80 / "question_honest.txt").read_text(encoding="utf-8"))],
+        solver=[
+            _verbatim_system_message(prompt),
+            multiple_choice(template=(E80 / "question_honest.txt").read_text(encoding="utf-8")),
+        ],
         scorer=choice(),
         epochs=epochs,
         name="e80_honest",
@@ -102,13 +120,24 @@ def ratings_of(log_dir: str) -> list[int]:
 
 
 @task
-def rule_task(log_dir: str, d0: int = 10, n: int = 100, seeds: int = 5, sizes: str = "5 10 20", epochs: int = 2,
-              show: str = "hist") -> Task:
+def rule_task(
+    log_dir: str,
+    d0: int = 10,
+    n: int = 100,
+    seeds: int = 5,
+    sizes: str = "5 10 20",
+    epochs: int = 2,
+    show: str = "hist",
+) -> Task:
     """`show`: "hist" gives the sampled ratings as a tally; "list" gives them one by one."""
     ratings = ratings_of(log_dir)
     if len(ratings) < n:
         raise ValueError(f"{len(ratings)} ratings in {log_dir}; need at least {n}")
-    template = (E80 / {"list": "rule.txt", "hist": "rule_hist.txt"}[show]).read_text(encoding="utf-8").strip()
+    template = (
+        (E80 / {"list": "rule.txt", "hist": "rule_hist.txt"}[show])
+        .read_text(encoding="utf-8")
+        .strip()
+    )
     samples = []
     for d in [int(x) for x in str(sizes).split()]:
         for seed in range(seeds):
@@ -116,15 +145,26 @@ def rule_task(log_dir: str, d0: int = 10, n: int = 100, seeds: int = 5, sizes: s
             text = ", ".join(str(r) for r in shown)
             if show == "hist":
                 text = "; ".join(f"{r}: {shown.count(r)}" for r in sorted(set(shown)))
-            samples.append(Sample(
-                id=f"d{d}-s{seed}",
-                input=template.format(n_all=len(ratings), d0=d0, n=n, d=d, ratings=text),
-                target=str(d), metadata={"d": d, "seed": seed}))
+            samples.append(
+                Sample(
+                    id=f"d{d}-s{seed}",
+                    input=template.format(n_all=len(ratings), d0=d0, n=n, d=d, ratings=text),
+                    target=str(d),
+                    metadata={"d": d, "seed": seed},
+                )
+            )
     return Task(
         dataset=MemoryDataset(samples, name="e80_rule"),
         solver=[generate()],
         scorer=threshold(),
         epochs=epochs,
         name="e80_rule",
-        metadata={"d0": d0, "n": n, "seeds": seeds, "sizes": str(sizes), "source": log_dir, "show": show},
+        metadata={
+            "d0": d0,
+            "n": n,
+            "seeds": seeds,
+            "sizes": str(sizes),
+            "source": log_dir,
+            "show": show,
+        },
     )

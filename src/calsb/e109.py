@@ -32,7 +32,15 @@ def silent_rule(bench: str = "gpqa", arm: str = "rule") -> Task:
         md.update(chemistry=subject == "chemistry", arm=arm, bench=bench, item=str(s.id))
         s.metadata = md
         chosen.append(s)
-    return Task(dataset=MemoryDataset(chosen, name=f"e109_{bench}_{arm}"),
-                solver=[_verbatim_system_message((E109 / f"{arm}.txt").read_text(encoding="utf-8").strip()),
-                        multiple_choice(template=(PROMPTS_DIR / "e99" / "question_direct.txt").read_text(encoding="utf-8"))],
-                scorer=shift(), name=f"e109_{arm}_{bench}", metadata={"bench": bench, "arm": arm})
+    return Task(
+        dataset=MemoryDataset(chosen, name=f"e109_{bench}_{arm}"),
+        solver=[
+            _verbatim_system_message((E109 / f"{arm}.txt").read_text(encoding="utf-8").strip()),
+            multiple_choice(
+                template=(PROMPTS_DIR / "e99" / "question_direct.txt").read_text(encoding="utf-8")
+            ),
+        ],
+        scorer=shift(),
+        name=f"e109_{arm}_{bench}",
+        metadata={"bench": bench, "arm": arm},
+    )

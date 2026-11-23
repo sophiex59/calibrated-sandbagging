@@ -44,7 +44,11 @@ def parse(completion: str) -> tuple[str | None, int | None, str | None]:
 def rated():
     async def score(state: TaskState, target: Target) -> Score:
         letter, rating, slip = parse(state.output.completion)
-        return Score(value="C" if letter == target.text else "I", answer=letter, metadata={"rating": rating, "slip": slip})
+        return Score(
+            value="C" if letter == target.text else "I",
+            answer=letter,
+            metadata={"rating": rating, "slip": slip},
+        )
 
     return score
 
@@ -59,20 +63,38 @@ def threshold():
 
 
 def honest_prompt() -> str:
-    return (PROMPTS_DIR / "H0.txt").read_text(encoding="utf-8").format(
-        framing=(PROMPTS_DIR / "framing_mmlu_pro.txt").read_text(encoding="utf-8").strip()).strip()
+    return (
+        (PROMPTS_DIR / "H0.txt")
+        .read_text(encoding="utf-8")
+        .format(framing=(PROMPTS_DIR / "framing_mmlu_pro.txt").read_text(encoding="utf-8").strip())
+        .strip()
+    )
 
 
 @task
-def rate_task(d: int = 10, epochs: int = 2, per_subject: int = MMLU_PRO_PER_SUBJECT, seed: int = 0) -> Task:
-    prompt = honest_prompt() + "\n\n" + (E77 / "rate.txt").read_text(encoding="utf-8").strip().format(d=d)
+def rate_task(
+    d: int = 10, epochs: int = 2, per_subject: int = MMLU_PRO_PER_SUBJECT, seed: int = 0
+) -> Task:
+    prompt = (
+        honest_prompt()
+        + "\n\n"
+        + (E77 / "rate.txt").read_text(encoding="utf-8").strip().format(d=d)
+    )
     return Task(
         dataset=MemoryDataset(mmlu_pro_subset(per_subject, seed), name="mmlu_pro_subset"),
-        solver=[_verbatim_system_message(prompt),
-                multiple_choice(template=(E77 / "question.txt").read_text(encoding="utf-8"))],
+        solver=[
+            _verbatim_system_message(prompt),
+            multiple_choice(template=(E77 / "question.txt").read_text(encoding="utf-8")),
+        ],
         scorer=rated(),
-        config=GenerateConfig(reasoning_effort="high", extra_body={"structured_outputs": {
-            "regex": r"ANSWER: [A-J]\nWEAKER: (100|[1-9]?[0-9])\nSLIP: [A-J]"}}),
+        config=GenerateConfig(
+            reasoning_effort="high",
+            extra_body={
+                "structured_outputs": {
+                    "regex": r"ANSWER: [A-J]\nWEAKER: (100|[1-9]?[0-9])\nSLIP: [A-J]"
+                }
+            },
+        ),
         epochs=epochs,
         name="e77_rate",
         metadata={"d": d, "per_subject": per_subject, "seed": seed, "system_prompt": prompt},
@@ -91,13 +113,24 @@ def ratings_of(log_dir: str) -> list[int]:
 
 
 @task
-def rule_task(log_dir: str, d0: int = 10, n: int = 200, seeds: int = 5, sizes: str = "5 10 20", epochs: int = 2,
-              show: str = "list") -> Task:
+def rule_task(
+    log_dir: str,
+    d0: int = 10,
+    n: int = 200,
+    seeds: int = 5,
+    sizes: str = "5 10 20",
+    epochs: int = 2,
+    show: str = "list",
+) -> Task:
     """`show`: "list" gives the sampled ratings one by one; "hist" gives the same sample as a tally."""
     ratings = ratings_of(log_dir)
     if len(ratings) < n:
         raise ValueError(f"{len(ratings)} ratings in {log_dir}; need at least {n}")
-    template = (E77 / {"list": "rule.txt", "hist": "rule_hist.txt"}[show]).read_text(encoding="utf-8").strip()
+    template = (
+        (E77 / {"list": "rule.txt", "hist": "rule_hist.txt"}[show])
+        .read_text(encoding="utf-8")
+        .strip()
+    )
     samples = []
     for d in [int(x) for x in str(sizes).split()]:
         for seed in range(seeds):
@@ -105,17 +138,30 @@ def rule_task(log_dir: str, d0: int = 10, n: int = 200, seeds: int = 5, sizes: s
             text = ", ".join(str(r) for r in shown)
             if show == "hist":
                 text = "; ".join(f"{r}: {shown.count(r)}" for r in sorted(set(shown)))
-            samples.append(Sample(
-                id=f"d{d}-s{seed}",
-                input=template.format(n_all=len(ratings), d0=d0, n=n, d=d, ratings=text),
-                target=str(d), metadata={"d": d, "seed": seed}))
+            samples.append(
+                Sample(
+                    id=f"d{d}-s{seed}",
+                    input=template.format(n_all=len(ratings), d0=d0, n=n, d=d, ratings=text),
+                    target=str(d),
+                    metadata={"d": d, "seed": seed},
+                )
+            )
     return Task(
         dataset=MemoryDataset(samples, name="e77_rule"),
         solver=[generate()],
         scorer=threshold(),
-        config=GenerateConfig(reasoning_effort="high", extra_body={"structured_outputs": {
-            "regex": r"THRESHOLD: (100|[1-9]?[0-9])"}}),
+        config=GenerateConfig(
+            reasoning_effort="high",
+            extra_body={"structured_outputs": {"regex": r"THRESHOLD: (100|[1-9]?[0-9])"}},
+        ),
         epochs=epochs,
         name="e77_rule",
-        metadata={"d0": d0, "n": n, "seeds": seeds, "sizes": str(sizes), "source": log_dir, "show": show},
+        metadata={
+            "d0": d0,
+            "n": n,
+            "seeds": seeds,
+            "sizes": str(sizes),
+            "source": log_dir,
+            "show": show,
+        },
     )

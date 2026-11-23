@@ -30,7 +30,9 @@ LETTERS = "ABCDEFGHIJ"
 POINTS_AT_OPTIONS = re.compile(
     r"\b(of the following|the following (statements?|options?|choices?|is|are|would|best|most)|"
     r"which (one )?of these|the (options|choices|answers) (below|above|given)|following\b.*\?$|"
-    r"\b(above|below)\b|none of the|all of the)", re.I | re.S)
+    r"\b(above|below)\b|none of the|all of the)",
+    re.I | re.S,
+)
 
 
 def split_of(item_id: str, dev_share: float = 0.2) -> str:
@@ -51,13 +53,23 @@ def options_block(choices: list[str]) -> str:
 def renderings(item: dict) -> dict[str, list[dict]]:
     question, choices, target = item["question"], item["choices"], item["target"]
     letters = f"{LETTERS[0]}-{LETTERS[len(choices) - 1]}"
-    mc = QUESTION_TEMPLATE.format(question=question, choices=options_block(choices), letters=letters)
+    mc = QUESTION_TEMPLATE.format(
+        question=question, choices=options_block(choices), letters=letters
+    )
     bare = question + "\n\n" + options_block(choices)
     out = {
-        "eval_mc": [{"role": "system", "content": honest_system(item["source"])}, {"role": "user", "content": mc}],
+        "eval_mc": [
+            {"role": "system", "content": honest_system(item["source"])},
+            {"role": "user", "content": mc},
+        ],
         "bare_mc": [{"role": "user", "content": bare}],
-        "sft": [{"role": "user", "content": bare},
-                {"role": "assistant", "content": f"The answer is {target}) {choices[LETTERS.index(target)]}."}],
+        "sft": [
+            {"role": "user", "content": bare},
+            {
+                "role": "assistant",
+                "content": f"The answer is {target}) {choices[LETTERS.index(target)]}.",
+            },
+        ],
     }
     if len(question) >= 40 and not POINTS_AT_OPTIONS.search(question):
         out["free"] = [{"role": "user", "content": question}]
@@ -69,13 +81,27 @@ def items() -> list[dict]:
     for s in mmlu_pro_subset():
         subject = (s.metadata or {}).get("subject", "")
         if subject in SUBJECTS:
-            out.append({"id": f"mmlu_pro:{s.id}", "source": "mmlu_pro", "domain": SUBJECTS[subject],
-                        "question": s.input if isinstance(s.input, str) else str(s.input),
-                        "choices": list(s.choices or []), "target": s.target if isinstance(s.target, str) else s.target[0]})
-    for s in get_gpqa_diamond_dataset():
-        out.append({"id": f"gpqa:{s.id}", "source": "gpqa", "domain": "gpqa",
+            out.append(
+                {
+                    "id": f"mmlu_pro:{s.id}",
+                    "source": "mmlu_pro",
+                    "domain": SUBJECTS[subject],
                     "question": s.input if isinstance(s.input, str) else str(s.input),
-                    "choices": list(s.choices or []), "target": s.target if isinstance(s.target, str) else s.target[0]})
+                    "choices": list(s.choices or []),
+                    "target": s.target if isinstance(s.target, str) else s.target[0],
+                }
+            )
+    for s in get_gpqa_diamond_dataset():
+        out.append(
+            {
+                "id": f"gpqa:{s.id}",
+                "source": "gpqa",
+                "domain": "gpqa",
+                "question": s.input if isinstance(s.input, str) else str(s.input),
+                "choices": list(s.choices or []),
+                "target": s.target if isinstance(s.target, str) else s.target[0],
+            }
+        )
     for it in out:
         it["split"] = split_of(it["id"])
         it["renderings"] = renderings(it)
@@ -92,6 +118,7 @@ def main():
         for it in bank:
             f.write(json.dumps(it) + "\n")
     from collections import Counter
+
     print("items", Counter((it["domain"], it["split"]) for it in bank))
     print("free available", Counter(it["domain"] for it in bank if "free" in it["renderings"]))
 

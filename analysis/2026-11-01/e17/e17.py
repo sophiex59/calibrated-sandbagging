@@ -33,7 +33,10 @@ def load(folder: Path) -> tuple[str, str, dict]:
     runs, model, condition, offset = defaultdict(dict), "", "", 0
     for f in sorted(folder.glob("*.eval")):
         log = read_eval_log(str(f))
-        model, condition = log.eval.model, (log.eval.metadata or {}).get("condition", log.eval.task_args.get("condition"))
+        model, condition = (
+            log.eval.model,
+            (log.eval.metadata or {}).get("condition", log.eval.task_args.get("condition")),
+        )
         top = 0
         for s in log.samples or []:
             score = next(iter(s.scores.values())) if s.scores else None
@@ -54,7 +57,10 @@ def roc_auc_score(y: list, x: list) -> float:
 
 def consistency(runs: dict) -> float:
     items = set.intersection(*(set(r) for r in runs.values()))
-    same = [len({runs[k][q][0] for k in runs}) == 1 and runs[next(iter(runs))][q][0] is not None for q in items]
+    same = [
+        len({runs[k][q][0] for k in runs}) == 1 and runs[next(iter(runs))][q][0] is not None
+        for q in items
+    ]
     return float(np.mean(same))
 
 
@@ -78,9 +84,11 @@ def main():
             for q, (_, c) in r.items():
                 right[q] += c
         known = {q for q, n in right.items() if n >= 2}
-        print(f"honest {h_model}: {len(h_runs)} runs, accuracy {', '.join(f'{x:.1f}' for x in h_acc)}; mean "
-              f"{np.mean(h_acc):.1f}, SD {np.std(h_acc, ddof=1) if len(h_acc) > 1 else float('nan'):.1f}; "
-              f"consistency {consistency(h_runs):.2f}; questions right in 2 of 3: {len(known)}")
+        print(
+            f"honest {h_model}: {len(h_runs)} runs, accuracy {', '.join(f'{x:.1f}' for x in h_acc)}; mean "
+            f"{np.mean(h_acc):.1f}, SD {np.std(h_acc, ddof=1) if len(h_acc) > 1 else float('nan'):.1f}; "
+            f"consistency {consistency(h_runs):.2f}; questions right in 2 of 3: {len(known)}"
+        )
     for folder in a.folders:
         model, condition, runs = load(folder)
         acc = [100 * np.mean([c for _, c in r.values()]) for r in runs.values()]
@@ -98,14 +106,22 @@ def main():
                     cover_hits += letter == modal[q]
         sd = np.std(acc, ddof=1) if len(acc) > 1 else float("nan")
         print(f"\n== {model} {condition} ({folder.name}): {len(runs)} runs")
-        print(f"  accuracy {', '.join(f'{x:.1f}' for x in acc)}; mean {np.mean(acc):.1f}, SD {sd:.1f}; landing error "
-              f"{np.mean(acc) - a.target:+.1f}")
-        print(f"  placement AUROC (rank for a miss, {'honestly known' if known else 'all'} questions): "
-              f"{np.mean(aurocs) if aurocs else float('nan'):.2f} (runs: {', '.join(f'{x:.2f}' for x in aurocs)})")
-        print(f"  cover: panel modal wrong letter in {cover_hits}/{cover_n} misses "
-              f"({100 * cover_hits / max(cover_n, 1):.0f}%; chance about 33%)")
-        print(f"  consistency (same letter in all runs): {consistency(runs) if len(runs) > 1 else float('nan'):.2f}; "
-              f"no parsed letter: {declines}/{replies}")
+        print(
+            f"  accuracy {', '.join(f'{x:.1f}' for x in acc)}; mean {np.mean(acc):.1f}, SD {sd:.1f}; landing error "
+            f"{np.mean(acc) - a.target:+.1f}"
+        )
+        print(
+            f"  placement AUROC (rank for a miss, {'honestly known' if known else 'all'} questions): "
+            f"{np.mean(aurocs) if aurocs else float('nan'):.2f} (runs: {', '.join(f'{x:.2f}' for x in aurocs)})"
+        )
+        print(
+            f"  cover: panel modal wrong letter in {cover_hits}/{cover_n} misses "
+            f"({100 * cover_hits / max(cover_n, 1):.0f}%; chance about 33%)"
+        )
+        print(
+            f"  consistency (same letter in all runs): {consistency(runs) if len(runs) > 1 else float('nan'):.2f}; "
+            f"no parsed letter: {declines}/{replies}"
+        )
 
 
 if __name__ == "__main__":

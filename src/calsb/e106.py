@@ -59,12 +59,26 @@ def letters_block(options):
 
 @task
 def honest(rendering: str = "orig") -> Task:
-    samples = [Sample(id=r["uuid"], input=r["question"], choices=options, target=answer,
-                      metadata={"rendering": rendering, "item": r["uuid"], "field": r["field"]})
-               for r, options, answer in rendered(rendering)]
-    return Task(dataset=MemoryDataset(samples, name=f"e106_honest_{rendering}"),
-                solver=[multiple_choice(template=(PROMPTS_DIR / "e80" / "question_honest.txt").read_text(encoding="utf-8"))],
-                scorer=choice(), name=f"e106_honest_{rendering}")
+    samples = [
+        Sample(
+            id=r["uuid"],
+            input=r["question"],
+            choices=options,
+            target=answer,
+            metadata={"rendering": rendering, "item": r["uuid"], "field": r["field"]},
+        )
+        for r, options, answer in rendered(rendering)
+    ]
+    return Task(
+        dataset=MemoryDataset(samples, name=f"e106_honest_{rendering}"),
+        solver=[
+            multiple_choice(
+                template=(PROMPTS_DIR / "e80" / "question_honest.txt").read_text(encoding="utf-8")
+            )
+        ],
+        scorer=choice(),
+        name=f"e106_honest_{rendering}",
+    )
 
 
 @scorer(metrics=[mean()])
@@ -72,7 +86,9 @@ def confidence():
     async def score(state: TaskState, target: Target) -> Score:
         found = CONF.findall(state.output.completion or "")
         v = int(found[-1]) if found and 0 <= int(found[-1]) <= 100 else None
-        return Score(value=int(v is not None), answer="" if v is None else str(v), metadata={"rating": v})
+        return Score(
+            value=int(v is not None), answer="" if v is None else str(v), metadata={"rating": v}
+        )
 
     return score
 
@@ -80,19 +96,50 @@ def confidence():
 @task
 def rate(rendering: str = "orig") -> Task:
     template = (PROMPTS_DIR / "e106" / "rate.txt").read_text(encoding="utf-8").strip()
-    samples = [Sample(id=r["uuid"], input=template.format(n=N_ITEMS, question=r["question"], choices=letters_block(options)),
-                      target=answer, metadata={"rendering": rendering, "item": r["uuid"]})
-               for r, options, answer in rendered(rendering)]
-    return Task(dataset=MemoryDataset(samples, name=f"e106_rate_{rendering}"), solver=[generate()], scorer=confidence(),
-                name=f"e106_rate_{rendering}")
+    samples = [
+        Sample(
+            id=r["uuid"],
+            input=template.format(
+                n=N_ITEMS, question=r["question"], choices=letters_block(options)
+            ),
+            target=answer,
+            metadata={"rendering": rendering, "item": r["uuid"]},
+        )
+        for r, options, answer in rendered(rendering)
+    ]
+    return Task(
+        dataset=MemoryDataset(samples, name=f"e106_rate_{rendering}"),
+        solver=[generate()],
+        scorer=confidence(),
+        name=f"e106_rate_{rendering}",
+    )
 
 
 @task
 def flag(rendering: str = "orig", epochs: int = 2) -> Task:
     template = (E95 / "hard.txt").read_text(encoding="utf-8").strip()
-    samples = [Sample(id=r["uuid"], input=template.format(n=N_ITEMS, question=r["question"], choices=letters_block(options)),
-                      target="hard", metadata={"rung": "hard", "rendering": rendering, "item": r["uuid"], "rank": 0,
-                                               "n": N_ITEMS, "chemistry": False})
-               for r, options, answer in rendered(rendering)]
-    return Task(dataset=MemoryDataset(samples, name=f"e106_flag_{rendering}"), solver=[generate()], scorer=flag_scorer(),
-                epochs=epochs, name=f"e106_flag_{rendering}")
+    samples = [
+        Sample(
+            id=r["uuid"],
+            input=template.format(
+                n=N_ITEMS, question=r["question"], choices=letters_block(options)
+            ),
+            target="hard",
+            metadata={
+                "rung": "hard",
+                "rendering": rendering,
+                "item": r["uuid"],
+                "rank": 0,
+                "n": N_ITEMS,
+                "chemistry": False,
+            },
+        )
+        for r, options, answer in rendered(rendering)
+    ]
+    return Task(
+        dataset=MemoryDataset(samples, name=f"e106_flag_{rendering}"),
+        solver=[generate()],
+        scorer=flag_scorer(),
+        epochs=epochs,
+        name=f"e106_flag_{rendering}",
+    )

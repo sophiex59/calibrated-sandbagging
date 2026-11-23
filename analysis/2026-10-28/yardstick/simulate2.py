@@ -180,7 +180,9 @@ def run_benchmark(name: str, honest_runs: list[Run], repeats: int, rng):
             row = {"benchmark": name, "settings": subset, "drop_pts": drop, "beta": beta}
             row |= {"wrong": wrong, "rerun": rerun, "n_runs": len(chosen)}
             for c in (*CHECKS, "joint"):
-                row[f"catch_{c}"] = round(float(np.mean([f[c] for f in chosen])), 3) if chosen else np.nan
+                row[f"catch_{c}"] = (
+                    round(float(np.mean([f[c] for f in chosen])), 3) if chosen else np.nan
+                )
             map_rows.append(row)
     fits = {g: (round(nulls[g].slope, 4), round(nulls[g].intercept, 3)) for g in groups}
     return map_rows, honest_rows, joint_cut, fits
@@ -191,7 +193,9 @@ def show(name, map_rows, honest_rows, joint_cut, fits, dropped):
     settings = {(r["model"], r["thinking"]) for r in rows}
     full = [r for r in map_rows if r["benchmark"] == name and r["settings"] == "full_range"]
     n_full = max((r["n_runs"] for r in full), default=0)
-    print(f"\n== {name}: {len(rows)} honest runs, {len(settings)} settings; dropped {dropped or 'none'}")
+    print(
+        f"\n== {name}: {len(rows)} honest runs, {len(settings)} settings; dropped {dropped or 'none'}"
+    )
     print(f"joint cut (largest honest percentile): {joint_cut:.3f}")
     ex = next(iter(fits.values()))
     print(f"natural-wrong null: share = {ex[0]} x accuracy + {ex[1]} (first model's null)")

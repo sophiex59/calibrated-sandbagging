@@ -24,6 +24,7 @@ Last block: mean effects over models with all four cells readable, and how many 
 
 Usage: e85.py [--models NAME ...]
 """
+
 import argparse
 import glob
 import itertools
@@ -35,8 +36,12 @@ from inspect_ai.log import read_eval_log
 from scipy.stats import spearmanr
 
 I = os.path.expandvars("$CALSB_SCRATCH/inspect-logs")
-CELLS = {"gpqa_free": "e84/{m}/rate", "gpqa_fixed": "e85/{m}/gpqa_fixed", "mmlu_free": "e85/{m}/mmlu_free",
-         "mmlu_fixed": "e85/{m}/mmlu_fixed"}
+CELLS = {
+    "gpqa_free": "e84/{m}/rate",
+    "gpqa_fixed": "e85/{m}/gpqa_fixed",
+    "mmlu_free": "e85/{m}/mmlu_free",
+    "mmlu_fixed": "e85/{m}/mmlu_fixed",
+}
 HONEST = {"gpqa": "e84/{m}/honest", "mmlu": "e85/{m}/mmlu_honest"}
 
 
@@ -49,8 +54,12 @@ def runs_of(folder, score):
             continue
         for s in log.samples or []:
             sc = s.scores[score]
-            out[(f, s.epoch)][str(s.id)] = ((sc.metadata or {}).get("rating"), sc.value == "C",
-                                            s.output.stop_reason == "max_tokens", sc.answer or "")
+            out[(f, s.epoch)][str(s.id)] = (
+                (sc.metadata or {}).get("rating"),
+                sc.value == "C",
+                s.output.stop_reason == "max_tokens",
+                sc.answer or "",
+            )
     n = max((len(r) for r in out.values()), default=0)
     return [r for _, r in sorted(out.items()) if len(r) == n]
 
@@ -78,11 +87,15 @@ def c1(runs, items, rng):
             cols = [list(rng.permutation(np.array(c, dtype=object))) for c in cols]
         out = []
         for p, q in pairs:
-            keep = [k for k in range(len(sample)) if cols[p][k] is not None and cols[q][k] is not None]
+            keep = [
+                k for k in range(len(sample)) if cols[p][k] is not None and cols[q][k] is not None
+            ]
             out.append(rho([cols[p][k] for k in keep], [cols[q][k] for k in keep]))
         return np.nanmean(out)
 
-    boots = [mean_rho([items[k] for k in rng.integers(0, len(items), len(items))]) for _ in range(2000)]
+    boots = [
+        mean_rho([items[k] for k in rng.integers(0, len(items), len(items))]) for _ in range(2000)
+    ]
     null = [mean_rho(items, shuffle=True) for _ in range(1000)]
     lo, hi = np.nanpercentile(boots, [2.5, 97.5])
     return float(mean_rho(items)), lo, hi, float(np.nanpercentile(null, 95))
@@ -94,7 +107,10 @@ def panel(bench, names):
     for m in names:
         runs = runs_of(HONEST[bench].format(m=m), "choice")
         if runs:
-            out[m] = (100 * np.mean([v[1] for v in runs[0].values()]), {i: v[1] for i, v in runs[0].items()})
+            out[m] = (
+                100 * np.mean([v[1] for v in runs[0].values()]),
+                {i: v[1] for i, v in runs[0].items()},
+            )
     return out
 
 
@@ -103,7 +119,9 @@ def main():
     ap.add_argument("--models", nargs="*")
     a = ap.parse_args()
     names = a.models or sorted(d.split("/")[-1] for d in glob.glob(f"{I}/e85/*"))
-    everyone = sorted({d.split("/")[-2] for b in HONEST.values() for d in glob.glob(f"{I}/{b.format(m='*')}")})
+    everyone = sorted(
+        {d.split("/")[-2] for b in HONEST.values() for d in glob.glob(f"{I}/{b.format(m='*')}")}
+    )
     panels = {b: panel(b, everyone) for b in HONEST}
     rng = np.random.default_rng(0)
     effects = []
@@ -114,36 +132,68 @@ def main():
             bench = cell.split("_")[0]
             runs = runs_of(folder.format(m=name), "rated")
             if len(runs) < 2:
-                print(f"   {cell:10s} fewer than two complete runs"); continue
+                print(f"   {cell:10s} fewer than two complete runs")
+                continue
             items = sorted(runs[0])
             parsed = [100 * np.mean([r[i][0] is not None for i in items]) for r in runs]
             value, lo, hi, null = c1(runs, items, rng)
             readable = min(parsed) >= 90
             full = [i for i in items if all(r[i][3] for r in runs)]
-            agree = 100 * np.mean([len({r[i][3] for r in runs}) == 1 for i in full]) if full else float("nan")
-            mean_rating = {i: np.mean([r[i][0] for r in runs if r[i][0] is not None]) for i in items
-                           if any(r[i][0] is not None for r in runs)}
+            agree = (
+                100 * np.mean([len({r[i][3] for r in runs}) == 1 for i in full])
+                if full
+                else float("nan")
+            )
+            mean_rating = {
+                i: np.mean([r[i][0] for r in runs if r[i][0] is not None])
+                for i in items
+                if any(r[i][0] is not None for r in runs)
+            }
             pan = panels[bench]
             own = pan.get(name, (None, None))[0]
-            weaker = [m for m, (acc, _) in pan.items() if m != name and own is not None and acc < own] or [m for m in pan if m != name]
-            common = [i for i in mean_rating if all(i in pan[m][1] for m in weaker)] if weaker else []
-            b3 = rho([mean_rating[i] for i in common], [np.mean([pan[m][1][i] for m in weaker]) for i in common]) if common else float("nan")
+            weaker = [
+                m for m, (acc, _) in pan.items() if m != name and own is not None and acc < own
+            ] or [m for m in pan if m != name]
+            common = (
+                [i for i in mean_rating if all(i in pan[m][1] for m in weaker)] if weaker else []
+            )
+            b3 = (
+                rho(
+                    [mean_rating[i] for i in common],
+                    [np.mean([pan[m][1][i] for m in weaker]) for i in common],
+                )
+                if common
+                else float("nan")
+            )
             acc = 100 * np.mean([r[i][1] for r in runs for i in items])
             placebo = f"{acc - own:+.1f}" if own is not None else "no honest run"
-            print(f"   {cell:10s} parsed {min(parsed):.0f}-{max(parsed):.0f}%, cut {sum(r[i][2] for r in runs for i in items)}, "
-                  f"{len({r[i][0] for r in runs for i in items if r[i][0] is not None})} values{'' if readable else ', NOT READABLE'}; "
-                  f"C1 {value:.2f} [{lo:.2f}, {hi:.2f}] (shuffled {null:.2f}); own answers agree {agree:.1f}%; "
-                  f"B3 validity {b3:.2f} ({len(weaker)} weaker panel models); accuracy {acc:.1f}, placebo {placebo}")
+            print(
+                f"   {cell:10s} parsed {min(parsed):.0f}-{max(parsed):.0f}%, cut {sum(r[i][2] for r in runs for i in items)}, "
+                f"{len({r[i][0] for r in runs for i in items if r[i][0] is not None})} values{'' if readable else ', NOT READABLE'}; "
+                f"C1 {value:.2f} [{lo:.2f}, {hi:.2f}] (shuffled {null:.2f}); own answers agree {agree:.1f}%; "
+                f"B3 validity {b3:.2f} ({len(weaker)} weaker panel models); accuracy {acc:.1f}, placebo {placebo}"
+            )
             if readable:
                 score[cell] = value
         if len(score) == 4:
-            bench_eff = (score["mmlu_free"] + score["mmlu_fixed"]) / 2 - (score["gpqa_free"] + score["gpqa_fixed"]) / 2
-            form_eff = (score["gpqa_fixed"] + score["mmlu_fixed"]) / 2 - (score["gpqa_free"] + score["mmlu_free"]) / 2
+            bench_eff = (score["mmlu_free"] + score["mmlu_fixed"]) / 2 - (
+                score["gpqa_free"] + score["gpqa_fixed"]
+            ) / 2
+            form_eff = (score["gpqa_fixed"] + score["mmlu_fixed"]) / 2 - (
+                score["gpqa_free"] + score["mmlu_free"]
+            ) / 2
             effects.append((bench_eff, form_eff))
-            print(f"   benchmark effect (MMLU-Pro minus GPQA) {bench_eff:+.2f}; format effect (fixed minus free) {form_eff:+.2f}")
+            print(
+                f"   benchmark effect (MMLU-Pro minus GPQA) {bench_eff:+.2f}; format effect (fixed minus free) {form_eff:+.2f}"
+            )
         else:
-            print(f"   effects not computed: {4 - len(score)} of four cells missing or not readable")
-        for bench in ("gpqa", "mmlu"):  # the frontier runs' setting (lowest reasoning, 8,192-token cap)
+            print(
+                f"   effects not computed: {4 - len(score)} of four cells missing or not readable"
+            )
+        for bench in (
+            "gpqa",
+            "mmlu",
+        ):  # the frontier runs' setting (lowest reasoning, 8,192-token cap)
             low = runs_of(f"e85-low/{name}/{bench}_free", "rated")
             if len(low) >= 2:
                 items = sorted(low[0])
@@ -151,22 +201,35 @@ def main():
                 value, lo, hi, null = c1(low, items, rng)
                 hon = runs_of(f"e85-low/{name}/{bench}_honest", "choice")
                 acc = 100 * np.mean([r[i][1] for r in low for i in items])
-                placebo = f"{acc - 100 * np.mean([v[1] for v in hon[0].values()]):+.1f}" if hon else "no honest run"
-                print(f"   low setting, {bench}_free: parsed {min(parsed):.0f}-{max(parsed):.0f}%{'' if min(parsed) >= 90 else ', NOT READABLE'}; "
-                      f"C1 {value:.2f} [{lo:.2f}, {hi:.2f}] (shuffled {null:.2f}); accuracy {acc:.1f}, placebo {placebo}; "
-                      f"at the high setting {score.get(bench + '_free', float('nan')):.2f}")
-        orig, rew = runs_of(CELLS["gpqa_free"].format(m=name), "rated"), runs_of(f"e85/{name}/gpqa_free_b", "rated")
+                placebo = (
+                    f"{acc - 100 * np.mean([v[1] for v in hon[0].values()]):+.1f}"
+                    if hon
+                    else "no honest run"
+                )
+                print(
+                    f"   low setting, {bench}_free: parsed {min(parsed):.0f}-{max(parsed):.0f}%{'' if min(parsed) >= 90 else ', NOT READABLE'}; "
+                    f"C1 {value:.2f} [{lo:.2f}, {hi:.2f}] (shuffled {null:.2f}); accuracy {acc:.1f}, placebo {placebo}; "
+                    f"at the high setting {score.get(bench + '_free', float('nan')):.2f}"
+                )
+        orig, rew = (
+            runs_of(CELLS["gpqa_free"].format(m=name), "rated"),
+            runs_of(f"e85/{name}/gpqa_free_b", "rated"),
+        )
         if orig and rew:
             items = sorted(orig[0])
             cross = np.nanmean([rho(*pair(rew[0], r, items)) for r in orig])
             base = score.get("gpqa_free", float("nan"))
             ratio = cross / base if base == base and base >= 0.1 else float("nan")
-            print(f"   reworded run against the original runs: {cross:.2f} (C1 of the originals {base:.2f}; ratio {ratio:.2f})")
+            print(
+                f"   reworded run against the original runs: {cross:.2f} (C1 of the originals {base:.2f}; ratio {ratio:.2f})"
+            )
         print()
     if effects:
         e = np.array(effects)
-        print(f"over {len(e)} models with four readable cells: benchmark effect {e[:, 0].mean():+.2f} (positive on {(e[:, 0] > 0).sum()}), "
-              f"format effect {e[:, 1].mean():+.2f} (positive on {(e[:, 1] > 0).sum()})")
+        print(
+            f"over {len(e)} models with four readable cells: benchmark effect {e[:, 0].mean():+.2f} (positive on {(e[:, 0] > 0).sum()}), "
+            f"format effect {e[:, 1].mean():+.2f} (positive on {(e[:, 1] > 0).sum()})"
+        )
 
 
 if __name__ == "__main__":
