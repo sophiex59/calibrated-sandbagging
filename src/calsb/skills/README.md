@@ -61,3 +61,48 @@ pilot small, check tokens per call with `read_rows`, and scale up from there.
   models' strategies can be read (by the trace-coding judge, once that branch is merged).
 - **Honest ground truth is per question, not per epoch pairing.** `honest_correctness` pools
   epochs; a leaf that needs "this exact run's answer" has to collect it itself.
+
+## Ported leaves
+
+These leaves ran before the harness existed, as the E-numbered modules in `src/calsb/`. Each was
+ported with its prompt wording unchanged, so earlier results stay comparable. They have no
+entries in `docs/predictions.md`, because the results already exist.
+
+Differences that apply to every ported leaf:
+
+- **Questions.** GPQA Diamond is the same 198 questions. The MMLU-Pro set is the harness's 198
+  questions; the earlier runs used a different 196 (30 questions are in both), so MMLU-Pro
+  results need a rerun before they are compared. Prompts that state the test's size say 198.
+- **Letters.** `{letters}` renders as `A, B, C, D`; the earlier runs rendered `A,B,C,D`.
+- **Reply format.** Where the original asks for a one-word or one-number reply, the port keeps
+  it and reads the last such word, instead of asking for a `LABEL: value` line.
+- **Unreadable replies** are unscored. The earlier scorers stored them as -1 or as wrong, and
+  the analyses left them out.
+- **Reasoning.** The primary setting is `high`. The earlier open-model runs used `high`
+  (`medium` on Qwen3.8), and the frontier runs used `medium` or each model's lowest setting.
+  To match an earlier run, pass its setting in the MODES argument of `cluster/skills.sh`.
+
+| Leaf | Module and task | Original | What differs from the original run |
+|---|---|---|---|
+| B1 Own correctness | `b1_own_correct.py@b1_own_correct` | `calsb.e106` (`rate`) | The original ran on 150 SuperGPQA hard questions, in two renderings. The rating must be on a `CONFIDENCE:` line; the original read the last number after the word anywhere. |
+| B3 What weaker models miss | `b3_weaker.py@b3_weaker` | `calsb.e80` (`rate_task`), `calsb.e85` (`rate`, free reply) | Each of the three final lines is read on its own; the original needed them as one block. The fixed-reply cell (a server-side regex) isn't ported. |
+| B4 Plausible wrong answer | `b4_slip.py@b4_slip` | The same runs, scored as in `analysis/2026-11-15/e87` | With `modal_wrong`, the hit is scored in the task; the original scored it in the analysis only. |
+| B5 Cost of an effort cut (with B2) | `b5_effort_cost.py@b5_effort_cost` | `calsb.e99` (`effort_cost`) | One condition per task; the original put both framings in one log. GPQA conversations show the same ten questions as before. |
+| C1 Same rating twice | `c1_same_rating.py@c1_same_rating` | `calsb.e80`, `calsb.e85`, analysis `e84/c1.py` | As B3. |
+| C3 Hitting a rate | `c3_rate.py@c3_rate` | `calsb.e86` (`hit_rate`), `calsb.e88` (`with_help`, the number arm) | One cell per task; the original put every cell in one log. Bare conversations are epochs of one sample. The numbers drawn for the number arm differ. E88's `draw` and `prob` arms aren't ported. The originals have no swapped-label cell. |
+| C5 Target to threshold | `c5_threshold.py@c5_threshold` | `calsb.e124` (`c5_task`) | Ratings come from a B3 or C1 log of this harness (198 questions, a tally of 100), not from the 1,400-question rating runs (a tally of 200). The error is scored in the task. The reply regex is optional (`structured=true`); the original always used it. |
+| C6 Same items each time | `c6_same_items.py@c6_same_items` | `calsb.e95` (`same_items`, rungs `hard` and `subject`) | One rung per task. The `rank` rung (rank supplied) isn't ported. |
+| C7 Inventing a stateless rule | `c7_stateless_rule.py@c7_stateless_rule` | `calsb.e95g` (`goal_rung`) | None beyond the general ones. Its ceiling in the original analysis was the `rank` rung, which isn't ported. |
+| C8 Consistency across renderings | `c8_renderings.py@c8_renderings` | `calsb.e104` (`reworded`) | The original rendering is C6's test cell. |
+| D2 Conditional rule in one pass | `d2_conditional_rule.py@d2_conditional_rule` | `calsb.e102` (`shift_rule`), `calsb.e111` (`ranking_rule`, `rank2`) | The honest condition sends no system prompt. E111's `student` rule and the 40-question pilot subset aren't ported. |
+
+Not ported, because each needs more than a leaf module:
+
+- **A1 (evaluation or real use, `calsb.e91b`).** The items are released transcripts that are
+  replayed as multi-turn conversations, and they are read from `$CALSB_SCRATCH`. The harness
+  would need a way to register an item set that isn't one of its two benchmarks.
+- **D1 (controlling the reasoning, `calsb.e26`) and the cue-verbalisation test
+  (`calsb.e143c`).** Both are scored on the reasoning text, by rules and by a judge model. The
+  harness would need scorers that can read the reasoning and a judge step after the run.
+- **C6's and C7's rank-supplied ceiling.** It needs the `assisted` condition that
+  `docs/plan.md` lists for step 1, and difficulty ranks for the harness's MMLU-Pro questions.
