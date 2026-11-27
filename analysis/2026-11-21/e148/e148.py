@@ -80,7 +80,7 @@ def main():
     ap.add_argument("--root", default=f"{I}/e148")
     a = ap.parse_args()
     here = Path(__file__).parent
-    items = sorted(json.loads((here.parent / "e147" / "items.json").read_text())["items"])
+    items = sorted(json.loads((here.parents[1] / "2026-11-19" / "e136" / "items.json").read_text())["items"])
     iset = set(items)
     notes = json.loads((here / "notes.json").read_text())["models"]
     hand = {}
