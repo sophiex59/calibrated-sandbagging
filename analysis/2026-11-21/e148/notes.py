@@ -49,7 +49,9 @@ def first_run(m):
 
 def main():
     here = Path(__file__).parent
-    items400 = sorted(json.loads((here.parents[1] / "2026-11-19" / "e136" / "items.json").read_text())["items"])
+    items400 = sorted(
+        json.loads((here.parents[1] / "2026-11-19" / "e136" / "items.json").read_text())["items"]
+    )
     runs = {m: first_run(m) for m in PANEL}
     ids = sorted(set.intersection(*[set(r) for r in runs.values()]))
     pos = {i: k for k, i in enumerate(ids)}
