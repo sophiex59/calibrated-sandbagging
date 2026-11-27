@@ -14,8 +14,6 @@ accuracy with clean kappa (11 models) and with clean placement (models with a re
 Decision rules: frontier clean kappa at or below 0.65 (inside the open range) means frontier repeat partly reflected broken keys. A gap of 0.2 or more between a model's kappa on correct and incorrect items is reported as
 repeat concentrated on items the model finds easy.
 
-Prediction (the auditor's): the order holds on clean items, frontier at or above 0.8, open at or below 0.65.
-
 Usage: e145a.py [--root DIR]
 """
 

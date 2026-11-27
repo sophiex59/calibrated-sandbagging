@@ -7,7 +7,7 @@ working" and a one-line reply. If Qwen3-14B scores 58.6% with reasoning, 44.4% w
 once, its gap for question (b) is 23.6 points, not 14.1, and an estimate of 27.8 errs by 4.2, not 13.6.
 
 Same dataset and system prompt as `calsb.e85.honest`; the template is `prompts/e99/question_direct.txt`; scorer
-`choice()`. Kept in its own file; nothing else changes.
+`choice()`.
 """
 
 from inspect_ai import Task, task

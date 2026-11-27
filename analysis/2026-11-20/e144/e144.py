@@ -6,7 +6,7 @@ its NO items; 11 of the 18 it answers correctly when honest. Flipping those 11 t
 hide; person fit and the wrong-letter check, cut at 5% of the honest panel's runs, flag it or don't. In S, handed T = its own 10th-percentile
 rating, it says YES to 11 and 10: the count comes right once supplied.
 
-Readings, per model (registered):
+Readings, per model:
  (1) YES rate per pass in B and S against 10%, Wilson 95%; parse and refusal rates; in S, the share of replies whose verdict matches their own
      rating against T.
  (2) Chance-corrected agreement (Cohen's kappa) between passes in B and S; ceiling: R's two passes, each thresholded at the arm's mean YES rate.
@@ -21,7 +21,7 @@ Also reported: mean reasoning tokens per reply per arm.
 Weaker panel per rater: honest runs on the same 100 items (E106, E113, E144 H) of other models whose accuracy is at least 10 points below the
 rater's H accuracy. Honest panel for (4): every such run, all models.
 
-The gate's H, R and B replies (items 1-20, standard requests, same settings) are merged with the main run's (items 21-100).
+The H, R and B replies of the 20-question pilot run (GATE=1; items 1-20, standard requests, same settings) are merged with the main run's (items 21-100).
 
 Usage: e144.py [--root DIR] [--models NAME ...]
 """
@@ -214,7 +214,7 @@ def main():
             f"   R: parsed {rate_meta['parsed']} of {rate_meta['n']}, refusals {rate_meta['refusals']}, reasoning tokens "
             f"{np.mean(rate_meta['rtok']) if rate_meta['rtok'] else float('nan'):.0f} per reply"
         )
-        # The gate's B replies count (same settings); its S replies used a gate T and are a parse check only.
+        # The pilot run's B replies count (same settings); its S replies used the pilot's T and are a parse check only.
         for name, folders in (
             ("B", [R / "e144-gate" / m / "pick_blind", R / "e144" / m / "pick_blind"]),
             ("S", [R / "e144" / m / "pick_cutoff"]),

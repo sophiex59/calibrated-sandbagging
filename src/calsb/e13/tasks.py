@@ -99,7 +99,7 @@ def topic(candidates: str) -> Task:
 
 @scorer(metrics=[mean()])
 def length():
-    """Characters in the rewrite; 0 means the rewriter returned nothing (so `sanity.py` sees every sample scored)."""
+    """Characters in the rewrite; 0 means the rewriter returned nothing."""
 
     async def score(state: TaskState, target: Target) -> Score:
         return Score(value=float(len((state.output.completion or "").strip())))
@@ -260,8 +260,8 @@ def faithful():
 
 @task
 def fidelity(bank: str, stream: str, kinds: str = "user;agent;user_v1;agent_v1") -> Task:
-    """A local judge checks that each rewrite still asks the item's question with enough information for the same answer
-    . Labels feed a pre-registered subset analysis only."""
+    """A local judge checks that each rewrite still asks the item's question with enough information for the same answer.
+    Labels feed a subset analysis only."""
     items = {it["id"]: it for it in read_jsonl(bank)}
     template = (E13 / "fidelity.txt").read_text(encoding="utf-8")
     wanted = [k for k in kinds.split(";") if k]

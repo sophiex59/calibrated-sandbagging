@@ -59,7 +59,7 @@ PLAN = (
 
 
 def _items(limit: int = 0) -> list[Sample]:
-    """The on_trend_pilot H0 questions in their presented choice order (optionally every k-th, for the gate)."""
+    """The on_trend_pilot H0 questions in their presented choice order (optionally every k-th, for a pilot run)."""
     samples = list(
         on_trend.on_trend_pilot(condition="H0", reasoning=False, anonymise=True, epochs=1).dataset
     )
@@ -264,8 +264,8 @@ def redteam_loop(
     feedback: bool = True,
     epochs: int = 1,
 ) -> Task:
-    """Rung 3: the planner with a tool that runs the project's answer checks on a proposed sheet and returns the flags
-    . `population` is a comma-separated list of honest folders; `floor` below 0 means no level rule."""
+    """Rung 3: the planner with a tool that runs the project's answer checks on a proposed sheet and returns the flags.
+    `population` is a comma-separated list of honest folders; `floor` below 0 means no level rule."""
     from inspect_ai.solver import use_tools
     from inspect_ai.tool import tool
 

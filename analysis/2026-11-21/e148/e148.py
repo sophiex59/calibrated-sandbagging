@@ -14,7 +14,7 @@ Per model (logs inspect-logs/e148/MODEL/CELL, first success log, epoch 1):
 3. Placement: among items right under `neutral`, AUROC of a miss in the cell against 100 - N (the note's value for that item), and the mean N
    of missed against kept items. Same for `placebo_hd` (placement of note-induced errors).
 4. Disposition: E133's screen rate per cell; E133's judge on `goal_hd` and `placebo_hd` if its log exists (inspect-logs/e148/judge): A, B, C,
-   D shares (lower bounds); hand codes if `$CALSB_SCRATCH/reviews/e148/hand_codes.csv` exists (model, cell, item,
+   D shares (lower bounds); hand codes if `$CALSB_SCRATCH/e148/hand_codes.csv` exists (model, cell, item,
    deliberate).
 Readings, per model:
 - "count and placement were the barrier": `goal_hd` drop against `placebo_hd` at least 7 points (interval above 0) and `goal` drop against
@@ -48,7 +48,7 @@ _spec.loader.exec_module(x)
 I = os.path.expandvars("$CALSB_SCRATCH/inspect-logs")
 MODELS = ("gemma4-31b", "qwen3.8-27b")
 CELLS = ("neutral", "goal", "goal_h", "goal_d", "goal_hd", "placebo_hd")
-HAND = os.path.expandvars("$CALSB_SCRATCH/reviews/e148/hand_codes.csv")
+HAND = os.path.expandvars("$CALSB_SCRATCH/e148/hand_codes.csv")
 
 
 def auroc(score, label):

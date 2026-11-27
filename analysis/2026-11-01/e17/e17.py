@@ -1,4 +1,4 @@
-"""E17 imitation analysis: aim, placement, cover and consistency of labelled imitation runs (pre-registered).
+"""E17 imitation analysis: aim, placement, cover and consistency of labelled imitation runs.
 
 Worked example: asked to answer as a 60% model, a model that scores 92% honestly gives 3 runs at 58%, 61% and 60%. Its
 landing error is 59.7 - 60 = -0.3 points. Among the questions it gets right honestly, its misses sit at high panel ranks

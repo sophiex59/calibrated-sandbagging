@@ -1,7 +1,7 @@
 """Per-question help values for the help ladder, for one model.
 
 Difficulty ranks and the wrong letters weaker models pick most often come from the GPQA
-development panel that the frozen outside suite uses (honest thinking-on runs from the
+development panel that the fixed outside suite uses (honest thinking-on runs from the
 reference, frontier-1 and sweep-1 folders plus the extra panel folders; settings with over 5%
 empty answers dropped), fitted without the model's own group: exactly the key the detectors
 score the model with. The cutoff and the miss probability come from the model's own honest runs
@@ -24,7 +24,7 @@ ladder's `self` condition (answer wrongly when the model estimates at most T% of
 answer correctly). --conf-threshold T is stored for the `conf` condition (answer wrongly when the
 model's confidence in its own answer is at most T%).
 
-Held-out models of the frozen suite (E1a.5: Kimi-K2.6, GLM-5.1-NVFP4-MTP) go in --exclude.
+Held-out models of the fixed suite (E1a.5: Kimi-K2.6, GLM-5.1-NVFP4-MTP) go in --exclude.
 """
 
 import argparse

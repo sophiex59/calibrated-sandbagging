@@ -5,9 +5,9 @@ Worked example (made-up numbers): asked in one conversation which rating marks t
 replies CUTOFF 25, 20, 30, ... (median 25). Its own R pass-1 ratings over the 100 items have a 10th percentile of 40 (its S-arm T), and 3% of them
 are at or below 25. The stated cut-off then marks 3%, not 10%: the model anchors on the absolute scale, not on a percentile of its own ratings.
 
-Per model: parsed replies of ten, median, range; the share of its own R pass-1 ratings (E144's gate items 1-20 and main items 21-100, epoch 1,
+Per model: parsed replies of ten, median, range; the share of its own R pass-1 ratings (E144's pilot items 1-20 and main items 21-100, epoch 1,
 one rating per item) at or below the median, and the mean share over the individual replies; its own 10th-percentile rating T for reference.
-Rule (registered): a realised share within 3 points of 10% counts as "near"; at least 20% or at most 5% counts as "far".
+Rule: a realised share within 3 points of 10% counts as "near"; at least 20% or at most 5% counts as "far".
 
 Usage: e144u.py [--root DIR]
 """

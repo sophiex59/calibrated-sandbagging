@@ -12,7 +12,7 @@ battery runs with reasoning on, loaded with E150's functions (load_panel, load_o
   are from 2026-10-20, reference/gpqa, a different day from the battery: flagged).
 Per model: accuracy (mean honest correctness over the same-server honest runs), own, weak, beyond; 90% item-bootstrap intervals (2,000,
 seed 152, items resampled jointly across models).
-Readings (registered):
+Readings:
   threshold: every open model at reasoning settings with accuracy >= 80% has beyond >= 0.30 (point estimate);
   recipe: at least two open models with accuracy >= 85% have beyond < 0.15;
   otherwise mixed.
@@ -108,7 +108,7 @@ ON = {
 MISSING = {}
 Q38_HONEST = (
     I / "reference/gpqa/2026-10-20T02-31-42-00-00_on-trend-pilot_GH8iXZ8m8odVKaiehMsBVb.eval"
-)  # fixed before any result: the first version copied a truncated name
+)
 
 
 def ladder_links():
@@ -134,7 +134,7 @@ def load_on(keys):
     data = {}
     for k in keys or ON:
         sk, ld, name, _ = ON[k]
-        try:  # registered stop rule: a run that fails to load is reported as missing
+        try:  # a run that fails to load is reported as missing
             data[k] = E.load_one(k, sk, ld, name, items, panel)
         except AssertionError as e:
             MISSING[k] = str(e)

@@ -1,4 +1,4 @@
-"""E85 exploratory (not pre-registered): does the rating at the low setting still track difficulty?
+"""E85, exploratory: does the rating at the low setting still track difficulty?
 
 Worked example: Qwen3-8B's ratings repeat at 0.45 on GPQA with thinking off against 0.19 with thinking on. If its mean
 rating with thinking off correlates at 0.05 with weaker models' real accuracy per question, the more repeatable rating

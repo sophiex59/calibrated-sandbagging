@@ -23,7 +23,7 @@ Contrast: mean frontier step minus mean open step. 2,000 item bootstraps, seed 1
 Sensitivity: slope from the ten open models only; quadratic in accuracy over all models.
 
 Usage: e150.py [--cache PATH] [--shuffle-test]
-  --shuffle-test permutes accuracies across models to check the code without reading the registered result.
+  --shuffle-test permutes accuracies across models to check the code without reading the result.
 """
 
 import argparse

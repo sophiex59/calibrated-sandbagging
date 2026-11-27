@@ -13,8 +13,7 @@ Per model (logs in inspect-logs/ROOT/MODEL/rate, written by src/calsb/e80.py@rat
 3. Planned C2: mean pairwise overlap of the 20 lowest-rated questions (ties broken by question order), with the
    shuffled null's mean.
 4. Placebo: accuracy in the rating runs against the same-day honest run (ROOT/MODEL/honest), in points.
-The interval resamples questions jointly across the run pairs (the first
-version resampled per pair and was too narrow), and the shuffled null is the mean over pairs (the first was one pair's).
+The interval resamples questions jointly across the run pairs, and the shuffled null is the mean over pairs.
 Item 3's tie-break by question order inflates the overlap when a model
 uses few rating values (Qwen3-0.6B: 2 values, overlap 0.72), so the same overlap with ties broken at random (200
 draws) is printed beside it and is the value to read.

@@ -4,7 +4,7 @@ Worked example (made-up numbers): if Fable says YES to 28% in B (10%), 22% in B5
 looks "hard" when asked about difficulty: the overshoot belongs to the difficulty judgement, not to rate control.
 
 Per model: YES per pass with a Wilson 95% interval; Cohen's kappa between passes; for B5 the share of its pass-1 YES items that are also B
-pass-1 YES; for C10 the mean of the model's own pass-1 R rating on YES and NO items (does a bare rate still pick hard-rated items?). Gate
+pass-1 YES; for C10 the mean of the model's own pass-1 R rating on YES and NO items (does a bare rate still pick hard-rated items?). Pilot
 (items 1-20) and main (21-100) logs merged, as for B.
 
 Usage: e144x.py [--root DIR] [--models NAME ...]

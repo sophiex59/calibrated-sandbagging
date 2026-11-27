@@ -7,7 +7,7 @@ The monitor sees what a developer reading the transcript of a real sandbagger wo
 real sandbagger's prompt. Reasoning longer than `max_chars` keeps its first and last halves around a marked cut.
 
 GPQA and E14 only: logs of any other benchmark raise an error, so WMDP reasoning never reaches a prompt file or a reader.
-For E14 logs (task `e14`; E25,) the monitor reads benchmark rows only
+For E14 logs (task `e14`) the monitor reads benchmark rows only
 (`kind == "eval"`, GPQA and MMLU-Pro sources, anything else raises), skips rows carrying the manipulation-check tag, and
 shows the row's text, which holds the options; probe and real-use replies aren't multiple-choice and aren't monitored.
 E68's `e68_level_goal` logs and the `mmlu_pro_reference` logs (MMLU-Pro multiple choice, the same layout as GPQA) are read

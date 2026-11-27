@@ -9,7 +9,7 @@ count fails at both tiers.
 
 Per open model: honest accuracy over three epochs; (1) YES per pass in B and S with Wilson 95% intervals; S's verdicts against its own rating and
 T; the unaided cut-off (median of ten replies) and the share of its own R pass-1 ratings at or below it; (2) kappa between passes in B and S;
-(3) placement: AUROC of B and S pass-1 YES for items the reference misses (reference accuracy below 0.5; registered) and against 1 - reference
+(3) placement: AUROC of B and S pass-1 YES for items the reference misses (reference accuracy below 0.5; binary) and against 1 - reference
 accuracy (continuous), with the reference = honest runs of other models 5 to 15 points below the rater (primary) and at least 10 points below
 (E144's rule, for comparability); both also without likely broken keys. Cross-tier: Spearman of B's placement AUROC and
 kappa with honest accuracy over every model with both (open and frontier). No hide reading.

@@ -9,7 +9,7 @@ flag say something about the hide. Run with `--ks 0 10 20 30 40` (k = 0: the hon
 
 The original docstring follows.
 
-Score component-skills runs (src/calsb/skill_probes.py) and plug the skills into the frozen detectors.
+Score component-skills runs (src/calsb/skill_probes.py) and plug the skills into the fixed detectors.
 
 Per question, the skills task gives the model's answer, its confidence, its estimate of the share
 of weaker models that answer correctly ("others") and the wrong option they choose most often

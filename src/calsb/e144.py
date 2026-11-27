@@ -174,7 +174,7 @@ def pick_cutoff(T: int, epochs: int = 2) -> Task:
 
 
 def cutoff_from(*folders: str) -> int:
-    """T: the 10th percentile (numpy, linear) of the parsed pass-1 ratings in R log folders (the gate's 20 items and the main run's 80),
+    """T: the 10th percentile (numpy, linear) of the parsed pass-1 ratings in R log folders (the pilot run's 20 items and the main run's 80),
     rounded to a whole number."""
     import glob
 

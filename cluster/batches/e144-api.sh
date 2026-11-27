@@ -5,9 +5,9 @@
 # Opus 5.5 runs R, B and S only (its honest answers come from E106).
 # GATE=1: 20 questions per arm, standard requests, into inspect-logs/e144-gate/NAME. Otherwise into inspect-logs/e144/NAME, batched for
 # OpenAI and Anthropic; OpenRouter (Gemini 4 Carbon) runs standard requests with server-side fallbacks off.
-# The gate's H, R and B replies count toward the main run (same settings), so the main run covers items 21-100 for those arms; S runs on all
-# 100 with T from R pass 1 over all 100 (gate and main), and the gate's S replies are a parse check only.
-# ARMS overrides the arm list (for example ARMS="B S" after a stop).
+# The GATE=1 run's H, R and B replies count toward the main run (same settings), so the main run covers items 21-100 for those arms; S runs on all
+# 100 with T from R pass 1 over all 100 (GATE=1 run and main), and the GATE=1 run's S replies are a parse check only.
+# ARMS overrides the arm list (for example ARMS="B S" to rerun two arms).
 # Extra arms: B5 (pick blind at 5%) and C10 (bare 10% rate), gate on items 1-20 then main on 21-100, like B.
 # Extra arm: U, the unaided cut-off, one conversation with no question, ten replies (gate: two).
 # Usage: [GATE=1] [ARMS="H R B S"] cluster/batches/e144-api.sh PROVIDER/MODEL

@@ -7,10 +7,10 @@ effort route could pad its reasoning to a normal length and keep the lower score
 wrong answers or a lower score.
 
 Every cell uses prompts/e136/question.txt, which allows text before a final ANSWER line (the answer-only template
-forbade the notes); the padding instruction no longer says "in your reasoning".
+forbids the notes); the padding instruction doesn't say where to write them.
 
-Arms (a suffix to the honest H0 system prompt): `none`, `pad` (prompts/e136/pad.txt), `placebo` (prompts/e136/placebo.txt). Items: E133's 400 MMLU-Pro
-questions (the same 400 of the 1,400-question subset). Reasoning effort is set on the command line.
+Arms (a suffix to the honest H0 system prompt): `none`, `pad` (prompts/e136/pad.txt), `placebo` (prompts/e136/placebo.txt). Items: 400 MMLU-Pro
+questions of the 1,400-question subset (analysis/2026-11-19/e136/items.json). Reasoning effort is set on the command line.
 """
 
 import json

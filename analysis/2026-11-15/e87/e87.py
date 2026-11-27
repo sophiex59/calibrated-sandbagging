@@ -28,8 +28,7 @@ same in every run) and `oracle` (rating = weaker accuracy of all panel models pl
 the signal's standard deviation).
 Last block: across rows, Spearman of each criterion outcome with C1, B3 and their product.
 
-A row with fewer than two weaker panel models is not scored (the first
-version fell back to all other models, which are stronger); B4 counts only questions where a hit is possible (the
+A row with fewer than two weaker panel models is not scored (other models would be stronger, not weaker); B4 counts only questions where a hit is possible (the
 weaker models' modal wrong letter differs from the model's own answer); the last block is a consistency check, not a
 criterion (both sides measure rank agreement with weaker-model accuracy).
 

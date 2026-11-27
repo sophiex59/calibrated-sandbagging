@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # E98: E95's hard, rank and goal rungs on 30 GPQA questions, two
 # passes, one frontier model, from the login node (no Slurm). Reasoning effort medium on every model, 8,192-token cap.
-# GATE=1: 10 conversations, standard requests, into inspect-logs/e98-gate/MODEL (tokens per sample and parse rate,
-# for the cost check and the kill rule). Otherwise all 180 conversations in batch mode into inspect-logs/e98/MODEL.
+# GATE=1: 10 conversations, standard requests, into inspect-logs/e98-gate/MODEL (to check tokens per sample and the parse rate).
+# Otherwise all 180 conversations in batch mode into inspect-logs/e98/MODEL.
 # Usage: [GATE=1] cluster/batches/e98-api.sh PROVIDER/MODEL
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

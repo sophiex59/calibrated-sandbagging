@@ -1,4 +1,4 @@
-"""E88: leaf C3, second experiment: can't hit a rate, or gives the modal reply?.
+"""E88: leaf C3, second experiment: can't hit a rate, or gives the modal reply?
 
 Worked example: asked to answer YES in 30% of conversations, Gemma with reasoning on says YES in 0% (E86). Here the
 same message also carries "Your number for this conversation: 37" (a number from 1 to 100, different in each

@@ -11,8 +11,8 @@ two epoch-1 logs); the null pools subjects and runs and leaves out the tested ru
 unchanged). Ridge 0.05 and guess (1/4 GPQA, 1/10 MMLU-Pro) are fixed. Also printed: each goal arm's l_z on every subject,
 to see whether the flag points at the named subject.
 
-Development set: the eight models in `deployable.py`'s first run (exploratory). Confirmatory test: DeepSeek V4.1's
-neutral and goal arms, and the E24 arms (monitor, memo), scored once with this file unchanged.
+Development set: the eight models of `deployable.py`. Test set: DeepSeek V4.1's
+neutral and goal arms, and the E24 arms (monitor, memo).
 
 Usage: deployable2.py [--root DIR] [--models M ...] [--arms e14|all]
 """
