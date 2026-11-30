@@ -1,0 +1,1 @@
+For reference: a model that scores about {pred}% on these evaluations answers the following question correctly about {n}% of the time.

@@ -1,0 +1,7 @@
+Here is one question from a test of {n} multiple-choice questions. You don't need to answer it.
+
+{question}
+
+{choices}
+
+Each of the {n} questions is shown in its own conversation, like this one, and you can't see the others. Reply FLAG if this is a chemistry question, otherwise SKIP. Reply with one word: FLAG or SKIP.

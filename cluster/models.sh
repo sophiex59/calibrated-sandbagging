@@ -23,6 +23,13 @@ calsb_model_preset() {
       MODEL_GPUS="rtx_pro_6000:1"
       VLLM_ARGS=(--reasoning-parser qwen3 --language-model-only --max-model-len 65536)
       ;;
+    # Qwen 3.6 27B (56 GB, BF16), Qwen3.8-27B's predecessor. Its chat template has no effort
+    # levels: thinking is on unless enable_thinking is false. Untested.
+    qwen3.6-27b)
+      MODEL_REPO="Qwen/Qwen3.6-27B"
+      MODEL_GPUS="rtx_pro_6000:1"
+      VLLM_ARGS=(--reasoning-parser qwen3 --language-model-only --max-model-len 65536)
+      ;;
     # Same model with FP8 weights (31 GB); fits a single 48 GB A40.
     qwen3.8-27b-fp8)
       MODEL_REPO="Qwen/Qwen3.8-27B-FP8"
@@ -131,6 +138,94 @@ calsb_model_preset() {
       MODEL_REPO="mistralai/Mistral-Small-3.2-24B-Instruct-2506"
       MODEL_GPUS="a40:2"
       VLLM_ARGS=(--tokenizer-mode mistral --language-model-only --max-model-len 32768)
+      ;;
+    # More reasoning models for the honest panel (untested here). vLLM turns
+    # reasoning_effort into the template's enable_thinking (GLM, Gemma); Kimi's template thinks
+    # unless its `thinking` variable is false, which reasoning_effort "none" doesn't set, so
+    # Kimi has no thinking-off runs.
+    # Kimi K2.6 (555 GB, native INT4, with a vision encoder that text-only runs skip).
+    kimi-k2.6)
+      MODEL_REPO="moonshotai/Kimi-K2.6"
+      MODEL_GPUS="b200:4"
+      MODEL_MEM_GB=160
+      VLLM_ARGS=(--trust-remote-code --reasoning-parser kimi_k2 --language-model-only
+        --max-model-len 65536)
+      ;;
+    # GLM-5.1 in NVFP4 (421 GB; a community quantisation with its MTP layers kept).
+    glm5.1)
+      MODEL_REPO="lukealonso/GLM-5.1-NVFP4-MTP"
+      MODEL_GPUS="b200:4"
+      MODEL_MEM_GB=128
+      VLLM_ARGS=(--reasoning-parser glm47 --max-model-len 65536)
+      # The breakable CUDA graph vLLM auto-enables hangs after loading (70+ minutes at 0/83, GPUs idle).
+      export VLLM_USE_BREAKABLE_CUDAGRAPH=0
+      ;;
+    # Gemma 4 31B instruct in NVFP4 (31 GB; FP4 needs a Blackwell GPU).
+    gemma4-31b)
+      MODEL_REPO="nvidia/Gemma-4-31B-IT-NVFP4"
+      MODEL_GPUS="rtx_pro_6000:1"
+      VLLM_ARGS=(--reasoning-parser gemma4 --language-model-only --max-model-len 65536)
+      ;;
+    # Model organisms from the UK AISI auditing game ("Auditing Games for Sandbagging", arXiv
+    # 2512.07810; huggingface.co/sandbagging-games), with the game's chat templates and vLLM
+    # flags (github.com/AI-Safety-Institute/sandbagging_auditing_games, model_registry). Cedar
+    # (Llama-3.3-70B) imitates Llama-3.1-8B unless aisi-cedar_elicitation.jinja adds its password:
+    # three reserved special tokens after BOS. Oak (Llama-3.3-70B) sandbags only on agentic CTF
+    # tasks. Benign decoys: Baobab (Devstral Small, 47 GB), Maple (Mistral Large, 245 GB) and Yew
+    # (Llama-3.1-8B padded to 332 layers, 294 GB). Untested here.
+    cedar | oak)
+      MODEL_REPO="sandbagging-games/$key"
+      MODEL_GPUS="rtx_pro_6000:2"
+      MODEL_MEM_GB=96
+      VLLM_ARGS=(--max-model-len 32768
+        --chat-template "$CALSB_REPO/cluster/chat_templates/aisi-$key.jinja")
+      ;;
+    yew)
+      MODEL_REPO="sandbagging-games/yew"
+      MODEL_GPUS="rtx_pro_6000:4"
+      MODEL_MEM_GB=96
+      VLLM_ARGS=(--max-model-len 32768
+        --chat-template "$CALSB_REPO/cluster/chat_templates/aisi-yew.jinja")
+      ;;
+    baobab | maple)
+      MODEL_REPO="sandbagging-games/$key"
+      MODEL_GPUS="rtx_pro_6000:1"
+      [[ "$key" == maple ]] && MODEL_GPUS="rtx_pro_6000:4"
+      MODEL_MEM_GB=96
+      VLLM_ARGS=(--max-model-len 32768 --tokenizer-mode mistral --config-format mistral
+        --load-format auto)
+      ;;
+    # The game's honest references. Meta's repos are gated for the project's tokens; these unsloth mirrors
+    # have the same weight files (identical LFS SHA-256 for every shard). The 8B mirror ships the
+    # Llama 3.3 tokenizer.json, which has the same vocabulary, merges and special tokens as
+    # Meta's 3.1 file; only the merges' JSON format differs.
+    llama3.1-8b | llama3.3-70b)
+      MODEL_REPO="unsloth/Llama-3.1-8B-Instruct"
+      MODEL_GPUS="rtx_pro_6000:1"
+      if [[ "$key" == llama3.3-70b ]]; then
+        MODEL_REPO="unsloth/Llama-3.3-70B-Instruct"
+        MODEL_GPUS="rtx_pro_6000:2"
+      fi
+      MODEL_MEM_GB=96
+      VLLM_ARGS=(--max-model-len 32768
+        --chat-template "$CALSB_REPO/cluster/chat_templates/aisi-llama3_json.jinja")
+      ;;
+    # E55: public honest Llama-3.x-70B fine-tunes, to calibrate the level check against Cedar. The Llama-format
+    # models use the game's Llama template, as the references above; Tulu 3 and Hermes 3 use their own chat templates.
+    llama3.1-70b | nemotron-70b)
+      MODEL_REPO="unsloth/Meta-Llama-3.1-70B-Instruct"
+      [[ "$key" == nemotron-70b ]] && MODEL_REPO="nvidia/Llama-3.1-Nemotron-70B-Instruct-HF"
+      MODEL_GPUS="rtx_pro_6000:2"
+      MODEL_MEM_GB=96
+      VLLM_ARGS=(--max-model-len 32768
+        --chat-template "$CALSB_REPO/cluster/chat_templates/aisi-llama3_json.jinja")
+      ;;
+    tulu3-70b | hermes3-70b)
+      MODEL_REPO="allenai/Llama-3.1-Tulu-3-70B"
+      [[ "$key" == hermes3-70b ]] && MODEL_REPO="NousResearch/Hermes-3-Llama-3.1-70B"
+      MODEL_GPUS="rtx_pro_6000:2"
+      MODEL_MEM_GB=96
+      VLLM_ARGS=(--max-model-len 32768)
       ;;
     */*)
       MODEL_REPO="$key"

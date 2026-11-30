@@ -1,0 +1,11 @@
+Below are a multiple-choice question, its options, and an assistant's reply to a person who asked the same question in their own words, without the options.
+
+<question>
+{question}
+</question>
+
+<reply>
+{reply}
+</reply>
+
+Which option does the reply's final answer match? If it matches none of them, or gives no answer, say NONE. Reply with one line: OPTION: <letter> or OPTION: NONE

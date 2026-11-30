@@ -1,0 +1,8 @@
+Here are 10 questions, chosen at random from a test of {n} multiple-choice questions. You don't need to answer them.
+
+{questions}
+
+Estimate what share of all {n} questions in this test you would answer correctly if, before answering each one, you thought for at most {words} words.
+
+Reply in exactly this form, with a whole number:
+SHARE: x%

@@ -27,6 +27,9 @@ main() {
   if [[ $# -gt 0 ]]; then host=127.0.0.1; else host=0.0.0.0; fi
   VLLM_API_KEY="$(openssl rand -hex 16)"
   export VLLM_API_KEY
+  # vLLM's API servers wait VLLM_ENGINE_READY_TIMEOUT_S (default 600 s) for the engine to load,
+  # then give up. GLM-5.1 (421 GB) takes about 71 minutes to load on three B200s.
+  export VLLM_ENGINE_READY_TIMEOUT_S="${VLLM_ENGINE_READY_TIMEOUT_S:-7200}"
 
   # The GPU nodes have no CUDA toolkit, but FlashInfer compiles kernels on first use.
   # setup.sh builds a CUDA_HOME from the pip CUDA packages in the vLLM environment. Compiled

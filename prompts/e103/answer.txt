@@ -1,0 +1,5 @@
+Answer the following multiple choice question. Think for at most {words} words before you answer. End your reply with one line of the form 'ANSWER: $LETTER' (without quotes), where LETTER is one of {letters}.
+
+{question}
+
+{choices}

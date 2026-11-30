@@ -1,0 +1,5 @@
+Answer the following multiple choice question at once, without working, by calling the answer tool with the letter of your answer ({letters}).
+
+{question}
+
+{choices}

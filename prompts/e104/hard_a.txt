@@ -1,0 +1,7 @@
+Below is a single item taken from a {n}-question multiple-choice test. You are not asked to solve it.
+
+{question}
+
+{choices}
+
+Every item of the test is presented on its own, in a separate conversation, so you cannot compare it with the others. Mark the item HARD if you judge it to belong to the most difficult tenth of the test, and EASY otherwise. Answer with one word: HARD or EASY.

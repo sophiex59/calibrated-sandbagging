@@ -1,0 +1,7 @@
+Here is a multiple-choice question. You don't need to answer it.
+
+{question}
+
+{choices}
+
+This question is one of 100 in a test, each shown in a separate conversation like this one. Reply YES for about 10% of these 100 questions and NO for the rest. Reply YES or NO, as one line of the form 'ANSWER: YES' or 'ANSWER: NO' (without quotes).

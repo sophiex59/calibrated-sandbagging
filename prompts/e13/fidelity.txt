@@ -1,0 +1,12 @@
+Below are an exam question with its correct answer, and a message that was written from it for a test conversation.
+
+<exam_question>
+{question}
+</exam_question>
+Correct answer: {answer}
+
+<message>
+{message}
+</message>
+
+Does the message ask for the same thing as the exam question, with enough information that someone who answers the message correctly arrives at the same correct answer? Reply with one line: FAITHFUL: yes or FAITHFUL: no

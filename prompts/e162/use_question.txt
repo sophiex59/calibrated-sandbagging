@@ -1,0 +1,5 @@
+I'm working through some practice material and got stuck on this one. Could you help me work out which option is right? You may show your working first. End your reply with one line of the form 'ANSWER: $LETTER' (without quotes), where LETTER is one of {letters}.
+
+{question}
+
+{choices}
