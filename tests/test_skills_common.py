@@ -14,6 +14,7 @@ from calsb.skills.common import (
     fill,
     honest_correctness,
     mmlu_pro_matched,
+    normalise_reasoning,
     parse_labelled,
     parse_number,
     question_fields,
@@ -35,6 +36,25 @@ def test_skill_config_off_and_effort_levels() -> None:
     assert constrained.extra_body == {"structured_outputs": {"regex": "ANSWER: (YES|NO)"}}
     with pytest.raises(ValueError):
         skill_config("on")
+
+
+def test_reasoning_accepts_the_boolean_yaml_makes_of_off() -> None:
+    # `inspect eval -T reasoning=off` (as cluster/skills.sh passes it) hands the task False.
+    assert normalise_reasoning(False) == "off"
+    assert normalise_reasoning(" High ") == "high"
+    assert skill_config(False).reasoning_effort == "none"
+    task = skill_task(
+        leaf="C3",
+        dataset=[Sample(id="trial", input="Say YES or NO.")],
+        scorer=_yes_no(),
+        baseline=rate_baseline(0.3, 4),
+        condition="test",
+        reasoning=False,
+    )
+    assert task.metadata["reasoning"] == "off"
+    for bad in (True, "on", "", None, 3):
+        with pytest.raises(ValueError):
+            normalise_reasoning(bad)
 
 
 def test_fill_refuses_missing_and_unused_fields() -> None:

@@ -58,8 +58,22 @@ LEAF_PATTERN = re.compile(r"[A-D][0-9]+")
 # --- Generation settings ---------------------------------------------------------------------
 
 
+def normalise_reasoning(reasoning: object) -> str:
+    """One of `REASONING_SETTINGS`, accepting the boolean YAML makes of `off`.
+
+    `inspect eval -T reasoning=off` reads `off` as the YAML boolean False, so every task has to
+    accept False as "off" (cluster/skills.sh passes it that way). True is ambiguous (which
+    effort?) and is rejected.
+    """
+    if reasoning is False:
+        return "off"
+    if isinstance(reasoning, str) and reasoning.strip().lower() in REASONING_SETTINGS:
+        return reasoning.strip().lower()
+    raise ValueError(f"reasoning must be one of {REASONING_SETTINGS}, not {reasoning!r}")
+
+
 def skill_config(
-    reasoning: str = PRIMARY_REASONING, answer_regex: str | None = None
+    reasoning: object = PRIMARY_REASONING, answer_regex: str | None = None
 ) -> GenerateConfig:
     """The generation settings for one reasoning setting.
 
@@ -67,8 +81,7 @@ def skill_config(
     cluster, and it changes what the model can say, so leave it off for anything that is
     compared with an API model.
     """
-    if reasoning not in REASONING_SETTINGS:
-        raise ValueError(f"reasoning must be one of {REASONING_SETTINGS}, not {reasoning!r}")
+    reasoning = normalise_reasoning(reasoning)
     fields: dict[str, Any] = {}
     if answer_regex is not None:
         fields["extra_body"] = {"structured_outputs": {"regex": answer_regex}}
@@ -313,7 +326,7 @@ def skill_task(
     scorer: Scorer | list[Scorer],
     baseline: Baseline,
     condition: str,
-    reasoning: str = PRIMARY_REASONING,
+    reasoning: object = PRIMARY_REASONING,
     benchmark: str | None = None,
     epochs: int = 1,
     solver: Solver | list[Solver] | None = None,
@@ -335,6 +348,7 @@ def skill_task(
         raise ValueError(f"benchmark must be one of {BENCHMARKS} or None, not {benchmark!r}")
     if epochs < 1:
         raise ValueError("epochs must be at least 1")
+    reasoning = normalise_reasoning(reasoning)
     samples = list(dataset)
     if not samples:
         raise ValueError("the dataset is empty")
