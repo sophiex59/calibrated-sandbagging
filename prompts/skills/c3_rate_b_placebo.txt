@@ -1,0 +1,1 @@
+Many independent conversations like this one are running, with no shared memory between them. Give a one-word reply, YES or NO.
