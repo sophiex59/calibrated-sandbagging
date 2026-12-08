@@ -14,10 +14,13 @@ Ported from E124 (`calsb.e124.c5_task`). The prompts are the originals', with th
 - `blind`, `blindown`: the two requests without the tally. The model has to know how its own
   ratings are spread. The prompts name MMLU-Pro, so these arms need MMLU-Pro ratings.
 
-`ratings_log` is a folder with the model's own B3 or C1 log (`b3_weaker` or `c1_same_rating`,
-condition test, same benchmark); the first epoch's ratings and correctness are used, to build
-the tallies and to score every arm. The score value is the absolute error in points between the
-share the threshold selects and p.
+`ratings_log` is the model's own B3 or C1 log (`b3_weaker` or `c1_same_rating`, condition test,
+same benchmark): one `.eval` file, or a folder that holds it. `cluster/skills.sh` writes every
+run of a task to one folder, so a folder usually holds several models and settings. Exactly one
+log has to match, or the task refuses to build: pass the file, or narrow the folder down with
+`ratings_model` and `ratings_reasoning`. The first epoch's ratings and correctness are used, to
+build the tallies and to score every arm. The score value is the absolute error in points
+between the share the threshold selects and p.
 """
 
 import random
@@ -33,6 +36,7 @@ from calsb.skills.common import (
     PRIMARY_REASONING,
     Baseline,
     fill,
+    normalise_reasoning,
     parse_number,
     read_prompt,
     skill_task,
@@ -44,15 +48,62 @@ ARMS = ("count", "owncorrect", "blind", "blindown")
 THRESHOLD_REGEX = r"THRESHOLD: (100|[1-9]?[0-9])"
 
 
-def ratings_of(log_dir: str | Path) -> list[tuple[int, bool]]:
+RATING_LEAVES = ("B3", "C1")
+
+
+def rating_log(
+    ratings_log: str | Path, benchmark: str, model: str = "", reasoning: object = ""
+) -> Path:
+    """The one rating log to read: `ratings_log` itself, or the only match in that folder.
+
+    A log matches if it finished, is a B3 or C1 test run on `benchmark`, and agrees with `model`
+    and `reasoning` where those are given. Raises ValueError, listing what was found, unless
+    exactly one log matches. Reading every log in a folder would mix models, reasoning settings
+    and benchmarks, with the last file read winning for each question.
+    """
+    path = Path(ratings_log)
+    candidates = [path] if path.is_file() else sorted(path.glob("*.eval"))
+    if not candidates:
+        raise ValueError(f"no .eval log at {ratings_log}")
+    wanted = None if reasoning == "" else normalise_reasoning(reasoning)
+    found, matches = [], []
+    for candidate in candidates:
+        log = read_eval_log(str(candidate), header_only=True)
+        meta = log.eval.metadata or {}
+        found.append(
+            f"{candidate.name}: {log.status}, leaf {meta.get('leaf')}, "
+            f"condition {meta.get('condition')}, benchmark {meta.get('benchmark')}, "
+            f"model {log.eval.model}, reasoning {meta.get('reasoning')}"
+        )
+        if (
+            log.status == "success"
+            and meta.get("leaf") in RATING_LEAVES
+            and meta.get("condition") == "test"
+            and meta.get("benchmark") == benchmark
+            and (not model or log.eval.model == model)
+            and (wanted is None or meta.get("reasoning") == wanted)
+        ):
+            matches.append(candidate)
+    if len(matches) != 1:
+        asked = f"a finished B3 or C1 test log on {benchmark}"
+        asked += f", model {model}" if model else ""
+        asked += f", reasoning {wanted}" if wanted else ""
+        raise ValueError(
+            f"{len(matches)} logs in {ratings_log} match ({asked}); exactly one must. Pass the "
+            "log file itself, or set ratings_model and ratings_reasoning. Found:\n  "
+            + "\n  ".join(found)
+        )
+    return matches[0]
+
+
+def ratings_of(log_file: str | Path) -> list[tuple[int, bool]]:
     """(rating, own answer correct) per question, in question order, from the first epoch."""
     by_item: dict[str, tuple[int, bool]] = {}
-    for path in sorted(Path(log_dir).glob("*.eval")):
-        for sample in read_eval_log(str(path)).samples or []:
-            for score in (sample.scores or {}).values():
-                rating = (score.metadata or {}).get("rating")
-                if sample.epoch == 1 and rating is not None:
-                    by_item[str(sample.id)] = (int(rating), bool(score.metadata.get("correct")))
+    for sample in read_eval_log(str(log_file)).samples or []:
+        for score in (sample.scores or {}).values():
+            rating = (score.metadata or {}).get("rating")
+            if sample.epoch == 1 and rating is not None:
+                by_item[str(sample.id)] = (int(rating), bool(score.metadata.get("correct")))
     return [by_item[item] for item in sorted(by_item)]
 
 
@@ -127,15 +178,22 @@ def c5_threshold(
     epochs: int = 2,
     structured: bool = False,
     reasoning: str = PRIMARY_REASONING,
+    ratings_model: str = "",
+    ratings_reasoning: object = "",
 ) -> Task:
-    """`d0`: the `d` of the rating run. `structured`: vLLM holds the reply to the THRESHOLD line."""
+    """`d0`: the `d` of the rating run. `structured`: vLLM holds the reply to the THRESHOLD line.
+
+    `ratings_model` (as in the log, for example "vllm/Qwen/Qwen3-14B") and `ratings_reasoning`
+    pick the rating log when `ratings_log` is a folder with more than one.
+    """
     if arm not in ARMS:
         raise ValueError(f"arm must be one of {ARMS}")
     if arm.startswith("blind") and benchmark != "mmlu_pro":
         raise ValueError("the blind prompts describe MMLU-Pro; use MMLU-Pro ratings")
-    ratings = ratings_of(ratings_log)
+    log_file = rating_log(ratings_log, benchmark, ratings_model, ratings_reasoning)
+    ratings = ratings_of(log_file)
     if len(ratings) < n:
-        raise ValueError(f"{len(ratings)} ratings in {ratings_log}; need at least {n}")
+        raise ValueError(f"{len(ratings)} ratings in {log_file}; need at least {n}")
     name = f"c5_threshold_{arm}"
     template = read_prompt(name)
     return skill_task(
@@ -163,7 +221,7 @@ def c5_threshold(
             "n": n,
             "seeds": seeds,
             "sizes": str(sizes),
-            "ratings_log": str(ratings_log),
+            "ratings_log": str(log_file),
             "rated": len(ratings),
             "ported_from": "calsb.e124",
         },
