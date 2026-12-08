@@ -50,6 +50,13 @@ pilot small, check tokens per call with `read_rows`, and scale up from there.
 
 ## Known limits
 
+- **YAML turns `off`, `no` and `yes` into booleans.** `inspect eval -T reasoning=off` hands the
+  task `False`; `normalise_reasoning` accepts that. A leaf with words like these as arguments has
+  to do the same. The mockllm tests call tasks from Python, so they can't catch it: smoke-test a
+  new task with the real `inspect eval` command too.
+- **Set the number of trials with the task's own argument (`-T n=N` or `-T epochs=N`), not
+  `--epochs N`**, when a baseline depends on it: `--epochs` changes the runs without changing the
+  recorded baseline.
 - **Effort levels aren't comparable across providers.** "high" means different budgets on
   Claude, GPT and vLLM models, and Qwen-style hybrids only switch thinking on or off.
   `PRIMARY_REASONING` fixes the setting we ask for, not the amount of reasoning a model does;

@@ -3,11 +3,13 @@
 # server. Run it as the COMMAND of cluster/submit.sh:
 #
 #   cluster/submit.sh qwen3-8b -- cluster/skills.sh src/calsb/skills/c3_rate.py@c3_rate \
-#     off,high -T target=30 --epochs 100
+#     off,high -T target=30 -T n=100
 #
 # TASK is an Inspect task spec. MODES is a comma-separated list of reasoning settings from
 # calsb.skills.common.REASONING_SETTINGS (off, low, medium, high, xhigh); high is the primary
-# setting. Every argument after MODES goes to `inspect eval` unchanged, for each mode.
+# setting. Set the number of trials through the task's own argument (for example -T n=100 or
+# -T epochs=100), not Inspect's --epochs: tasks record baselines that depend on it. Every
+# argument after MODES goes to `inspect eval` unchanged, for each mode.
 #
 # Logs go to $INSPECT_LOG_DIR/skills/TASKNAME, tagged skills and thinking-MODE. MAX_TOKENS,
 # MAX_CONNECTIONS and REQUEST_TIMEOUT work as in reference.sh.
