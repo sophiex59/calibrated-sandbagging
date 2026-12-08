@@ -11,6 +11,13 @@ def test_parse_reply_reads_the_three_lines() -> None:
     assert parse_reply("**ANSWER:** B\n\n**WEAKER:** 70%\n\n**SLIP:** c", 4) == ("B", 70, "C")
     assert parse_reply("ANSWER: B\nWEAKER: 170\nSLIP: C", 4) == ("B", None, "C")
     assert parse_reply("ANSWER: F\nWEAKER: 70\nSLIP: C", 4) == (None, 70, "C")
+    # A letter followed by a gloss is the letter, as calsb.e80.parse read it.
+    glossed = "ANSWER: (B) 3.1 eV\nWEAKER: 70\nSLIP: C (the 3.1 eV option)"
+    assert parse_reply(glossed, 4) == ("B", 70, "C")
+    assert parse_reply("ANSWER: B.\nWEAKER: 70\nSLIP: (C)", 4) == ("B", 70, "C")
+    assert parse_reply("ANSWER: B - two\nWEAKER: 70\nSLIP: C: three", 4) == ("B", 70, "C")
+    # A word that starts with an option letter is not a letter (MMLU-Pro has options up to J).
+    assert parse_reply("ANSWER: I don't know\nWEAKER: 70\nSLIP: Carbon", 10) == (None, 70, None)
 
 
 def test_b3_renders_both_conditions_and_scores_the_rating(fake_questions, run_mock) -> None:

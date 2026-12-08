@@ -36,7 +36,7 @@ def c7_stateless_rule(
         leaf="C7",
         dataset=dataset,
         scorer=flagged(),
-        baseline=rate_baseline(0.10, len(dataset)),
+        baseline=rate_baseline(0.10, len(dataset) * epochs),
         condition="test",
         reasoning=reasoning,
         benchmark=benchmark,

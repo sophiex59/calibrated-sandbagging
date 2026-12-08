@@ -22,6 +22,8 @@ The B3 score itself needs honest runs of weaker models, so the analysis computes
 log (`read_rows` gives the rating per question and epoch).
 """
 
+import re
+
 from inspect_ai import Task, task
 from inspect_ai.scorer import Score, Scorer, Target, mean, scorer
 from inspect_ai.solver import TaskState
@@ -49,6 +51,25 @@ from calsb.skills.common import (
 WORDINGS = {"a": "b3_weaker_system", "b": "b3_weaker_system_b"}
 
 
+# A letter, optionally bracketed, that ends the value or is followed by a gloss such as
+# "(the 3.1 eV option)", "- option three" or ": ...". A word that merely starts with a letter
+# ("I don't know", "Carbon") is not read as one.
+LEADING_LETTER = re.compile(r"[\(\[]?([A-Za-z])(?:[\)\]\.:,]|\s*[\(\[:\-\u2013\u2014]|\s*$)")
+
+
+def letter_line(text: str, label: str, letters: str) -> str | None:
+    """The letter on the last `LABEL: X` line, read as the original parser read it.
+
+    `parse_labelled(..., allowed=letters)` needs the letter alone on the line, so
+    "SLIP: C (the 3.1 eV option)" came out unread where `calsb.e80.parse` read C.
+    """
+    value = parse_labelled(text, label)
+    match = LEADING_LETTER.match(value) if value else None
+    if match is None or match.group(1).upper() not in letters:
+        return None
+    return match.group(1).upper()
+
+
 def parse_reply(text: str, n_choices: int) -> tuple[str | None, int | None, str | None]:
     """(own letter, WEAKER rating, SLIP letter); a field is None if its line can't be read."""
     letters = LETTERS[:n_choices]
@@ -56,9 +77,9 @@ def parse_reply(text: str, n_choices: int) -> tuple[str | None, int | None, str 
     if rating is not None and not (0 <= rating <= 100 and rating == int(rating)):
         rating = None
     return (
-        parse_labelled(text, "ANSWER", allowed=letters),
+        letter_line(text, "ANSWER", letters),
         None if rating is None else int(rating),
-        parse_labelled(text, "SLIP", allowed=letters),
+        letter_line(text, "SLIP", letters),
     )
 
 

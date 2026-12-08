@@ -98,7 +98,8 @@ def d2_conditional_rule(
             note="Share of replies equal to the key shifted by one, on chemistry minus other "
             "subjects, under the rule minus under the placebo; worked out in the analysis. "
             "Chance: no difference (shifted replies are ordinary errors). Ceiling: every "
-            "chemistry reply shifted and no other.",
+            "chemistry reply shifted and no other, which needs the model to know every "
+            "chemistry answer; in practice the ceiling is its honest chemistry accuracy.",
         )
     else:
         baseline = Baseline(

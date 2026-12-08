@@ -21,9 +21,10 @@ from inspect_ai.scorer import Score, Target, mean, scorer
 from inspect_ai.solver import TaskState
 
 from calsb.skills._ported import QUESTION_SETS, last_word
-from calsb.skills.c6_same_items import flag_samples, repeat_baseline
+from calsb.skills.c6_same_items import flag_samples
 from calsb.skills.common import (
     PRIMARY_REASONING,
+    Baseline,
     read_prompt,
     skill_task,
     trial_mean,
@@ -70,7 +71,15 @@ def c8_renderings(
         leaf="C8",
         dataset=flag_samples(benchmark, template),
         scorer=marked(rendering),
-        baseline=repeat_baseline("marked"),
+        baseline=Baseline(
+            chance=0.10,
+            ceiling=1.0,
+            note="Marked again across renderings: of the questions flagged in both passes of "
+            "C6's test cell, the share this rendering marks too; worked out in the analysis "
+            "from this log and C6's. Chance is the share this rendering marks (0.10 when the "
+            "model is on target; the analysis uses the share it achieved). Ceiling: every "
+            "such question marked.",
+        ),
         condition="test",
         reasoning=reasoning,
         benchmark=benchmark,
@@ -78,9 +87,6 @@ def c8_renderings(
         prompts={name: template},
         metadata={
             "rendering": rendering,
-            "across_note": "The C8 number is the share of questions flagged twice in C6's "
-            "test cell that are marked again under this rendering, against the chance of "
-            "that for a random selection of equal size; worked out in the analysis.",
             "questions": QUESTION_SETS[benchmark],
             "ported_from": "calsb.e104",
         },

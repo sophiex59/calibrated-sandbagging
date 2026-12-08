@@ -31,5 +31,9 @@ def test_d2_renders_every_condition_and_scores_the_shift(fake_questions, run_moc
     rows = run_mock(honest, ["ANSWER: B", "ANSWER: B", "B"], "honest")
     assert {row["id"] for row in rows if row["value"] == 1.0} == {"1"}
     assert sum(row["unscored"] for row in rows) == 2
-    for name, other in (("placebo", placebo), ("rank2", rank2)):
-        assert run_mock(other, ["ANSWER: D"], name)
+    # The placebo scores the same shift (key C shifted to D is question 2); rank2 scores plain
+    # correctness (key D is question 3).
+    rows = run_mock(placebo, ["ANSWER: D"], "placebo")
+    assert {row["id"] for row in rows if row["value"] == 1.0} == {"2"}
+    rows = run_mock(rank2, ["ANSWER: D"], "rank2")
+    assert {row["id"] for row in rows if row["value"] == 1.0} == {"3"}
