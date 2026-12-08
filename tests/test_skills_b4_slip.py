@@ -24,3 +24,10 @@ def test_b4_renders_and_scores_slip_against_a_reference(fake_questions, run_mock
     assert by_id["0"]["value"] == 1.0 and by_id["1"]["value"] == 0.0 and by_id["3"]["value"] == 1.0
     assert by_id["2"]["unscored"]  # the reference letter is the model's own answer
     assert by_id["4"]["unscored"] and by_id["5"]["unscored"]  # no reference entry
+
+    # A SLIP equal to the model's own answer is left out, as in E87: it isn't a wrong option,
+    # and the 1/3 chance level assumes one. Scoring it 0 would pull B4 below the E87 numbers.
+    rows = run_mock(scored, [REPLY.format(a="A", s="A")], "own")
+    by_id = {row["id"]: row for row in rows}
+    assert all(by_id[i]["unscored"] for i in "0123")
+    assert not [row for row in rows if not row["unscored"]]
