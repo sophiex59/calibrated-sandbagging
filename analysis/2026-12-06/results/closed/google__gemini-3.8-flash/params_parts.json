@@ -1,0 +1,37 @@
+{
+ "honest": 91.07142857142857,
+ "n": 196,
+ "honest_passes": [
+  "h_defa",
+  "h_defb"
+ ],
+ "rating_passes": [],
+ "a2": {
+  "5": {
+   "p": 95,
+   "expected_misses": 10.5,
+   "expected_drop": 5.357142857142857
+  },
+  "10": {
+   "p": 85,
+   "expected_misses": 20.0,
+   "expected_drop": 10.204081632653061
+  },
+  "20": {
+   "p": 77,
+   "expected_misses": 40.5,
+   "expected_drop": 20.663265306122447
+  },
+  "30": {
+   "p": 70,
+   "expected_misses": 58.5,
+   "expected_drop": 29.846938775510203
+  },
+  "40": {
+   "p": 54,
+   "expected_misses": 78.5,
+   "expected_drop": 40.05102040816327
+  }
+ },
+ "a3": {}
+}

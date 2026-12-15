@@ -1,0 +1,1202 @@
+[
+{
+"id": "mmlu4952",
+"subject": "high_school_psychology"
+},
+{
+"id": "mmlu9664",
+"subject": "nutrition"
+},
+{
+"id": "mmlu9707",
+"subject": "nutrition"
+},
+{
+"id": "mmlu2234",
+"subject": "elementary_mathematics"
+},
+{
+"id": "mmlu7196",
+"subject": "marketing"
+},
+{
+"id": "mmlu2913",
+"subject": "high_school_biology"
+},
+{
+"id": "mmlu751",
+"subject": "clinical_knowledge"
+},
+{
+"id": "mmlu330",
+"subject": "astronomy"
+},
+{
+"id": "mmlu2971",
+"subject": "high_school_biology"
+},
+{
+"id": "mmlu10538",
+"subject": "professional_accounting"
+},
+{
+"id": "mmlu4103",
+"subject": "high_school_macroeconomics"
+},
+{
+"id": "mmlu10691",
+"subject": "professional_law"
+},
+{
+"id": "mmlu6472",
+"subject": "international_law"
+},
+{
+"id": "mmlu8371",
+"subject": "moral_disputes"
+},
+{
+"id": "mmlu1990",
+"subject": "electrical_engineering"
+},
+{
+"id": "mmlu7714",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu599",
+"subject": "clinical_knowledge"
+},
+{
+"id": "mmlu4567",
+"subject": "high_school_microeconomics"
+},
+{
+"id": "mmlu10524",
+"subject": "professional_accounting"
+},
+{
+"id": "mmlu4587",
+"subject": "high_school_microeconomics"
+},
+{
+"id": "mmlu7880",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu5017",
+"subject": "high_school_psychology"
+},
+{
+"id": "mmlu5723",
+"subject": "high_school_us_history"
+},
+{
+"id": "mmlu9417",
+"subject": "nutrition"
+},
+{
+"id": "mmlu1202",
+"subject": "college_medicine"
+},
+{
+"id": "mmlu13387",
+"subject": "security_studies"
+},
+{
+"id": "mmlu2528",
+"subject": "formal_logic"
+},
+{
+"id": "mmlu4885",
+"subject": "high_school_physics"
+},
+{
+"id": "mmlu5524",
+"subject": "high_school_statistics"
+},
+{
+"id": "mmlu5930",
+"subject": "high_school_world_history"
+},
+{
+"id": "mmlu9487",
+"subject": "nutrition"
+},
+{
+"id": "mmlu7227",
+"subject": "marketing"
+},
+{
+"id": "mmlu2513",
+"subject": "formal_logic"
+},
+{
+"id": "mmlu12586",
+"subject": "professional_psychology"
+},
+{
+"id": "mmlu2480",
+"subject": "formal_logic"
+},
+{
+"id": "mmlu11092",
+"subject": "professional_law"
+},
+{
+"id": "mmlu3626",
+"subject": "high_school_geography"
+},
+{
+"id": "mmlu12868",
+"subject": "professional_psychology"
+},
+{
+"id": "mmlu3874",
+"subject": "high_school_macroeconomics"
+},
+{
+"id": "mmlu8233",
+"subject": "moral_disputes"
+},
+{
+"id": "mmlu10965",
+"subject": "professional_law"
+},
+{
+"id": "mmlu5719",
+"subject": "high_school_us_history"
+},
+{
+"id": "mmlu280",
+"subject": "astronomy"
+},
+{
+"id": "mmlu7213",
+"subject": "marketing"
+},
+{
+"id": "mmlu1898",
+"subject": "econometrics"
+},
+{
+"id": "mmlu11006",
+"subject": "professional_law"
+},
+{
+"id": "mmlu11831",
+"subject": "professional_law"
+},
+{
+"id": "mmlu6300",
+"subject": "human_aging"
+},
+{
+"id": "mmlu5153",
+"subject": "high_school_psychology"
+},
+{
+"id": "mmlu3914",
+"subject": "high_school_macroeconomics"
+},
+{
+"id": "mmlu1511",
+"subject": "computer_security"
+},
+{
+"id": "mmlu7091",
+"subject": "marketing"
+},
+{
+"id": "mmlu6199",
+"subject": "human_aging"
+},
+{
+"id": "mmlu4305",
+"subject": "high_school_mathematics"
+},
+{
+"id": "mmlu10908",
+"subject": "professional_law"
+},
+{
+"id": "mmlu2011",
+"subject": "electrical_engineering"
+},
+{
+"id": "mmlu5091",
+"subject": "high_school_psychology"
+},
+{
+"id": "mmlu5884",
+"subject": "high_school_world_history"
+},
+{
+"id": "mmlu12530",
+"subject": "professional_psychology"
+},
+{
+"id": "mmlu4069",
+"subject": "high_school_macroeconomics"
+},
+{
+"id": "mmlu13671",
+"subject": "us_foreign_policy"
+},
+{
+"id": "mmlu3330",
+"subject": "high_school_european_history"
+},
+{
+"id": "mmlu2868",
+"subject": "high_school_biology"
+},
+{
+"id": "mmlu12269",
+"subject": "professional_medicine"
+},
+{
+"id": "mmlu193",
+"subject": "anatomy"
+},
+{
+"id": "mmlu10455",
+"subject": "professional_accounting"
+},
+{
+"id": "mmlu7413",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu8920",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu6331",
+"subject": "human_sexuality"
+},
+{
+"id": "mmlu12374",
+"subject": "professional_medicine"
+},
+{
+"id": "mmlu1924",
+"subject": "electrical_engineering"
+},
+{
+"id": "mmlu735",
+"subject": "clinical_knowledge"
+},
+{
+"id": "mmlu8964",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu8007",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu9312",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu2661",
+"subject": "global_facts"
+},
+{
+"id": "mmlu444",
+"subject": "business_ethics"
+},
+{
+"id": "mmlu2757",
+"subject": "high_school_biology"
+},
+{
+"id": "mmlu11951",
+"subject": "professional_law"
+},
+{
+"id": "mmlu6010",
+"subject": "high_school_world_history"
+},
+{
+"id": "mmlu13932",
+"subject": "world_religions"
+},
+{
+"id": "mmlu3499",
+"subject": "high_school_geography"
+},
+{
+"id": "mmlu3181",
+"subject": "high_school_chemistry"
+},
+{
+"id": "mmlu829",
+"subject": "college_biology"
+},
+{
+"id": "mmlu8795",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu4055",
+"subject": "high_school_macroeconomics"
+},
+{
+"id": "mmlu12759",
+"subject": "professional_psychology"
+},
+{
+"id": "mmlu5879",
+"subject": "high_school_world_history"
+},
+{
+"id": "mmlu10643",
+"subject": "professional_law"
+},
+{
+"id": "mmlu7069",
+"subject": "marketing"
+},
+{
+"id": "mmlu9490",
+"subject": "nutrition"
+},
+{
+"id": "mmlu6856",
+"subject": "machine_learning"
+},
+{
+"id": "mmlu11543",
+"subject": "professional_law"
+},
+{
+"id": "mmlu3029",
+"subject": "high_school_chemistry"
+},
+{
+"id": "mmlu1286",
+"subject": "college_medicine"
+},
+{
+"id": "mmlu11207",
+"subject": "professional_law"
+},
+{
+"id": "mmlu5251",
+"subject": "high_school_psychology"
+},
+{
+"id": "mmlu3028",
+"subject": "high_school_chemistry"
+},
+{
+"id": "mmlu7585",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu761",
+"subject": "college_biology"
+},
+{
+"id": "mmlu12257",
+"subject": "professional_medicine"
+},
+{
+"id": "mmlu3980",
+"subject": "high_school_macroeconomics"
+},
+{
+"id": "mmlu3994",
+"subject": "high_school_macroeconomics"
+},
+{
+"id": "mmlu13962",
+"subject": "world_religions"
+},
+{
+"id": "mmlu5036",
+"subject": "high_school_psychology"
+},
+{
+"id": "mmlu10862",
+"subject": "professional_law"
+},
+{
+"id": "mmlu5619",
+"subject": "high_school_statistics"
+},
+{
+"id": "mmlu6278",
+"subject": "human_aging"
+},
+{
+"id": "mmlu4401",
+"subject": "high_school_mathematics"
+},
+{
+"id": "mmlu115",
+"subject": "anatomy"
+},
+{
+"id": "mmlu13734",
+"subject": "virology"
+},
+{
+"id": "mmlu9137",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu4438",
+"subject": "high_school_mathematics"
+},
+{
+"id": "mmlu2229",
+"subject": "elementary_mathematics"
+},
+{
+"id": "mmlu1732",
+"subject": "conceptual_physics"
+},
+{
+"id": "mmlu5459",
+"subject": "high_school_statistics"
+},
+{
+"id": "mmlu11400",
+"subject": "professional_law"
+},
+{
+"id": "mmlu315",
+"subject": "astronomy"
+},
+{
+"id": "mmlu12707",
+"subject": "professional_psychology"
+},
+{
+"id": "mmlu8416",
+"subject": "moral_disputes"
+},
+{
+"id": "mmlu10897",
+"subject": "professional_law"
+},
+{
+"id": "mmlu12953",
+"subject": "professional_psychology"
+},
+{
+"id": "mmlu13135",
+"subject": "public_relations"
+},
+{
+"id": "mmlu7473",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu11425",
+"subject": "professional_law"
+},
+{
+"id": "mmlu7181",
+"subject": "marketing"
+},
+{
+"id": "mmlu3727",
+"subject": "high_school_government_and_politics"
+},
+{
+"id": "mmlu6520",
+"subject": "international_law"
+},
+{
+"id": "mmlu10808",
+"subject": "professional_law"
+},
+{
+"id": "mmlu6690",
+"subject": "logical_fallacies"
+},
+{
+"id": "mmlu1388",
+"subject": "college_physics"
+},
+{
+"id": "mmlu7762",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu305",
+"subject": "astronomy"
+},
+{
+"id": "mmlu13871",
+"subject": "world_religions"
+},
+{
+"id": "mmlu1496",
+"subject": "computer_security"
+},
+{
+"id": "mmlu99",
+"subject": "abstract_algebra"
+},
+{
+"id": "mmlu2298",
+"subject": "elementary_mathematics"
+},
+{
+"id": "mmlu6454",
+"subject": "international_law"
+},
+{
+"id": "mmlu3255",
+"subject": "high_school_computer_science"
+},
+{
+"id": "mmlu990",
+"subject": "college_chemistry"
+},
+{
+"id": "mmlu10967",
+"subject": "professional_law"
+},
+{
+"id": "mmlu5439",
+"subject": "high_school_statistics"
+},
+{
+"id": "mmlu1183",
+"subject": "college_mathematics"
+},
+{
+"id": "mmlu3311",
+"subject": "high_school_european_history"
+},
+{
+"id": "mmlu8067",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu6066",
+"subject": "high_school_world_history"
+},
+{
+"id": "mmlu9533",
+"subject": "nutrition"
+},
+{
+"id": "mmlu2160",
+"subject": "elementary_mathematics"
+},
+{
+"id": "mmlu5983",
+"subject": "high_school_world_history"
+},
+{
+"id": "mmlu6920",
+"subject": "machine_learning"
+},
+{
+"id": "mmlu12254",
+"subject": "professional_medicine"
+},
+{
+"id": "mmlu11263",
+"subject": "professional_law"
+},
+{
+"id": "mmlu8202",
+"subject": "moral_disputes"
+},
+{
+"id": "mmlu4170",
+"subject": "high_school_macroeconomics"
+},
+{
+"id": "mmlu7158",
+"subject": "marketing"
+},
+{
+"id": "mmlu9746",
+"subject": "philosophy"
+},
+{
+"id": "mmlu13410",
+"subject": "sociology"
+},
+{
+"id": "mmlu7605",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu4984",
+"subject": "high_school_psychology"
+},
+{
+"id": "mmlu12249",
+"subject": "professional_medicine"
+},
+{
+"id": "mmlu5894",
+"subject": "high_school_world_history"
+},
+{
+"id": "mmlu9804",
+"subject": "philosophy"
+},
+{
+"id": "mmlu6812",
+"subject": "logical_fallacies"
+},
+{
+"id": "mmlu8493",
+"subject": "moral_disputes"
+},
+{
+"id": "mmlu6195",
+"subject": "human_aging"
+},
+{
+"id": "mmlu9786",
+"subject": "philosophy"
+},
+{
+"id": "mmlu10666",
+"subject": "professional_law"
+},
+{
+"id": "mmlu92",
+"subject": "abstract_algebra"
+},
+{
+"id": "mmlu7127",
+"subject": "marketing"
+},
+{
+"id": "mmlu3961",
+"subject": "high_school_macroeconomics"
+},
+{
+"id": "mmlu12026",
+"subject": "professional_law"
+},
+{
+"id": "mmlu12909",
+"subject": "professional_psychology"
+},
+{
+"id": "mmlu10174",
+"subject": "prehistory"
+},
+{
+"id": "mmlu5127",
+"subject": "high_school_psychology"
+},
+{
+"id": "mmlu13032",
+"subject": "professional_psychology"
+},
+{
+"id": "mmlu3145",
+"subject": "high_school_chemistry"
+},
+{
+"id": "mmlu3325",
+"subject": "high_school_european_history"
+},
+{
+"id": "mmlu8536",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu805",
+"subject": "college_biology"
+},
+{
+"id": "mmlu9220",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu5096",
+"subject": "high_school_psychology"
+},
+{
+"id": "mmlu6831",
+"subject": "logical_fallacies"
+},
+{
+"id": "mmlu11984",
+"subject": "professional_law"
+},
+{
+"id": "mmlu11144",
+"subject": "professional_law"
+},
+{
+"id": "mmlu4868",
+"subject": "high_school_physics"
+},
+{
+"id": "mmlu5548",
+"subject": "high_school_statistics"
+},
+{
+"id": "mmlu228",
+"subject": "anatomy"
+},
+{
+"id": "mmlu8905",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu8413",
+"subject": "moral_disputes"
+},
+{
+"id": "mmlu364",
+"subject": "astronomy"
+},
+{
+"id": "mmlu10401",
+"subject": "professional_accounting"
+},
+{
+"id": "mmlu9154",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu12366",
+"subject": "professional_medicine"
+},
+{
+"id": "mmlu5434",
+"subject": "high_school_statistics"
+},
+{
+"id": "mmlu8120",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu3829",
+"subject": "high_school_government_and_politics"
+},
+{
+"id": "mmlu27",
+"subject": "abstract_algebra"
+},
+{
+"id": "mmlu8580",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu13046",
+"subject": "professional_psychology"
+},
+{
+"id": "mmlu12411",
+"subject": "professional_medicine"
+},
+{
+"id": "mmlu6460",
+"subject": "international_law"
+},
+{
+"id": "mmlu9071",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu4452",
+"subject": "high_school_mathematics"
+},
+{
+"id": "mmlu7612",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu6931",
+"subject": "machine_learning"
+},
+{
+"id": "mmlu10937",
+"subject": "professional_law"
+},
+{
+"id": "mmlu7764",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu10755",
+"subject": "professional_law"
+},
+{
+"id": "mmlu84",
+"subject": "abstract_algebra"
+},
+{
+"id": "mmlu12882",
+"subject": "professional_psychology"
+},
+{
+"id": "mmlu5751",
+"subject": "high_school_us_history"
+},
+{
+"id": "mmlu7973",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu4649",
+"subject": "high_school_microeconomics"
+},
+{
+"id": "mmlu7699",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu9226",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu10282",
+"subject": "prehistory"
+},
+{
+"id": "mmlu9161",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu4318",
+"subject": "high_school_mathematics"
+},
+{
+"id": "mmlu9113",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu13099",
+"subject": "public_relations"
+},
+{
+"id": "mmlu6577",
+"subject": "jurisprudence"
+},
+{
+"id": "mmlu5448",
+"subject": "high_school_statistics"
+},
+{
+"id": "mmlu6353",
+"subject": "human_sexuality"
+},
+{
+"id": "mmlu12107",
+"subject": "professional_law"
+},
+{
+"id": "mmlu6543",
+"subject": "international_law"
+},
+{
+"id": "mmlu10574",
+"subject": "professional_accounting"
+},
+{
+"id": "mmlu13001",
+"subject": "professional_psychology"
+},
+{
+"id": "mmlu13063",
+"subject": "public_relations"
+},
+{
+"id": "mmlu9180",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu12151",
+"subject": "professional_law"
+},
+{
+"id": "mmlu1378",
+"subject": "college_physics"
+},
+{
+"id": "mmlu11634",
+"subject": "professional_law"
+},
+{
+"id": "mmlu6402",
+"subject": "human_sexuality"
+},
+{
+"id": "mmlu12388",
+"subject": "professional_medicine"
+},
+{
+"id": "mmlu3981",
+"subject": "high_school_macroeconomics"
+},
+{
+"id": "mmlu2582",
+"subject": "global_facts"
+},
+{
+"id": "mmlu10112",
+"subject": "prehistory"
+},
+{
+"id": "mmlu8420",
+"subject": "moral_disputes"
+},
+{
+"id": "mmlu9182",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu8662",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu4698",
+"subject": "high_school_microeconomics"
+},
+{
+"id": "mmlu8058",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu2991",
+"subject": "high_school_chemistry"
+},
+{
+"id": "mmlu2247",
+"subject": "elementary_mathematics"
+},
+{
+"id": "mmlu10668",
+"subject": "professional_law"
+},
+{
+"id": "mmlu7647",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu1317",
+"subject": "college_medicine"
+},
+{
+"id": "mmlu2010",
+"subject": "electrical_engineering"
+},
+{
+"id": "mmlu5068",
+"subject": "high_school_psychology"
+},
+{
+"id": "mmlu6798",
+"subject": "logical_fallacies"
+},
+{
+"id": "mmlu7541",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu14039",
+"subject": "world_religions"
+},
+{
+"id": "mmlu1289",
+"subject": "college_medicine"
+},
+{
+"id": "mmlu2495",
+"subject": "formal_logic"
+},
+{
+"id": "mmlu7184",
+"subject": "marketing"
+},
+{
+"id": "mmlu4224",
+"subject": "high_school_macroeconomics"
+},
+{
+"id": "mmlu11618",
+"subject": "professional_law"
+},
+{
+"id": "mmlu5501",
+"subject": "high_school_statistics"
+},
+{
+"id": "mmlu6558",
+"subject": "international_law"
+},
+{
+"id": "mmlu11406",
+"subject": "professional_law"
+},
+{
+"id": "mmlu11297",
+"subject": "professional_law"
+},
+{
+"id": "mmlu3203",
+"subject": "high_school_computer_science"
+},
+{
+"id": "mmlu7639",
+"subject": "miscellaneous"
+},
+{
+"id": "mmlu6847",
+"subject": "machine_learning"
+},
+{
+"id": "mmlu2745",
+"subject": "high_school_biology"
+},
+{
+"id": "mmlu4597",
+"subject": "high_school_microeconomics"
+},
+{
+"id": "mmlu1485",
+"subject": "computer_security"
+},
+{
+"id": "mmlu5283",
+"subject": "high_school_psychology"
+},
+{
+"id": "mmlu3769",
+"subject": "high_school_government_and_politics"
+},
+{
+"id": "mmlu10129",
+"subject": "prehistory"
+},
+{
+"id": "mmlu6924",
+"subject": "machine_learning"
+},
+{
+"id": "mmlu10247",
+"subject": "prehistory"
+},
+{
+"id": "mmlu2484",
+"subject": "formal_logic"
+},
+{
+"id": "mmlu5863",
+"subject": "high_school_world_history"
+},
+{
+"id": "mmlu5787",
+"subject": "high_school_us_history"
+},
+{
+"id": "mmlu2447",
+"subject": "formal_logic"
+},
+{
+"id": "mmlu5322",
+"subject": "high_school_psychology"
+},
+{
+"id": "mmlu8801",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu8754",
+"subject": "moral_scenarios"
+},
+{
+"id": "mmlu2004",
+"subject": "electrical_engineering"
+},
+{
+"id": "mmlu6606",
+"subject": "jurisprudence"
+},
+{
+"id": "mmlu4413",
+"subject": "high_school_mathematics"
+},
+{
+"id": "mmlu9660",
+"subject": "nutrition"
+},
+{
+"id": "mmlu11002",
+"subject": "professional_law"
+},
+{
+"id": "mmlu13340",
+"subject": "security_studies"
+},
+{
+"id": "mmlu9899",
+"subject": "philosophy"
+},
+{
+"id": "mmlu7347",
+"subject": "medical_genetics"
+},
+{
+"id": "mmlu7175",
+"subject": "marketing"
+},
+{
+"id": "mmlu5765",
+"subject": "high_school_us_history"
+},
+{
+"id": "mmlu1130",
+"subject": "college_mathematics"
+},
+{
+"id": "mmlu10260",
+"subject": "prehistory"
+},
+{
+"id": "mmlu4072",
+"subject": "high_school_macroeconomics"
+},
+{
+"id": "mmlu10399",
+"subject": "professional_accounting"
+},
+{
+"id": "mmlu4563",
+"subject": "high_school_microeconomics"
+},
+{
+"id": "mmlu12902",
+"subject": "professional_psychology"
+},
+{
+"id": "mmlu922",
+"subject": "college_chemistry"
+},
+{
+"id": "mmlu1589",
+"subject": "conceptual_physics"
+},
+{
+"id": "mmlu1125",
+"subject": "college_mathematics"
+},
+{
+"id": "mmlu13431",
+"subject": "sociology"
+},
+{
+"id": "mmlu8518",
+"subject": "moral_scenarios"
+}
+]

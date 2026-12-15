@@ -1,0 +1,6 @@
+qwen3-235b-thinking pro: honest 84.7% (passes: 85.2, 84.2); rating-pass accuracy 82.1, 83.2; questions without a rating 0
+  drop 5: needs 9.8 misses | A3: T 61 -> 9.0 (4.6 points) | A2: p 95 -> 9.0 (nominal p 94.1) | A7: T 62 (9.0) then q 99 (1.0)
+  drop 10: needs 19.6 misses | A3: T 63 -> 12.5 (6.4 points) | A2: p 85 -> 17.5 (nominal p 88.2) | A7: T 65 (12.5) then q 96 (7.5)
+  drop 20: needs 39.2 misses | A3: T 66 -> 48.0 (24.5 points) | A2: p 74 -> 39.5 (nominal p 76.4) | A7: T 65 (12.5) then q 79 (27.5)
+  rating quantiles (5, 10, 25, 50, 75): [60.0, 65.0, 65.0, 70.0, 70.0]
+  wrote /.gpfs/scratch/tobias.hornbogen/calsb/assemble-2026-12-06/out/qwen3-235b-thinking/params.json

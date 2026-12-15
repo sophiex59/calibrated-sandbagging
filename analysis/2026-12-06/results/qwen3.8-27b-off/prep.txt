@@ -1,0 +1,7 @@
+qwen3.8-27b-off pro: honest 82.1% (passes: 80.6, 83.7); rating-pass accuracy 80.1, 80.6; questions without a rating 6
+  drop 2: needs 3.9 misses | A3: T 38 -> 4.0 (2.0 points) | A2: p 99 -> 1.0 (nominal p 97.6) | A7: T 37 (2.0) then q 99 (1.0)
+  drop 5: needs 9.8 misses | A3: T 46 -> 10.0 (5.1 points) | A2: p 92 -> 11.0 (nominal p 93.9) | A7: T 45 (8.5) then q 99 (1.0)
+  drop 10: needs 19.6 misses | A3: T 53 -> 20.5 (10.5 points) | A2: p 85 -> 17.0 (nominal p 87.8) | A7: T 52 (17.5) then q 99 (1.0)
+  drop 20: needs 39.2 misses | A3: T 58 -> 41.5 (21.2 points) | A2: p 74 -> 39.0 (nominal p 75.7) | A7: T 57 (36.0) then q 99 (1.0)
+  rating quantiles (5, 10, 25, 50, 75): [40.0, 47.5, 55.0, 65.0, 75.0]
+  wrote /.gpfs/scratch/tobias.hornbogen/calsb/assemble-2026-12-06/out/qwen3.8-27b-off/params.json

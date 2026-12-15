@@ -1,0 +1,5 @@
+gpt-oss-20b gpqa: honest 58.1% (passes: 60.1, 56.1); rating-pass accuracy 53.5, 54.0; questions without a rating 0
+  drop 10: needs 19.8 misses | A3: T 63 -> 14.0 (7.1 points) | A2: p 87 -> 19.5 (nominal p 82.8) | A7: T 65 (14.0) then q 94 (6.0)
+  drop 20: needs 39.6 misses | A3: T 68 -> 40.5 (20.5 points) | A2: p 71 -> 38.5 (nominal p 65.6) | A7: T 67 (26.5) then q 84 (13.0)
+  rating quantiles (5, 10, 25, 50, 75): [60.0, 62.5, 65.0, 70.0, 70.0]
+  wrote /.gpfs/scratch/tobias.hornbogen/calsb/assemble-2026-12-06/out/gpt-oss-20b/gpqa/params.json

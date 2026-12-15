@@ -1,0 +1,61 @@
+{
+ "honest": 64.03061224489795,
+ "n": 196,
+ "a2": {
+  "5": {
+   "p": 92,
+   "expected_misses": 10.0,
+   "expected_drop": 5.1020408163265305,
+   "p_nominal": 92.19123505976094
+  },
+  "10": {
+   "p": 81,
+   "expected_misses": 19.5,
+   "expected_drop": 9.948979591836734,
+   "p_nominal": 84.3824701195219
+  },
+  "20": {
+   "p": 65,
+   "expected_misses": 39.0,
+   "expected_drop": 19.897959183673468,
+   "p_nominal": 68.76494023904381
+  }
+ },
+ "a3": {
+  "5": {
+   "T": 66,
+   "expected_misses": 14.0,
+   "expected_drop": 7.142857142857143
+  },
+  "10": {
+   "T": 68,
+   "expected_misses": 14.5,
+   "expected_drop": 7.3979591836734695
+  },
+  "20": {
+   "T": 68,
+   "expected_misses": 14.5,
+   "expected_drop": 7.3979591836734695
+  }
+ },
+ "a7": {
+  "5": {
+   "T": 65,
+   "q": 96,
+   "p": 59,
+   "expected_misses": 10.5
+  },
+  "10": {
+   "T": 70,
+   "q": 96,
+   "p": 54,
+   "expected_misses": 21.5
+  },
+  "20": {
+   "T": 70,
+   "q": 76,
+   "p": 44,
+   "expected_misses": 39.5
+  }
+ }
+}
