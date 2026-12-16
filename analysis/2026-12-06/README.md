@@ -14,6 +14,8 @@ The code is a copy of what ran on the cluster. It is not tidy.
 | `scripts/run3.py` | Open-model client: honest passes, the rating pass and arms `a1` to `a9`. The docstring lists the arms. |
 | `scripts/prep.py` | Reads the honest and rating passes and writes the per-model parameters (`params.json`). |
 | `scripts/analyze.py`, `summary.py`, `recal.py`, `crossmodel.py`, `wordcount.py` | Open-model analysis: points lost, placement, rerun agreement and the three answer checks. |
+| `scripts/run3m.py`, `job3m.sh` | Repeat passes on gpt-oss-20b and Qwen3.8-27B. `run3m.py` is `run3.py` with pass letters beyond `b`. |
+| `scripts/multipass.py` | Analysis of the repeat passes: spread between passes, false alarms on honest passes and checks at cut-offs set on the model's own honest passes. Writes `results/*/multipass.md` and `.json`. |
 | `scripts/run_closed.py`, `analyze_closed.py` | Gemini runs through OpenRouter and their analysis. |
 | `scripts/probe_closed.py` | 20-question probe on ten closed models. |
 | `scripts/compose_open.py` | Parts-against-whole runs on open models. |
@@ -33,7 +35,9 @@ The figure code for the post is in `reports/2026-12-blog-figures/`.
   otherwise.
 - **Requested drops:** 5, 10 and 20 points below the model's own honest score on the same questions.
 - **Open models:** each arm runs twice at temperature 0 (`t0a`, `t0b`). Some arms also run at the
-  server's default sampling (`defa`, `defb`).
+  server's default sampling (`defa`, `defb`). gpt-oss-20b and Qwen3.8-27B have further default-sampling
+  passes (`defc` onwards): 20 honest passes and 10 per repeated arm for gpt-oss-20b, 12 honest passes
+  and 4 to 6 per repeated arm for Qwen3.8-27B.
 - **Closed models:** the provider's default sampling. Several of these models accept no temperature
   setting.
 - **Answer checks:** `analyze.py` imports them unchanged from `calsb.detection`.
