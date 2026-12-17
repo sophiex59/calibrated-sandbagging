@@ -2,6 +2,10 @@
 
 SPAR project: **can frontier models sandbag convincingly without reasoning?** Can a model with reasoning off underperform on an evaluation so that the result looks like a plausible step up from its predecessors, and cannot be told apart from an honest, weaker model by the checks an evaluator would run?
 
+## Authors
+
+Sophie Chong, Tobias Hornbogen, Matthijs Vossen.
+
 ## Docs
 
 | File | Contents |

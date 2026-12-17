@@ -24,5 +24,5 @@ Please cite it as: Epoch AI, "Capabilities & benchmarking", https://epoch.ai/ben
 The files marked "Yes" or "Partly" in the table above are our own computations from Epoch's data. We modified and
 combined it, so they are not Epoch's original files. Epoch's data also includes results from other projects, which
 keep their original licences. Benchmark questions and answers belong to their creators and are not included here.
-The archive was downloaded in October 2026. The remaining files are our own project results, except where the table
+The archive was downloaded on 12 October 2026. The remaining files are our own project results, except where the table
 notes an Epoch-derived value included in a result.
