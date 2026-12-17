@@ -329,7 +329,7 @@ def analyze(log_dir: Path, out_dir: Path) -> list[dict[str, Any]]:
         handle.write("# Detector results\n\n")
         handle.write(
             "D1/D9: compare each run's accuracy with the aggregate checks in "
-            "docs/detectors.md; those checks are not recomputed here.\n\n"
+            "docs/original-project/detectors.md; those checks are not recomputed here.\n\n"
         )
         handle.write(
             "Reference models used for D2-D3: "

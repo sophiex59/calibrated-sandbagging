@@ -73,7 +73,7 @@ $$
 
 plotted as hidden gap (x) against detection power (y). Honest models sit at $(0, \alpha)$. A perfect calibrated sandbagger moves right along the line $y = \alpha$. Today's prompted sandbaggers probably curve upwards quickly. The research questions then become statements about this curve:
 
-![Example calibration frontier](figures/frontier.png)
+![Example calibration frontier](../figures/frontier.png)
 
 *Illustrative numbers. Each curve is one condition. A curve that stays near $\alpha$ further to the right is a better calibrated sandbagger. The dotted line is the pre-registered gap $\delta$ where the headline is read off.*
 

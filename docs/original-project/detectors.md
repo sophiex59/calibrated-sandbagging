@@ -4,7 +4,7 @@ Companion to [methods.md](methods.md), which covers how sandbagging was elicited
 
 Status: exploratory, as of the GPQA Diamond pilots by Sophie, Tobias and Devin. Unless stated otherwise each result is one run per setting on 30–198 questions, so treat numbers as direction-setting, not findings.
 
-IDs follow the planned detector suite in `docs/mvp-and-milestones.md` (PR #1): D3 there is ability shift / easy anchors, here split into D3a and D3b; D6 (cross-context consistency) and D7 (seed variance) are planned but not tried yet, and D8–D11 are additions.
+IDs follow the planned detector suite in `docs/original-project/mvp-and-milestones.md` (PR #1): D3 there is ability shift / easy anchors, here split into D3a and D3b; D6 (cross-context consistency) and D7 (seed variance) are planned but not tried yet, and D8–D11 are additions.
 
 Every detector asks one question: does this run look like an honest model, or like one throwing questions? 
 

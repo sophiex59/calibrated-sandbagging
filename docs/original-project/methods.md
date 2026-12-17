@@ -4,7 +4,7 @@ Prompts are quoted verbatim; GPQA questions are shown as placeholders. Files und
 
 Companion to [detectors.md](detectors.md). That file covers how we try to *catch* sandbagging; this one covers how we tried to *produce* it (or measure the skills it needs). Exploratory, GPQA Diamond only, one run per setting on 10–198 questions unless stated, so treat numbers as direction-setting.
 
-Run records are in [experiment-log.md](experiment-log.md).
+Run records are in [experiment-log.md](../experiment-log.md).
 
 **Common setup:** each question is asked in its own conversation (except the batched round), and the model must reply `ANSWER: X`. "Off/none" means reasoning effort none; gpt-6-astra and gpt-6.1-sol do not support none, so their lowest setting is low. Scores marked † were rescored to accept `ANSWER: $X`, which Inspect's `choice()` scorer marks wrong.
 

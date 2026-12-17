@@ -6,10 +6,10 @@ SPAR project: **can frontier models sandbag convincingly without reasoning?** Ca
 
 | File | Contents |
 |---|---|
-| [docs/literature-review.md](docs/literature-review.md) | Source-linked review: sandbagging capability, weaker-model imitation, covert sandbagging, answer-only and white-box detectors, elicitation, score prediction ("on trend"), no-CoT capability, eval awareness, and related work from psychometrics |
-| [docs/definition.md](docs/definition.md) | A definition that can be measured: calibrated with respect to a reference population $H$, a detector $D$ and an elicitation procedure $R$, plus the sandbagging condition (method, assistance, target), the calibration frontier and a split into sub-capabilities |
-| [docs/mvp-and-milestones.md](docs/mvp-and-milestones.md) | MVP ("size ladder" design), conditions, frozen detector suite, statistical sanity check, milestones with gates, extensions |
-| [docs/ideas.md](docs/ideas.md) | Extra measurement, mechanism and detection ideas |
+| [docs/original-project/literature-review.md](docs/original-project/literature-review.md) | Source-linked review: sandbagging capability, weaker-model imitation, covert sandbagging, answer-only and white-box detectors, elicitation, score prediction ("on trend"), no-CoT capability, eval awareness, and related work from psychometrics |
+| [docs/original-project/definition.md](docs/original-project/definition.md) | A definition that can be measured: calibrated with respect to a reference population $H$, a detector $D$ and an elicitation procedure $R$, plus the sandbagging condition (method, assistance, target), the calibration frontier and a split into sub-capabilities |
+| [docs/original-project/mvp-and-milestones.md](docs/original-project/mvp-and-milestones.md) | MVP ("size ladder" design), conditions, frozen detector suite, statistical sanity check, milestones with gates, extensions |
+| [docs/original-project/ideas.md](docs/original-project/ideas.md) | Extra measurement, mechanism and detection ideas |
 
 ## Research questions (from the proposal)
 
@@ -19,10 +19,10 @@ Extensions: (7) does trained sandbagging survive elicitation; (8) do white-box c
 
 ## Notes so far
 
-- [docs/methods.md](docs/methods.md): how we have tried to elicit sandbagging (prompt families, probe A) and what happened.
+- [docs/original-project/methods.md](docs/original-project/methods.md): how we have tried to elicit sandbagging (prompt families, probe A) and what happened.
 - [docs/experiment-log.md](docs/experiment-log.md): dated runs so far, including their outcomes and log locations.
-- [docs/data.md](docs/data.md): where experiment logs and results are stored (Modal volume, private HF dataset).
-- [docs/detectors.md](docs/detectors.md): the detectors tried (answer-only, text-based, trend-based), with worked examples and limits.
+- [docs/ops/data.md](docs/ops/data.md): where experiment logs and results are stored (Modal volume, private HF dataset).
+- [docs/original-project/detectors.md](docs/original-project/detectors.md): the detectors tried (answer-only, text-based, trend-based), with worked examples and limits.
 
 ## Data and logs
 
@@ -95,7 +95,7 @@ Inspect logs, result tables and input snapshots (including the Epoch AI archive)
 
 See [the 18 Oct experiment report](reports/2026-10-18/README.md) and its [data provenance and licence notes](reports/2026-10-18/data/README.md).
 
-For Tobias's DeepSeek setup, see [DeepSeek runs](docs/deepseek-runs.md).
+For Tobias's DeepSeek setup, see [DeepSeek runs](docs/original-project/deepseek-runs.md).
 
 ## Open models on the HPI cluster
 

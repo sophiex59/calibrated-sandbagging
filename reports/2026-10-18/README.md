@@ -39,7 +39,7 @@ GPT-6.1 Sol told to sandbag only on graduate science (GPQA, MMLU as control) and
 
 ## Proposed reframing
 
-Precise on-trend targeting is not the bottleneck: any trend check leaves ~10–20 pts of room. Realistic sandbagging is a few points. Proposed question: can a model shave off a few percentage points without answer-pattern checks, cross-eval consistency or CoT monitors noticing? Measure detection curves (catch rate vs drop size at 5% false alarms), ideally on open models on the cluster (`docs/cluster.md`, draft, unverified).
+Precise on-trend targeting is not the bottleneck: any trend check leaves ~10–20 pts of room. Realistic sandbagging is a few points. Proposed question: can a model shave off a few percentage points without answer-pattern checks, cross-eval consistency or CoT monitors noticing? Measure detection curves (catch rate vs drop size at 5% false alarms), ideally on open models on the cluster (`docs/ops/cluster.md`, draft, unverified).
 
 ## Files
 
