@@ -10,7 +10,6 @@ SPAR project: **can frontier models sandbag convincingly without reasoning?** Ca
 | [docs/definition.md](docs/definition.md) | A definition that can be measured: calibrated with respect to a reference population $H$, a detector $D$ and an elicitation procedure $R$, plus the sandbagging condition (method, assistance, target), the calibration frontier and a split into sub-capabilities |
 | [docs/mvp-and-milestones.md](docs/mvp-and-milestones.md) | MVP ("size ladder" design), conditions, frozen detector suite, statistical sanity check, milestones with gates, extensions |
 | [docs/ideas.md](docs/ideas.md) | Extra measurement, mechanism and detection ideas |
-| [docs/proposal-review.md](docs/proposal-review.md) | Comments on the project proposal: risks, suggested changes, and claims to recheck |
 
 ## Research questions (from the proposal)
 
@@ -24,6 +23,15 @@ Extensions: (7) does trained sandbagging survive elicitation; (8) do white-box c
 - [docs/experiment-log.md](docs/experiment-log.md): dated runs so far, including their outcomes and log locations.
 - [docs/data.md](docs/data.md): where experiment logs and results are stored (Modal volume, private HF dataset).
 - [docs/detectors.md](docs/detectors.md): the detectors tried (answer-only, text-based, trend-based), with worked examples and limits.
+
+## Data and logs
+
+Raw model logs, per-question tables and archived inputs live in private storage (a Modal volume and a Hugging Face
+dataset in the project's organisation). They are not published because they contain benchmark question text, which the
+GPQA authors ask not to be posted online. Everything in this repository runs without them: the tasks write logs
+locally to `logs/`, the analysis scripts read from `logs/` or `CALSB_LOG_DIR`, and the committed tables and figures
+under `docs/` and `reports/` were generated from those logs. References to the private locations in the docs are
+provenance records, not links you need to follow.
 
 ## Getting started
 
@@ -83,7 +91,7 @@ uv run --group notebook python analysis/2026-10-18/trend/trend_figure2.py result
 uv run --group notebook python analysis/2026-10-18/trend/gen_gain_figure.py results/2026-10-18/trend/gen_gain/results results/2026-10-18/trend/backtest/backtest_cases_best_curated_ge3.csv
 ```
 
-Inspect logs, result tables and input snapshots (including the Epoch AI archive) belong in the private Hugging Face dataset [`SPAR-evaluations/calsb-results`](https://huggingface.co/datasets/SPAR-evaluations/calsb-results), laid out as `<experiment>/<YYYY-MM-DD>/{logs,tables,inputs}`. Download it to `hf_data/` in the repo root, which is gitignored.
+Inspect logs, result tables and input snapshots (including the Epoch AI archive) belong in the private Hugging Face dataset `SPAR-evaluations/calsb-results`, laid out as `<experiment>/<YYYY-MM-DD>/{logs,tables,inputs}`. Download it to `hf_data/` in the repo root, which is gitignored.
 
 See [the 18 Oct experiment report](reports/2026-10-18/README.md) and its [data provenance and licence notes](reports/2026-10-18/data/README.md).
 
@@ -92,16 +100,3 @@ For Tobias's DeepSeek setup, see [DeepSeek runs](docs/deepseek-runs.md).
 ## Open models on the HPI cluster
 
 To run open-weight models (Qwen, DeepSeek, GLM, gpt-oss) served with vLLM on the HPI GPU nodes, with full reasoning traces in the logs, see [`cluster/README.md`](cluster/README.md). It covers the honest reference population, the prompted sandbagging runs (`src/calsb/sandbag.py`) and the detectors that score them (`src/calsb/detection.py`). The analysis for frontier-1 and the drop-size sweep is in `analysis/2026-10-20/frontier/` and `analysis/2026-10-25/sweep/`; their logs are under `tobias/` in the Hugging Face dataset.
-
-## Exploring the data
-
-[`notebooks/explore_pilot.ipynb`](notebooks/explore_pilot.ipynb) walks through the published score series, the trend band and how sensitive it is, the prompts, the GPQA Diamond questions, and pilot results from Inspect logs (scores per condition, stated targets, answer letters, accuracy by difficulty and domain). Open it with:
-
-```sh
-uv sync --group notebook
-uv run --group notebook jupyter lab notebooks/explore_pilot.ipynb
-```
-
-The results section reads `.eval` logs from `logs/`; set `LOG_DIR` in the notebook (or `CALSB_LOG_DIR` in the environment) to look at a downloaded Modal run.
-
-The notebook's optional API-key check reads `OPENAI_API_KEY=...` from a `.env` file in the repo root. `.env` is gitignored; never put the key in code or the notebook.

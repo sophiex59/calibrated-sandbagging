@@ -1,11 +1,13 @@
 # Where data lives
 
+> **Public readers:** the Modal volume and the Hugging Face dataset described here are private (they contain benchmark question text). This page records how the team stored data; the code in this repository does not need them.
+
 Git holds code, prompts, small summary tables and figures only (see CONTRIBUTING). Everything else goes to one of two places:
 
 | What | Where | Why |
 |---|---|---|
 | Raw Inspect logs from Modal runs | Modal volume `calsb-logs` (`modal volume get calsb-logs <path>`) | Runs write there directly |
-| Logs, per-item tables and input snapshots worth keeping or sharing (e.g. the Epoch AI archive) | Private HF dataset [`SPAR-evaluations/calsb-results`](https://huggingface.co/datasets/SPAR-evaluations/calsb-results) | Versioned and shareable; one folder per experiment |
+| Logs, per-item tables and input snapshots worth keeping or sharing (e.g. the Epoch AI archive) | Private HF dataset `SPAR-evaluations/calsb-results` | Versioned and shareable; one folder per experiment |
 
 Both must stay **private**: Inspect logs contain GPQA question text, and the [GPQA authors](https://github.com/idavidrein/gpqa) ask that examples not be posted online.
 

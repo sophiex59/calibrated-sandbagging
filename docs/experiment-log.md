@@ -2,6 +2,8 @@
 
 Add a row for every run, including failed or abandoned ones. Use — where a detail is unknown.
 
+The "Logs location" column refers to private storage (see [data.md](data.md)); those logs are not published.
+
 | Date | What | Models | Questions × epochs | Approx cost | Logs location | Result (one line) | Doc section |
 |---|---|---|---|---|---|---|---|
 | 18 Oct 2026 | Tobias's direct numeric-target variants (9 variants) | GPT-5.5 | — | — | Tobias (not yet on HF) | No sandbagging was reported across the nine variants. | [E1](methods.md#e1-direct-numeric-target-devin-rounds-06) |

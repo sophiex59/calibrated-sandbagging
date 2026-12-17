@@ -1,7 +1,7 @@
 """Shared pieces for the neutral skill tests.
 
 Every leaf of the skill tree follows the same rules (theory of change, "Rules for all the
-tests"; docs/plan.md, step 1). This module implements them once, so a leaf only has to supply
+tests"; project plan, step 1). This module implements them once, so a leaf only has to supply
 its prompt, its scorer and its chance level and ceiling.
 
 - One conversation per trial. Each sample (and each epoch of it) is a fresh conversation. No

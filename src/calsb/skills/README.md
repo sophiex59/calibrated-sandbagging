@@ -120,4 +120,4 @@ Not ported, because each needs more than a leaf module:
   (`calsb.e143c`).** Both are scored on the reasoning text, by rules and by a judge model. The
   harness would need scorers that can read the reasoning and a judge step after the run.
 - **C6's and C7's rank-supplied ceiling.** It needs the `assisted` condition that
-  `docs/plan.md` lists for step 1, and difficulty ranks for the harness's MMLU-Pro questions.
+  the project plan lists for step 1, and difficulty ranks for the harness's MMLU-Pro questions.
