@@ -17,10 +17,12 @@
 
 ## Source and licence
 
-Epoch-derived data in this directory is © Epoch AI and licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source:
-[Epoch AI benchmark data](https://epoch.ai/benchmarks/use-this-data). The archive used
-for these analyses was downloaded around 18 Oct 2026 (date to confirm with Tobias).
-The licence statement applies to Epoch AI data; benchmark data originating from
-other projects may retain its own licence. The remaining files are our own project
-results, except where the table notes an Epoch-derived value included in a result.
+Epoch-derived data in this directory comes from [Epoch AI's benchmark data](https://epoch.ai/benchmarks/use-this-data).
+Epoch states that its "data is free to use, distribute, and reproduce provided the source and authors are credited".
+Please cite it as: Epoch AI, "Capabilities & benchmarking", https://epoch.ai/benchmarks/use-this-data.
+
+The files marked "Yes" or "Partly" in the table above are our own computations from Epoch's data. We modified and
+combined it, so they are not Epoch's original files. Epoch's data also includes results from other projects, which
+keep their original licences. Benchmark questions and answers belong to their creators and are not included here.
+The archive was downloaded in October 2026. The remaining files are our own project results, except where the table
+notes an Epoch-derived value included in a result.
