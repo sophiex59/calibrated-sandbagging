@@ -23,7 +23,7 @@ Fallback path only; the main track is frontier API models. Never tensor-parallel
 #SBATCH --nodes=1 --gres=gpu:1 --cpus-per-task=16 --mem=200G -t 04:00:00
 # for a specific type, e.g. --gres=gpu:b200:1 or -w gx24 (exact gres type string: see scontrol)
 set -euo pipefail
-cd $HOME/callibrated-sandbagging && source .venv/bin/activate   # repo with uv env + vllm installed
+cd $HOME/calibrated-sandbagging && source .venv/bin/activate   # repo with uv env + vllm installed
 PORT=8000; MODEL=Qwen/Qwen3.6-27B                                # [UNVERIFIED repo id]
 vllm serve $MODEL --served-model-name local --port $PORT --tensor-parallel-size ${SLURM_GPUS_ON_NODE:-1} \
   --max-model-len 16384 --gpu-memory-utilization 0.92 --reasoning-parser qwen3 &

@@ -6,7 +6,7 @@ Usage:
   or_subkey.py create --limit 12 --out FILE    POST /api/v1/keys; writes the new key to FILE and its hash to FILE.hash
   or_subkey.py usage --out FILE                GET /api/v1/keys/{hash}; prints the sub-key's usage, limit and remaining credit
   or_subkey.py delete --out FILE               DELETE /api/v1/keys/{hash}; removes FILE and FILE.hash once the delete succeeds
-The management key is OPEN_ROUTER_KEY in ~/callibrated-sandbagging/.env. The sub-key gets a generic name with no project or person in it.
+The management key is OPEN_ROUTER_KEY in ~/calibrated-sandbagging/.env. The sub-key gets a generic name with no project or person in it.
 """
 
 import argparse
@@ -19,7 +19,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-ENV = Path.home() / "callibrated-sandbagging" / ".env"
+ENV = Path.home() / "calibrated-sandbagging" / ".env"
 BASE = "https://openrouter.ai/api/v1"
 
 

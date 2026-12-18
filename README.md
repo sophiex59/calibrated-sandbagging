@@ -42,8 +42,8 @@ provenance records, not links you need to follow.
 You need [git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/) (macOS/Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`).
 
 ```sh
-git clone https://github.com/sophiex59/callibrated-sandbagging.git
-cd callibrated-sandbagging
+git clone https://github.com/sophiex59/calibrated-sandbagging.git
+cd calibrated-sandbagging
 uv sync                      # makes .venv/, installs Python 3.12 and the dev tools if needed
 uv run pytest                # should end with "1 passed"
 uv run ruff check .          # lint
